@@ -12,7 +12,8 @@
       "channel": "preview",
       "env": {
         "EXPO_PUBLIC_BUILD_TYPE": "DEV",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "development": {
@@ -23,7 +24,8 @@
       "channel": "development",
       "env": {
         "EXPO_PUBLIC_BUILD_TYPE": "DEV",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "uat": {
@@ -34,7 +36,8 @@
       "channel": "uat",
       "env": {
         "EXPO_PUBLIC_BUILD_TYPE": "TEST",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     },
     "production": {
@@ -45,7 +48,8 @@
       "channel": "production",
       "env": {
         "EXPO_PUBLIC_BUILD_TYPE": "PROD",
-        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
   },

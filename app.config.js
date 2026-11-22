@@ -61,7 +61,9 @@ export default {
         ]
       }
     ],
-    "expo-secure-store"
+    "expo-secure-store",
+    // Org and project come from SENTRY_ORG / SENTRY_PROJECT, so the runtime fingerprint doesn't depend on them (#106).
+    "@sentry/react-native"
   ],
   // Check on every start without waiting: a new update downloads in the background and runs from the next start.
   "updates": {
