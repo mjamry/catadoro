@@ -21,7 +21,7 @@ export type AnalyticsEvent =
 
 export type SettingKey =
   | 'work' | 'shortBreak' | 'longBreak' | 'sessionsPerCycle'
-  | 'keepScreenOn' | 'sound' | 'catName';
+  | 'keepScreenOn' | 'sound' | 'catName' | 'vibrate';
 
 export const isPhase = (state: string | undefined): state is Phase =>
   state === 'work' || state === 'shortBreak' || state === 'longBreak';
