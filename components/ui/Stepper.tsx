@@ -104,7 +104,7 @@ const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperPr
         onAccessibilityAction={e => change(e.nativeEvent.actionName === 'increment' ? step : -step)}
         style={{ minWidth: 48, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}
       >
-        <AppText style={{ fontFamily: fonts.displayBold, fontSize: 19, lineHeight: 26 }}>{value}</AppText>
+        <AppText style={{ fontFamily: fonts.displayRegular, fontSize: 19, lineHeight: 26 }}>{value}</AppText>
         {unit && <AppText variant="caption" tone="muted" style={{ marginLeft: 3 }}>{unit}</AppText>}
       </View>
       {button(step)}
