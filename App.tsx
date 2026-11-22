@@ -20,6 +20,9 @@ import DebugScreen from './screens/DebugScreen';
 import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
 import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
+import UpdateSheet from './components/updates/UpdateSheet';
+import ForcedUpdate from './components/updates/ForcedUpdate';
+import { UpdateChannelId } from './components/updates/updateFlow';
 
 // First, so errors during start-up are reported too (#106).
 initCrashReporting();
@@ -35,6 +38,12 @@ function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     }));
   })
+
+  // Quiet channel for "update ready" (#108).
+  output.push(Notifications.setNotificationChannelAsync(UpdateChannelId, {
+    name: 'App updates',
+    importance: Notifications.AndroidImportance.DEFAULT,
+  }));
 
   return output;
 }
@@ -80,6 +89,7 @@ function AppContent() {
   }, []);
 
   return (
+    <>
     <Stack.Navigator
       id={undefined}
       screenOptions={{
@@ -105,6 +115,10 @@ function AppContent() {
         component={DebugScreen}
       />
     </Stack.Navigator>
+    {/* Above every screen: the forced update screen and the update sheet (#108). */}
+    <ForcedUpdate />
+    <UpdateSheet />
+    </>
   );
 }
 

@@ -20,6 +20,7 @@ import { CatNameMaxLength } from '../../common/mood';
 import { Routes } from '../../common/Routes';
 import useUseShareLogs from '../../common/ShareLogsButton';
 import { describeUpdate, getUpdateInfo } from '../../common/updateInfo';
+import UpdateSettingsSection from '../../components/updates/UpdateSettingsSection';
 import { NavigationProps } from '../RootScreenParams';
 
 // Step limits for the timer rows.
@@ -171,6 +172,8 @@ export const SettingsScreen = () => {
               trailing={<ListValue value={soundName(sound)} />}
             />
           </ListGroup>
+
+          <UpdateSettingsSection />
 
           <SectionHeader title="About" />
           <ListGroup>
