@@ -98,7 +98,7 @@ jobs:
             App Version: ${{ steps.version_update.outputs.VERSION_SUMMARY }}
 
       - name: Publish update
-        run: eas update --channel production --message "${{ steps.version_update.outputs.VERSION_SUMMARY }}"
+        run: eas update --channel production --environment production --message "${{ steps.version_update.outputs.VERSION_SUMMARY }}"
         continue-on-error: false
 
       - name: Upload source maps to Sentry

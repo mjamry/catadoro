@@ -101,7 +101,7 @@ jobs:
         run: yarn install
 
       - name: Publish update
-        run: eas update --channel uat --message "${{ steps.version_update.outputs.VERSION_SUMMARY }}"
+        run: eas update --channel uat --environment production --message "${{ steps.version_update.outputs.VERSION_SUMMARY }}"
         continue-on-error: false
 
       - uses: mshick/add-pr-comment@v2
