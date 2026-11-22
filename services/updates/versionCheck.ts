@@ -28,6 +28,11 @@ export const checkForNewVersion = async (): Promise<UpdateStatus | null> => {
       signal: controller.signal,
       headers: { 'Cache-Control': 'no-cache' },
     });
+    // 404: no release with this channel's version file yet, so nothing newer is published.
+    if (response.status === 404) {
+      store.setNothingPublished(installed);
+      return 'upToDate';
+    }
     if (!response.ok) {
       store.setChecked(installed);
       return null;
