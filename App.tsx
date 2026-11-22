@@ -18,6 +18,10 @@ import { useEnvironmentStore } from './state/Environment';
 import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
 import useLoggerService from './services/logger/LoggerService';
+import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
+
+// First, so errors during start-up are reported too (#106).
+initCrashReporting();
 
 function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
   let output: Promise<NotificationChannel>[] = [];
@@ -56,9 +60,10 @@ Notifications.setNotificationHandler({
   }),
 });
 
-// Handle JS errors
+// Handle JS errors: report them, but keep the app running as before (replaces Sentry's own handler).
 ErrorUtils.setGlobalHandler((error, isFatal) => {
   console.log('JS Error handler', isFatal, error);
+  reportError(error, { isFatal, source: 'globalHandler' });
 });
 
 const Stack = createStackNavigator<RootScreenParams, undefined>();
@@ -119,4 +124,4 @@ function App(): React.JSX.Element {
   );
 }
 
-export default App;
+export default wrapRoot(App);

@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import ErrorScreen from './screens/ErrorScreen';
 import useLoggerService from "./services/logger/LoggerService";
+import { reportError } from "./services/crashReporting";
 
 interface DefaultProps {
   children?: ReactNode;
@@ -48,6 +49,7 @@ const ErrorBoundary = (props: ErrorBoundaryProps) => {
 
   const handleError = (error: Error, errorInfo: ErrorInfo) => {
     logger.error(error.message, error, errorInfo);
+    reportError(error, { componentStack: errorInfo.componentStack, source: 'errorBoundary' });
   }
 
   return (

@@ -9,6 +9,11 @@ run-name: Update UAT using ${{ github.head_ref }}
 env:
   # Must match the build profile for this channel in eas.json (#105).
   EXPO_PUBLIC_BUILD_TYPE: TEST
+  # Crash reports (#106). Empty until the Sentry project exists; then nothing else needs to change.
+  EXPO_PUBLIC_SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+  SENTRY_ORG: ${{ vars.SENTRY_ORG }}
+  SENTRY_PROJECT: ${{ vars.SENTRY_PROJECT }}
 
 jobs:
   setup:
@@ -104,6 +109,10 @@ jobs:
           message: |
             Channel uat updated
             App Version: ${{ steps.version_update.outputs.VERSION_SUMMARY }}
+
+      - name: Upload source maps to Sentry
+        if: ${{ env.SENTRY_AUTH_TOKEN != '' }}
+        run: npx sentry-expo-upload-sourcemaps dist
 
       - name: Summary
         run: |
