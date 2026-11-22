@@ -2,6 +2,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Constants from 'expo-constants';
 import React, { useEffect } from 'react';
 import { View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, ReduceMotion, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { Routes } from '../common/Routes';
@@ -34,6 +35,7 @@ const TimerScreen = () => {
   const { spacing, isBreak } = useTheme();
   const { width, height } = useWindowDimensions();
   const nav = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
   const stateMachine = useStateMachine();
   const info = useSessionInfo();
   const countdown = useAppStateStore(s => s.countdown);
@@ -111,7 +113,7 @@ const TimerScreen = () => {
             flex: 1,
             paddingTop: Constants.statusBarHeight + spacing.s,
             paddingHorizontal: spacing.l,
-            paddingBottom: spacing.l,
+            paddingBottom: spacing.l + insets.bottom,
           },
           backgroundStyle,
         ]}

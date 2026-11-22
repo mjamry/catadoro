@@ -81,9 +81,9 @@ jobs:
         run: echo "RUNTIME_VERSION=$(node ./.github/getVersion.js -f app.config.js --field runtimeVersion)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
-          node-version: 18.x
+          node-version: 22.x
           cache: yarn
 
       - name: Setup EAS

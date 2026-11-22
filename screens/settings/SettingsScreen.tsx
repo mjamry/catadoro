@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorBoundary from '../../ErrorBoundary';
 import ScreenHeader from '../../components/ui/ScreenHeader';
 import AppText from '../../components/ui/AppText';
@@ -38,6 +39,7 @@ const About = 'Made so that while you work for the kitty grub, you still make ti
 export const SettingsScreen = () => {
   const { colors, radius, spacing } = useTheme();
   const nav = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
   const share = useUseShareLogs();
   const buildType = useEnvironmentStore(s => s.buildType);
 
@@ -80,7 +82,7 @@ export const SettingsScreen = () => {
         <View style={{ paddingHorizontal: spacing.s }}>
           <ScreenHeader title="Settings" onBack={() => nav.goBack()} />
         </View>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: spacing.xxl }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: spacing.xxl + insets.bottom }}>
           <SectionHeader title="Timer" />
           <ListGroup>
             <ListRow

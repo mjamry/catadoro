@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Modal, Pressable, View, useWindowDimensions } from 'react-native';
-import Animated, { Easing, ReduceMotion, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from './AppText';
 import { useTheme } from '../../theme/useTheme';
 
@@ -17,6 +19,7 @@ type BottomSheetProps = {
 const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 'Done' }: BottomSheetProps) => {
   const { colors, radius, spacing } = useTheme();
   const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
   // Stays mounted until the closing slide has finished.
   const [mounted, setMounted] = useState(visible);
   const shown = useSharedValue(0);
@@ -28,7 +31,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
       shown.value = withTiming(1, options);
     } else {
       shown.value = withTiming(0, options, finished => {
-        if (finished) runOnJS(setMounted)(false);
+        if (finished) scheduleOnRN(setMounted, false);
       });
     }
   }, [visible]);
@@ -41,7 +44,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
   }
 
   return (
-    <Modal transparent visible statusBarTranslucent animationType="none" onRequestClose={onClose}>
+    <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[{ flex: 1, backgroundColor: 'rgba(43,30,22,0.45)' }, scrimStyle]}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
       </Animated.View>
@@ -59,7 +62,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
             borderTopRightRadius: radius.xl * 1.5,
             paddingHorizontal: spacing.l,
             paddingTop: spacing.s,
-            paddingBottom: spacing.xl,
+            paddingBottom: spacing.xl + insets.bottom,
           },
           sheetStyle,
         ]}
