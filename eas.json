@@ -6,7 +6,8 @@
   "build": {
     "preview": {
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease --max-workers=2"
       },
       "channel": "preview",
       "env": {
@@ -16,7 +17,8 @@
     },
     "development": {
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease --max-workers=2"
       },
       "channel": "development",
       "env": {
@@ -26,7 +28,8 @@
     },
     "uat": {
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease --max-workers=2"
       },
       "channel": "uat",
       "env": {
@@ -36,7 +39,8 @@
     },
     "production": {
       "android": {
-        "buildType": "apk"
+        "buildType": "apk",
+        "gradleCommand": ":app:assembleRelease --max-workers=2"
       },
       "channel": "production",
       "env": {
