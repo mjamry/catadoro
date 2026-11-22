@@ -17,6 +17,7 @@ import { Routes } from '../common/Routes';
 import useUseShareLogs from '../common/ShareLogsButton'
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProps } from './RootScreenParams';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export const styles = StyleSheet.create({
   root: {
@@ -163,6 +164,7 @@ const DebugScreen = () => {
   const [isSimpleModeOn, setSimpleMode] = useState(true);
   const share = useUseShareLogs();
   const nav = useNavigation<NavigationProps>();
+  const insets = useSafeAreaInsets();
   
   const toggleDevMode = () => {
     setIsDebugLogOn(!isDebugLogOn);
@@ -193,7 +195,7 @@ const DebugScreen = () => {
 
   return (
     <>
-      <View style={styles.root}>
+      <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
         <View style={styles.buttonRow}>
           <View style={styles.switch}>
             <Text>Debug logs</Text>
