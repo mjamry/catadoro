@@ -1639,6 +1639,11 @@ asap@~2.0.6:
   resolved "https://registry.yarnpkg.com/asap/-/asap-2.0.6.tgz#e50347611d7e690943208bbdafebcbc2fb866d46"
   integrity sha512-BSHWgDSAiKs50o2Re8ppvp3seVHXSRM44cdSsT9FfNEUUZLOGWVCsiWaRPWM1Znn+mqZ1OfVZ3z3DWEzSp7hRA==
 
+await-lock@^2.2.2:
+  version "2.2.2"
+  resolved "https://registry.yarnpkg.com/await-lock/-/await-lock-2.2.2.tgz#a95a9b269bfd2f69d22b17a321686f551152bcef"
+  integrity sha512-aDczADvlvTGajTDjcjpJMqRkOF6Qdz3YbPZm/PyW6tKPkx2hlYBzxMhEywM/tU72HrVZjgl5VCdRuMlA7pZ8Gw==
+
 babel-plugin-polyfill-corejs2@^0.4.14:
   version "0.4.17"
   resolved "https://registry.yarnpkg.com/babel-plugin-polyfill-corejs2/-/babel-plugin-polyfill-corejs2-0.4.17.tgz#198f970f1c99a856b466d1187e88ce30bd199d91"
@@ -2351,6 +2356,13 @@ expo-sharing@~58.0.23:
     "@expo/config-plugins" "^58.0.13"
     "@expo/config-types" "^58.0.3"
     "@expo/plist" "^0.10.2"
+
+expo-sqlite@~58.0.18:
+  version "58.0.18"
+  resolved "https://registry.yarnpkg.com/expo-sqlite/-/expo-sqlite-58.0.18.tgz#b00aa70a9d64541eac640c66cd435dd797c11f4d"
+  integrity sha512-EbRG/tb4Q+M28sZUY+58TSRrj/bK3RBOoGG8xXeobOJnMuBCMhstoKZlTJpu79ydzqURO5TXdbVhqk9suh39rQ==
+  dependencies:
+    await-lock "^2.2.2"
 
 expo-structured-headers@~58.0.1:
   version "58.0.1"
