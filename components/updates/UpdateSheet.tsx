@@ -10,6 +10,7 @@ import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { cancelDownload } from '../../services/updates/apkInstaller';
 import { SheetStep, installDownloaded, nextStepFor, openPermissionAndDownload, startDownload } from './updateFlow';
+import { track } from '../../services/analytics/analytics';
 
 const Tile = ({ icon }: { icon: IconName }) => {
   const { radius, spacing, tileTones } = useTheme();
@@ -81,6 +82,7 @@ const UpdateSheet = () => {
 
   const runDownload = async () => {
     setStep('downloading');
+    track({ name: 'update.download_started', attributes: { version: file.latestVersion, mobileData: onMobileData } });
     const next = await startDownload();
     if (next !== 'done') setStep(next);
   };

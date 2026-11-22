@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
@@ -21,6 +21,20 @@ import { Routes } from '../../common/Routes';
 import useUseShareLogs from '../../common/ShareLogsButton';
 import { describeUpdate, getUpdateInfo } from '../../common/updateInfo';
 import UpdateSettingsSection from '../../components/updates/UpdateSettingsSection';
+import { useAnalyticsStore } from '../../state/Analytics';
+import { changedSettings } from '../../common/analyticsEvents';
+import { track } from '../../services/analytics/analytics';
+
+// Current values of the settings that are reported (as changes) in anonymous usage stats (#109).
+const settingsSnapshot = () => ({
+  work: useTimersStore.getState().work,
+  shortBreak: useTimersStore.getState().shortBreak,
+  longBreak: useTimersStore.getState().longBreak,
+  sessionsPerCycle: useAppSettingsStore.getState().sessionsPerCycle,
+  keepScreenOn: useAppSettingsStore.getState().keepScreenOn,
+  sound: useNotificationChannelIdStore.getState().notificationChannelId,
+  catName: useAppSettingsStore.getState().catName,
+});
 import { NavigationProps } from '../RootScreenParams';
 
 // Step limits for the timer rows.
@@ -60,6 +74,14 @@ export const SettingsScreen = () => {
   const sound = useNotificationChannelIdStore(s => s.notificationChannelId);
 
   const [soundSheet, setSoundSheet] = useState(false);
+  const consent = useAnalyticsStore(s => s.consent);
+  const setConsent = useAnalyticsStore(s => s.setConsent);
+
+  // One event per changed setting when leaving Settings, not one per stepper tap.
+  useEffect(() => {
+    const before = settingsSnapshot();
+    return () => changedSettings(before, settingsSnapshot()).forEach(track);
+  }, []);
 
   // Debug opens after tapping the version row 7 times in a row (UI-06.7).
   const taps = useRef<number[]>([]);
@@ -174,6 +196,17 @@ export const SettingsScreen = () => {
           </ListGroup>
 
           <UpdateSettingsSection />
+
+          <SectionHeader title="Privacy" />
+          <ListGroup>
+            <ListRow
+              icon="stats"
+              tone="break"
+              title="Share anonymous usage stats"
+              subtitle="Helps decide what to build next. No personal data."
+              trailing={<Toggle label="Share anonymous usage stats" value={consent === 'granted'} onChange={value => setConsent(value ? 'granted' : 'denied')} />}
+            />
+          </ListGroup>
 
           <SectionHeader title="About" />
           <ListGroup>
