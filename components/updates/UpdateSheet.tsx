@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { AppState as RNAppState, View } from 'react-native';
+import { NetworkStateType, useNetworkState } from 'expo-network';
 import BottomSheet from '../ui/BottomSheet';
 import AppText from '../ui/AppText';
 import Icon, { IconName } from '../ui/Icon';
@@ -54,6 +55,8 @@ const UpdateSheet = () => {
   const hideSheet = useUpdatePromptsStore(s => s.hideSheet);
   const { file, installedVersion, download, status } = useAppUpdateStore();
   const [step, setStep] = useState<SheetStep>('whatsNew');
+  // Downloads only start on a tap, so instead of a Wi-Fi-only setting the sheet says when it would use mobile data.
+  const onMobileData = useNetworkState().type === NetworkStateType.CELLULAR;
 
   // Every opening starts from what is actually going on.
   useEffect(() => {
@@ -179,7 +182,7 @@ const UpdateSheet = () => {
       onClose={hideSheet}
       title={`Catadoro ${file.latestVersion} is here`}
       footer={<>
-        <PrimaryButton title={downloaded ? 'Install' : 'Download update'} onPress={onMain} />
+        <PrimaryButton title={downloaded ? 'Install' : onMobileData ? 'Download anyway' : 'Download update'} onPress={onMain} />
         <GhostButton title={later} onPress={hideSheet} />
       </>}
     >
@@ -203,6 +206,11 @@ const UpdateSheet = () => {
       <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
         {`${file.sizeMb ? `${file.sizeMb} MB · ` : ''}your settings and stats stay`}
       </AppText>
+      {onMobileData && !downloaded && (
+        <AppText variant="caption" tone="accent" align="center" style={{ marginTop: spacing.xs }}>
+          {`You're on mobile data${file.sizeMb ? `: this uses about ${file.sizeMb} MB` : ''}. Wi-Fi is cheaper.`}
+        </AppText>
+      )}
     </BottomSheet>
   );
 };
