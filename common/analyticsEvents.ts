@@ -10,6 +10,8 @@ export type AnalyticsEvent =
   | { name: 'session.paused'; attributes: { phase: Phase; progressPct: number } }
   | { name: 'session.completed'; attributes: { phase: Phase; plannedMin: number; focusInCycle: number } }
   | { name: 'session.extended'; attributes: { phase: Phase } }
+  | { name: 'session.reset'; attributes: { phase: Phase; progressPct: number } }
+  | { name: 'session.skipped'; attributes: { phase: Phase; progressPct: number; started: boolean } }
   | { name: 'settings.changed'; attributes: { key: SettingKey; value: string | number | boolean } }
   | { name: 'update.card_shown'; attributes: { version: string } }
   | { name: 'update.card_dismissed'; attributes: { version: string; count: number } }
