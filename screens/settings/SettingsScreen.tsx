@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorBoundary from '../../ErrorBoundary';
@@ -97,9 +98,11 @@ export const SettingsScreen = () => {
     }
   };
 
+  // The version of what runs now (bumped with every OTA update, see the Versions table in the plan),
+  // plus the APK underneath and when the update was published.
   const version = Constants.expoConfig?.version ?? '';
   const update = getUpdateInfo();
-  const updateLine = describeUpdate(update);
+  const updateLine = describeUpdate(update, Application.nativeApplicationVersion ?? '?');
   // Test builds also show the channel and the start of the runtime fingerprint.
   const versionDetails = buildType !== 'PROD'
     ? [`${buildType} · ${update.channel} · runtime ${update.runtime.slice(0, 7)}`, updateLine].filter(Boolean).join('\n')
