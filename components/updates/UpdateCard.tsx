@@ -1,0 +1,74 @@
+import React from 'react';
+import { Pressable, View } from 'react-native';
+import AppText from '../ui/AppText';
+import Icon from '../ui/Icon';
+import { PillButton } from '../ui/Buttons';
+import { useTheme } from '../../theme/useTheme';
+import { useAppUpdateStore } from '../../state/AppUpdate';
+import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
+import { shouldShowUpdateCard } from '../../common/updatePrompt';
+import { installDownloaded } from './updateFlow';
+
+// Quiet card on the timer screen: a new version, or a finished download (#108).
+// Never during a focus session; ✕ follows the dismissal rules in common/updatePrompt.ts.
+const UpdateCard = ({ phase }: { phase: string | undefined }) => {
+  const { colors, radius, spacing, elevation, tileTones } = useTheme();
+  const { status, file, download } = useAppUpdateStore();
+  const { dismissal, loaded, dismissCard, showSheet } = useUpdatePromptsStore();
+
+  if (!loaded || !file) return null;
+  const visible = shouldShowUpdateCard({ status, latestVersion: file.latestVersion, phase, dismissal, now: Date.now() });
+  if (!visible) return null;
+
+  const ready = download.state === 'downloaded';
+  const title = ready ? 'Ready to install' : `Catadoro ${file.latestVersion}`;
+  const subtitle = ready ? 'Takes a few seconds' : file.sizeMb ? `${file.sizeMb} MB download` : 'New version';
+
+  return (
+    <View
+      accessibilityRole="summary"
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          backgroundColor: colors.surface,
+          borderRadius: radius.xl,
+          paddingVertical: spacing.s,
+          paddingLeft: spacing.m,
+          marginTop: spacing.m,
+        },
+        elevation.card,
+      ]}
+    >
+      <View
+        style={{
+          width: 44,
+          height: 44,
+          borderRadius: radius.l,
+          backgroundColor: tileTones.break.background,
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <Icon name={ready ? 'check' : 'gift'} size={22} color={tileTones.break.icon} />
+      </View>
+      <View style={{ flex: 1, marginHorizontal: spacing.m }}>
+        <AppText variant="bodyStrong" numberOfLines={1}>{title}</AppText>
+        <AppText variant="caption" tone="muted" numberOfLines={1}>{subtitle}</AppText>
+      </View>
+      {ready
+        ? <PillButton title="Install" tone="mint" onPress={() => installDownloaded()} />
+        : <PillButton title="What's new" onPress={showSheet} />}
+      <Pressable
+        onPress={() => dismissCard(file.latestVersion)}
+        accessibilityRole="button"
+        accessibilityLabel="Remind me later"
+        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Icon name="close" size={20} color={colors.textMuted} />
+      </Pressable>
+    </View>
+  );
+};
+
+export default UpdateCard;
