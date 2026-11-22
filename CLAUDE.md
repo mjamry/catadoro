@@ -11,6 +11,7 @@
 - Commit message: `#<issue> <short summary in plain words>`, e.g. `#81 Settings as one grouped list`.
 - When the issue is done, merge its branch into `develop` with `git merge --no-ff change/#<issue>`, then start the next issue from `develop`.
 - Version bumps are their own commit (`Updated version: x -> y …`), not part of a feature commit.
+- One version per feature pack: every OTA update gets a patch bump (1.5.1, 1.5.2 …), every new APK a minor bump (1.6.0). Bump right before publishing and list what is in it in the commit message.
 - Never commit local-only tweaks, such as the DEV "minutes count as seconds" change in `common/Hooks.ts`, `local.env` or the generated `android/` folder.
 - Push and open pull requests only when asked.
 
@@ -20,7 +21,7 @@
 - Work order: phase P (Platform) first, then the lowest phase, then a ticket whose dependencies are all done.
 - Status is the `data-status` attribute on a `<tr>`: `todo` · `doing` · `done` · `blocked` · `dropped`. Progress bars are generated from it, so only edit the attribute.
   - Set a task to `doing` when you start it and `done` when it is finished. A ticket is `doing` while any of its tasks is, and `done` once it is in a UAT build or OTA update.
-  - Record decisions in the decision log with a date, and add builds or updates to the Builds table.
+  - Record decisions in the decision log with a date, and add every build or update to the Versions table in `plan.html` (version, type, date, what is in it, runtime, link).
 - GitHub issues follow the same work:
   - When an issue is started or a part is finished, add a progress comment: what is done, which branch and commit, what is left, what to check on the phone.
   - Tick the acceptance criteria that are met in the issue body.
