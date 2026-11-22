@@ -28,7 +28,7 @@ const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperPr
   // The latest value is kept in a ref so a held button keeps counting from where it is.
   const current = useRef(value);
   current.current = value;
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const stop = () => {
     if (timer.current) {

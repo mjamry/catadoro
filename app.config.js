@@ -21,14 +21,8 @@ export default {
     "supportsTablet": true,
     "bundleIdentifier": "com.codejam.catadoro"
   },
-  "androidStatusBar": {
-    "barStyle": "dark-content",
-    "backgroundColor": "#FFF4E6"
-  },
-  "androidNavigationBar": {
-    "barStyle": "dark-content",
-    "backgroundColor": "#FFF4E6"
-  },
+  // Android draws edge to edge: the app background shows behind the status and navigation bars.
+  "backgroundColor": "#FFF4E6",
   "android": {
     "adaptiveIcon": {
       "foregroundImage": "./assets/app_icon.png",
