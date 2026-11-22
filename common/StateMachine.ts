@@ -41,10 +41,10 @@ export const useStateMachine = (): IStateMachine => {
   const shortBreakTime = useTimeInSeconds(useTimersStore(s => s.shortBreak));
   const longBreakTime = useTimeInSeconds(useTimersStore(s => s.longBreak));
 
-  const responseListener = useRef<Notifications.Subscription>();
-  const notificationListener = useRef<Notifications.Subscription>();
-  const stateSub = useRef<any>();
-  const countdownInterval = useRef<any>();
+  const responseListener = useRef<Notifications.Subscription>(undefined);
+  const notificationListener = useRef<Notifications.Subscription>(undefined);
+  const stateSub = useRef<any>(undefined);
+  const countdownInterval = useRef<any>(undefined);
   const scheduledNotificationId = useRef('');
   // Set while an ended phase is extended by +5 min, so finishing the extension doesn't count it twice.
   const extending = useRef(false);
@@ -117,8 +117,8 @@ export const useStateMachine = (): IStateMachine => {
 
     return () => {
       stateSub.current();
-      Notifications.removeNotificationSubscription(notificationListener.current);
-      Notifications.removeNotificationSubscription(responseListener.current);
+      notificationListener.current?.remove();
+      responseListener.current?.remove();
       backgroundStateMonitor.stop();
     }
   }, [])
@@ -129,6 +129,7 @@ export const useStateMachine = (): IStateMachine => {
     scheduledNotificationId.current = await Notifications.scheduleNotificationAsync({
       content: notificationProvider.provide(state),
       trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
         channelId: notificationChannelId,
         seconds: time
       },

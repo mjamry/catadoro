@@ -5,7 +5,7 @@ import { cleanCatName } from "./mood";
 type NotificationDto = {
   title: string;
   body: string;
-  data?: object;
+  data?: Record<string, unknown>;
 }
 
 // The cat speaks in first person (#98): after a focus it wants to play, after a break it goes to nap.
