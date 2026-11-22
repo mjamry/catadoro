@@ -2297,6 +2297,11 @@ expo-modules-macros@0.33.0:
     "@expo/modules-macros-win32-arm64" "0.33.0"
     "@expo/modules-macros-win32-x64" "0.33.0"
 
+expo-network@~58.0.5:
+  version "58.0.5"
+  resolved "https://registry.yarnpkg.com/expo-network/-/expo-network-58.0.5.tgz#c85cad80e6a871ce489a22cdc27b46f134ed38f3"
+  integrity sha512-/0F4WsFgJK9/wBzVd8ai/tUHpOROG3dbI4Azu89PQZnC7uohmm7/ruwK5VaTBumPh3hBMANXnww3WFAaMA1gOA==
+
 expo-notifications@~58.1.9:
   version "58.1.9"
   resolved "https://registry.yarnpkg.com/expo-notifications/-/expo-notifications-58.1.9.tgz#1705ce5e30a58388364291e1c30e0e4ef90d545c"
