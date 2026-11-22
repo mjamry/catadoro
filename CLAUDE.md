@@ -13,3 +13,17 @@
 - Version bumps are their own commit (`Updated version: x -> y …`), not part of a feature commit.
 - Never commit local-only tweaks, such as the DEV "minutes count as seconds" change in `common/Hooks.ts`, `local.env` or the generated `android/` folder.
 - Push and open pull requests only when asked.
+
+## Plan and issues: keep them up to date while working
+
+- The plan lives in `docs/redesign/` (local, not in git): `plan.html` (phases and ticket status), `ui-plan.html`, `features-plan.html`, `platform-plan.html` (tasks per ticket), `issues.md` (issue drafts).
+- Work order: phase P (Platform) first, then the lowest phase, then a ticket whose dependencies are all done.
+- Status is the `data-status` attribute on a `<tr>`: `todo` · `doing` · `done` · `blocked` · `dropped`. Progress bars are generated from it, so only edit the attribute.
+  - Set a task to `doing` when you start it and `done` when it is finished. A ticket is `doing` while any of its tasks is, and `done` once it is in a UAT build or OTA update.
+  - Record decisions in the decision log with a date, and add builds or updates to the Builds table.
+- GitHub issues follow the same work:
+  - When an issue is started or a part is finished, add a progress comment: what is done, which branch and commit, what is left, what to check on the phone.
+  - Tick the acceptance criteria that are met in the issue body.
+  - Close the issue once its branch is merged into `develop` and it is in a build or update.
+  - New work found along the way gets its own issue (repo issue style, see `docs/redesign/issues.md`) and a row in the plan.
+- At the end of a work session, report where the plan stands: per part, done / waiting / in progress, with ticket and task counts and percentages.
