@@ -23,6 +23,10 @@ import { breakColors, lightColors } from '../theme/tokens';
 import { NavigationProps } from './RootScreenParams';
 import ErrorBoundary from '../ErrorBoundary';
 import { getCatLine, getMood, moodFace } from '../common/mood';
+import UpdateCard from '../components/updates/UpdateCard';
+import UpdatedToast from '../components/updates/UpdatedToast';
+import { useAppUpdateStore } from '../state/AppUpdate';
+import { shouldShowUpdateDot } from '../common/updatePrompt';
 
 const minutesLabel = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))} min`;
 const phaseName = (phase: string) => (phase === 'longBreak' ? 'long break' : phase === 'shortBreak' ? 'break' : 'focus');
@@ -44,6 +48,7 @@ const TimerScreen = () => {
   const keepScreenOn = useAppSettingsStore(s => s.keepScreenOn);
   const catName = useAppSettingsStore(s => s.catName);
   const timers = useTimersStore();
+  const updateDot = shouldShowUpdateDot(useAppUpdateStore(s => s.status));
 
   // Cream ↔ mint background fades over ~400 ms when a break starts or ends (UI-05.2).
   const breakMix = useSharedValue(isBreak ? 1 : 0);
@@ -125,7 +130,13 @@ const TimerScreen = () => {
           <View style={{ flexDirection: 'row' }}>
             {/* Statistics screen arrives with #86. */}
             <IconButton size="small" type="stats" onPress={() => {}} disabled accessibilityLabel="Statistics (coming soon)" />
-            <IconButton size="small" type="settings" onPress={() => nav.navigate(Routes.settings)} />
+            <IconButton
+              size="small"
+              type="settings"
+              badge={updateDot}
+              accessibilityLabel={updateDot ? 'Settings, update available' : 'Settings'}
+              onPress={() => nav.navigate(Routes.settings)}
+            />
           </View>
         </View>
 
@@ -144,6 +155,8 @@ const TimerScreen = () => {
           </AppText>
         </View>
 
+        <UpdateCard phase={phase} />
+
         <ControlBar
           phase={phase}
           running={running}
@@ -156,6 +169,7 @@ const TimerScreen = () => {
         <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
           {footer}
         </AppText>
+        <UpdatedToast phase={phase} />
       </Animated.View>
     </ErrorBoundary>
   );
