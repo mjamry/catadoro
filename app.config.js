@@ -5,7 +5,10 @@ export default {
   "name": isProdBuild ? "Catadoro" : `Catadoro_${process.env.EXPO_PUBLIC_BUILD_TYPE}`,
   "slug": "Catadoro",
   "version": "1.3.2",
-  "runtimeVersion": "1.3.0",
+  // The runtime changes only when native code changes, so OTA updates never reach an APK they can't run on (#105).
+  "runtimeVersion": {
+    "policy": "fingerprint"
+  },
   "orientation": "portrait",
   "icon": "./assets/catadoro_icon.png",
   "userInterfaceStyle": "light",
@@ -60,7 +63,10 @@ export default {
     ],
     "expo-secure-store"
   ],
+  // Check on every start without waiting: a new update downloads in the background and runs from the next start.
   "updates": {
-    "url": "https://u.expo.dev/b843c11e-43a9-4a80-856d-7ad38402c644"
+    "url": "https://u.expo.dev/b843c11e-43a9-4a80-856d-7ad38402c644",
+    "checkAutomatically": "ON_LOAD",
+    "fallbackToCacheTimeout": 0
   }
 }
