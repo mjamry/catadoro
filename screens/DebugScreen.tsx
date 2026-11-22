@@ -20,6 +20,7 @@ import { NavigationProps } from './RootScreenParams';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyLatestUpdate, getUpdateInfo } from '../common/updateInfo';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
+import NewVersionPanel from '../components/debug/NewVersionPanel';
 
 export const styles = StyleSheet.create({
   root: {
@@ -237,6 +238,7 @@ const DebugScreen = () => {
             </View>
           )}
         </View>
+        <NewVersionPanel />
         <FlatList
           data={logEntries.slice(0).reverse()}
           renderItem={logEntry => (

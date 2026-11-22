@@ -34,7 +34,9 @@ export default {
     "package": appIdentifier,
     "versionCode": 1,
     "permissions": [
-      "android.permission.SCHEDULE_EXACT_ALARM"
+      "android.permission.SCHEDULE_EXACT_ALARM",
+      // Install a new APK downloaded by the app (#107); the user still allows it once in Android settings.
+      "android.permission.REQUEST_INSTALL_PACKAGES"
     ]
   },
   "web": {

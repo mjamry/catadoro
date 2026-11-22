@@ -19,6 +19,7 @@ import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
 import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
+import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 
 // First, so errors during start-up are reported too (#106).
 initCrashReporting();
@@ -72,6 +73,7 @@ function AppContent() {
   const log = useLoggerService('App');
 
   const buildType = useEnvironmentStore(s => s.buildType);
+  useNewVersionCheck();
   React.useEffect(() => {
     log.debug(`Build Type: ${buildType}`, buildType, process.env);
     prepareNotificationsAsync();
