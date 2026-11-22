@@ -13,10 +13,12 @@ type BottomSheetProps = {
   subtitle?: string;
   children: React.ReactNode;
   doneLabel?: string;
+  // Replaces the Done button, e.g. a main action plus "Not now" (#108).
+  footer?: React.ReactNode;
 };
 
 // Slide-up sheet over a dimmed screen (UI-07.1). Closes on Done, a tap on the scrim, or the back button.
-const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 'Done' }: BottomSheetProps) => {
+const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 'Done', footer }: BottomSheetProps) => {
   const { colors, radius, spacing } = useTheme();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
@@ -73,7 +75,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
           <AppText variant="body" tone="muted" style={{ marginHorizontal: spacing.s, marginTop: spacing.xs }}>{subtitle}</AppText>
         )}
         <View style={{ marginTop: spacing.m }}>{children}</View>
-        <Pressable
+        {footer ?? <Pressable
           onPress={onClose}
           accessibilityRole="button"
           style={({ pressed }) => ({
@@ -87,7 +89,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
           })}
         >
           <AppText variant="bodyStrong" style={{ color: colors.surface, fontSize: 18 }}>{doneLabel}</AppText>
-        </Pressable>
+        </Pressable>}
       </Animated.View>
     </Modal>
   );

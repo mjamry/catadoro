@@ -14,6 +14,8 @@ type IconProps = {
   // Primary buttons are filled with the accent colour (play/pause).
   variant?: 'default' | 'primary';
   accessibilityLabel?: string;
+  // Small accent dot, e.g. an update is waiting (#108).
+  badge?: boolean;
 };
 
 const dimensions: Record<Size, { button: number; icon: number }> = {
@@ -61,6 +63,21 @@ const IconButton = (props: IconProps) => {
         ]}
       >
         <Icon name={props.type} size={icon} color={iconColor} />
+        {props.badge && (
+          <View
+            style={{
+              position: 'absolute',
+              top: button * 0.18,
+              right: button * 0.18,
+              width: 10,
+              height: 10,
+              borderRadius: 5,
+              backgroundColor: colors.accent,
+              borderWidth: 2,
+              borderColor: background,
+            }}
+          />
+        )}
       </View>
     </Pressable>
   );

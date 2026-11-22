@@ -17,3 +17,6 @@ export const cycleStateKey = 'catadoro_cycle_state';
 //NotificationsStore
 export const notificationChannelIdKey = 'catadoro_notification_sound_name';
 export const defaultNotificationChannelId: NotificationChannelId = 'catadoro_notification_1';
+
+// Update prompts (#108): dismissals, primer seen, last OTA update shown in the toast.
+export const updatePromptsKey = 'catadoro_update_prompts';
