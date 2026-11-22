@@ -20,3 +20,6 @@ export const defaultNotificationChannelId: NotificationChannelId = 'catadoro_not
 
 // Update prompts (#108): dismissals, primer seen, last OTA update shown in the toast.
 export const updatePromptsKey = 'catadoro_update_prompts';
+
+// Anonymous usage stats consent (#109): 'unknown' until asked, then 'granted' or 'denied'.
+export const analyticsConsentKey = 'catadoro_analytics_consent';

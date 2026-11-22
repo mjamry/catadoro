@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import AppText from '../ui/AppText';
 import Icon from '../ui/Icon';
@@ -8,6 +8,7 @@ import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { shouldShowUpdateCard } from '../../common/updatePrompt';
 import { installDownloaded } from './updateFlow';
+import { track } from '../../services/analytics/analytics';
 
 // Quiet card on the timer screen: a new version, or a finished download (#108).
 // Never during a focus session; ✕ follows the dismissal rules in common/updatePrompt.ts.
@@ -16,9 +17,13 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
   const { status, file, download } = useAppUpdateStore();
   const { dismissal, loaded, dismissCard, showSheet } = useUpdatePromptsStore();
 
-  if (!loaded || !file) return null;
-  const visible = shouldShowUpdateCard({ status, latestVersion: file.latestVersion, phase, dismissal, now: Date.now() });
-  if (!visible) return null;
+  const visible = loaded && !!file &&
+    shouldShowUpdateCard({ status, latestVersion: file.latestVersion, phase, dismissal, now: Date.now() });
+  const version = file?.latestVersion;
+  useEffect(() => {
+    if (visible && version) track({ name: 'update.card_shown', attributes: { version } });
+  }, [visible, version]);
+  if (!visible || !file) return null;
 
   const ready = download.state === 'downloaded';
   const title = ready ? 'Ready to install' : `Catadoro ${file.latestVersion}`;
@@ -58,9 +63,19 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
       </View>
       {ready
         ? <PillButton title="Install" tone="mint" onPress={() => installDownloaded()} />
-        : <PillButton title="What's new" onPress={showSheet} />}
+        : <PillButton
+            title="What's new"
+            onPress={() => {
+              track({ name: 'update.whats_new_opened', attributes: { version: file.latestVersion, source: 'card' } });
+              showSheet();
+            }}
+          />}
       <Pressable
-        onPress={() => dismissCard(file.latestVersion)}
+        onPress={() => {
+          dismissCard(file.latestVersion);
+          const count = useUpdatePromptsStore.getState().dismissal?.count ?? 1;
+          track({ name: 'update.card_dismissed', attributes: { version: file.latestVersion, count } });
+        }}
         accessibilityRole="button"
         accessibilityLabel="Remind me later"
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
