@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { completePhase, dayKey, focusNumber, resetIfNewDay } from '../cycle.ts';
+import { completePhase, dayKey, focusNumber, resetIfNewDay, skipPhase } from '../cycle.ts';
 
 const start = { completedFocus: 0, sessionsPerCycle: 4, cycleDate: '2026-11-20' };
 
@@ -59,4 +59,20 @@ test('focus number shown in the session chip', () => {
 
 test('day key uses the local calendar date', () => {
   assert.equal(dayKey(new Date(2026, 0, 5, 8, 0)), '2026-01-05');
+});
+
+test('skip: a skipped focus does not count and leads to a short break', () => {
+  const cycle = { completedFocus: 1, sessionsPerCycle: 4, cycleDate: '2026-11-22' };
+  const r = skipPhase(cycle, 'work');
+  assert.equal(r.cycle.completedFocus, 1);
+  assert.equal(r.next, 'shortBreak');
+});
+
+test('skip: a skipped break goes to focus; a skipped long break closes the cycle', () => {
+  const cycle = { completedFocus: 4, sessionsPerCycle: 4, cycleDate: '2026-11-22' };
+  assert.equal(skipPhase({ ...cycle, completedFocus: 2 }, 'shortBreak').next, 'work');
+  assert.equal(skipPhase({ ...cycle, completedFocus: 2 }, 'shortBreak').cycle.completedFocus, 2);
+  const long = skipPhase(cycle, 'longBreak');
+  assert.equal(long.next, 'work');
+  assert.equal(long.cycle.completedFocus, 0);
 });

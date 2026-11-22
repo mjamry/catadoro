@@ -56,3 +56,16 @@ export const focusNumber = (cycle: CycleState, phase: Phase | 'idle' | undefined
   }
   return Math.min(cycle.completedFocus + 1, cycle.sessionsPerCycle);
 };
+
+// Skip (#80): the phase ends now without counting. A skipped focus doesn't add to the cycle;
+// skipping a long break still closes the cycle, so the next focus is session 1 again.
+export const skipPhase = (cycle: CycleState, skipped: Phase): { cycle: CycleState; next: Phase } => {
+  if (skipped === 'work') {
+    const next: Phase = cycle.completedFocus >= cycle.sessionsPerCycle ? 'longBreak' : 'shortBreak';
+    return { cycle, next };
+  }
+  if (skipped === 'longBreak') {
+    return { cycle: { ...cycle, completedFocus: 0 }, next: 'work' };
+  }
+  return { cycle, next: 'work' };
+};

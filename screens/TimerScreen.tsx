@@ -44,7 +44,7 @@ const TimerScreen = () => {
   const info = useSessionInfo();
   const countdown = useAppStateStore(s => s.countdown);
   const totalCountdown = useAppStateStore(s => s.totalCountdown);
-  const previousAppState = useAppStateStore(s => s.previousState);
+  const phaseEnded = useAppStateStore(s => s.phaseEnded);
   const keepScreenOn = useAppSettingsStore(s => s.keepScreenOn);
   const catName = useAppSettingsStore(s => s.catName);
   const timers = useTimersStore();
@@ -83,8 +83,8 @@ const TimerScreen = () => {
   const moodInput = { phase, nextPhase, isPaused, progress, completedFocus: info.completedFocus };
   const face = moodFace[getMood(moodInput)];
   const catLine = getCatLine(moodInput, catName);
-  // +5 min is available right after a phase ends (Reset, Skip and +5 min while running come with #80).
-  const canExtend = phase === 'idle' && previousAppState !== undefined && previousAppState !== 'idle';
+  // Right after a phase ran out on its own, "+5 min" continues it (#80); Reset and Skip clear this.
+  const canExtend = phase === 'idle' && phaseEnded;
 
   // Mascot sized to the screen so everything fits on small phones (360 x 640) without scrolling.
   const mascotWidth = Math.min(width - spacing.xxl * 2, height * 0.36, 340);
@@ -164,6 +164,8 @@ const TimerScreen = () => {
           onPlay={() => stateMachine.run()}
           onPause={() => stateMachine.pause()}
           onExtend={() => stateMachine.extend()}
+          onReset={() => stateMachine.reset()}
+          onSkip={() => stateMachine.skip()}
         />
 
         <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
