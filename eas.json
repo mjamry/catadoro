@@ -1,15 +1,17 @@
 {
   "cli": {
-    "version": ">= 6.0.0"
+    "version": ">= 6.0.0",
+    "appVersionSource": "local"
   },
   "build": {
-    "preview":{
+    "preview": {
       "android": {
         "buildType": "apk"
       },
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_BUILD_TYPE": "DEV"
+        "EXPO_PUBLIC_BUILD_TYPE": "DEV",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     },
     "development": {
@@ -18,7 +20,8 @@
       },
       "channel": "development",
       "env": {
-        "EXPO_PUBLIC_BUILD_TYPE": "DEV"
+        "EXPO_PUBLIC_BUILD_TYPE": "DEV",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     },
     "uat": {
@@ -27,7 +30,8 @@
       },
       "channel": "uat",
       "env": {
-        "EXPO_PUBLIC_BUILD_TYPE": "TEST"
+        "EXPO_PUBLIC_BUILD_TYPE": "TEST",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     },
     "production": {
@@ -36,7 +40,8 @@
       },
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_BUILD_TYPE": "PROD"
+        "EXPO_PUBLIC_BUILD_TYPE": "PROD",
+        "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
       }
     }
   },
