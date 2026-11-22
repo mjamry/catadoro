@@ -67,3 +67,8 @@ test('sounds are shown as Sound 1 … Sound 7', () => {
   assert.equal(soundName('catadoro_notification_1'), 'Sound 1');
   assert.equal(soundName('catadoro_notification_7'), 'Sound 7');
 });
+
+test('auto-start is off by default', () => {
+  assert.equal(DefaultSettings.autoStart, false);
+  assert.equal(sanitizeSettings({ autoStart: true }).autoStart, true);
+});

@@ -69,3 +69,49 @@ export const skipPhase = (cycle: CycleState, skipped: Phase): { cycle: CycleStat
   }
   return { cycle, next: 'work' };
 };
+
+export type PhaseLengths = Record<Phase, number>;
+
+// Longest gap auto-start still catches up on; after that the app simply waits (#83).
+export const MaxAutoStartGapMs = 2 * 60 * 60 * 1000;
+
+export type AutoStartPlan = {
+  cycle: CycleState;
+  // The phase that is running now, and how much of it is left.
+  phase: Phase;
+  remainingSeconds: number;
+  // Phases that started and also ended while the app was away (counted as completed).
+  completed: Phase[];
+};
+
+// Auto-start (#83): the next phase starts when the previous one ended, even if the app only
+// notices later (background). Returns null when the gap is too long or a new day has begun:
+// then the app waits idle, and the next start begins a fresh cycle.
+export const autoStartPlan = (input: {
+  cycle: CycleState;
+  next: Phase;
+  endedAt: number;
+  now: number;
+  lengths: PhaseLengths;
+}): AutoStartPlan | null => {
+  const { now, lengths } = input;
+  if (now - input.endedAt > MaxAutoStartGapMs) return null;
+  if (dayKey(new Date(now)) !== input.cycle.cycleDate) return null;
+
+  let cycle = input.cycle;
+  let phase = input.next;
+  let start = input.endedAt;
+  const completed: Phase[] = [];
+  for (let i = 0; i < 50; i++) {
+    const lengthMs = Math.max(1, lengths[phase]) * 1000;
+    if (start + lengthMs > now) {
+      return { cycle, phase, remainingSeconds: Math.max(1, Math.ceil((start + lengthMs - now) / 1000)), completed };
+    }
+    completed.push(phase);
+    const result = completePhase(cycle, phase);
+    cycle = result.cycle;
+    phase = result.next;
+    start += lengthMs;
+  }
+  return null;
+};

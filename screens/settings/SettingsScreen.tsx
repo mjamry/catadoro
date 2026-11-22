@@ -36,6 +36,7 @@ const settingsSnapshot = () => ({
   sound: useNotificationChannelIdStore.getState().notificationChannelId,
   catName: useAppSettingsStore.getState().catName,
   vibrate: useAppSettingsStore.getState().vibrate,
+  autoStart: useAppSettingsStore.getState().autoStart,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -72,6 +73,8 @@ export const SettingsScreen = () => {
   const sound = useNotificationChannelIdStore(s => s.notificationChannelId);
   const vibrate = useAppSettingsStore(s => s.vibrate);
   const setVibrate = useAppSettingsStore(s => s.setVibrate);
+  const autoStart = useAppSettingsStore(s => s.autoStart);
+  const setAutoStart = useAppSettingsStore(s => s.setAutoStart);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -175,6 +178,12 @@ export const SettingsScreen = () => {
 
           <SectionHeader title="Behaviour" />
           <ListGroup>
+            <ListRow
+              icon="repeat"
+              title="Auto-start next session"
+              subtitle="Breaks and focus follow each other without a tap"
+              trailing={<Toggle label="Auto-start next session" value={autoStart} onChange={setAutoStart} />}
+            />
             <ListRow
               icon="sun"
               title="Keep screen on"

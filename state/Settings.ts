@@ -20,6 +20,7 @@ type SettingsStore = Settings & {
   setCatName: (value: string) => void;
   setNotificationChannelId: (value: SoundId) => void;
   setVibrate: (value: boolean) => void;
+  setAutoStart: (value: boolean) => void;
 };
 
 const syncStorage = {
@@ -51,13 +52,14 @@ export const useSettingsStore = create<SettingsStore>()(
       setCatName: (value) => set({ catName: value.slice(0, CatNameMax) }),
       setNotificationChannelId: (value) => set({ notificationChannelId: value }),
       setVibrate: (value) => set({ vibrate: value }),
+      setAutoStart: (value) => set({ autoStart: value }),
     }),
     {
       name: StorageKey,
       version: 1,
       storage: createJSONStorage(() => syncStorage),
-      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate }) =>
-        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate }),
+      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart }) =>
+        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart }),
       // Whatever is stored is cleaned on the way in (ranges, unknown sounds, long names).
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted as Partial<Settings>) }),
     },

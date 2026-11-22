@@ -11,7 +11,7 @@ import { isPhase, progressBucket } from './analyticsEvents';
 import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
-import { completePhase, resetIfNewDay, skipPhase } from "./cycle";
+import { Phase, autoStartPlan, completePhase, resetIfNewDay, skipPhase } from "./cycle";
 import { alertChannelId } from "./settings";
 
 // START -> idle -> work -> (I) idle -> s break ->
@@ -56,6 +56,11 @@ export const useStateMachine = (): IStateMachine => {
   const extending = useRef(false);
   // Set by Reset and Skip, so going back to idle doesn't count the phase as completed (#80).
   const endedManually = useRef(false);
+  // Auto-start (#83): the alarm for the phase after the running one, so it still rings if the app is away.
+  const chainedNotificationId = useRef('');
+  // When the last phase ran out (its planned end), and whether auto-start should pick up from there.
+  const lastEndedAt = useRef(0);
+  const pendingAutoStart = useRef(false);
 
   const notificationProvider = useNotificationProvider();
   const backgroundStateMonitor = useBackFromBackgroundMonitor();
@@ -99,6 +104,7 @@ export const useStateMachine = (): IStateMachine => {
       store.setCycle(cycle);
       setNext(next);
       useAppStateStore.setState({ phaseEnded: true });
+      if (useAppSettingsStore.getState().autoStart) pendingAutoStart.current = true;
       track({ name: 'session.completed', attributes: { phase: previous, plannedMin: Math.round(getCountdown(previous) / 60), focusInCycle: cycle.completedFocus } });
       // Ask about anonymous stats once, after the first finished focus session (#109).
       const analytics = useAnalyticsStore.getState();
@@ -108,6 +114,7 @@ export const useStateMachine = (): IStateMachine => {
   }
 
   const handleTimeEnd = () => {
+    lastEndedAt.current = useAppStateStore.getState().countdownEndTime || Date.now();
     cleanUp();
     setCountdown(0);
     setCurrent('idle');
@@ -140,17 +147,45 @@ export const useStateMachine = (): IStateMachine => {
     }
   }, [])
 
+  const lengths = (): Record<Phase, number> => ({ work: workTime, shortBreak: shortBreakTime, longBreak: longBreakTime });
+
+  const alarm = (state: AppState, seconds: number) => Notifications.scheduleNotificationAsync({
+    content: notificationProvider.provide(state),
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      channelId: alertChannelId(notificationChannelId, useAppSettingsStore.getState().vibrate),
+      seconds,
+    },
+  });
+
+  const cancelChained = async () => {
+    if (!chainedNotificationId.current) return;
+    const id = chainedNotificationId.current;
+    chainedNotificationId.current = '';
+    await Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
+  }
+
+  // Cancels the alarm of the running phase and, with auto-start, the one after it.
+  const cancelAlarms = async () => {
+    await cancelAlarms();
+    await cancelChained();
+  }
+
   const scheduleNotification = async (time: number, state: AppState) => {
     Notifications.dismissAllNotificationsAsync();
     countdownInterval.current = setInterval(decreaseCountdown, OneSecond);
-    scheduledNotificationId.current = await Notifications.scheduleNotificationAsync({
-      content: notificationProvider.provide(state),
-      trigger: {
-        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        channelId: alertChannelId(notificationChannelId, useAppSettingsStore.getState().vibrate),
-        seconds: time
-      },
-    });
+    await cancelChained();
+    scheduledNotificationId.current = await alarm(state, time);
+    // With auto-start the next phase follows by itself, so its end gets an alarm too (#83).
+    if (useAppSettingsStore.getState().autoStart && isPhase(state)) {
+      const store = useAppStateStore.getState();
+      const { next } = completePhase({
+        completedFocus: store.completedFocus,
+        cycleDate: store.cycleDate,
+        sessionsPerCycle: useAppSettingsStore.getState().sessionsPerCycle,
+      }, state);
+      chainedNotificationId.current = await alarm(next, time + lengths()[next]);
+    }
   }
 
   const run = async () => {
@@ -177,7 +212,7 @@ export const useStateMachine = (): IStateMachine => {
       if(countdownLeft === 0){
         timeInSeconds = getCountdown(state)
         setCountdown(timeInSeconds);
-        if (isPhase(state)) track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60) } });
+        if (isPhase(state)) track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60), auto: false } });
       } else {
         timeInSeconds = countdownLeft;
         updateCountdown(timeInSeconds);
@@ -217,7 +252,7 @@ export const useStateMachine = (): IStateMachine => {
       useAppStateStore.setState({ countdown: remaining });
     } else {
       cleanUp();
-      await Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current).catch(() => undefined);
+      await cancelAlarms();
       updateCountdown(remaining);
       await scheduleNotification(remaining, current);
       backgroundStateMonitor.start(handleTimeEnd);
@@ -234,7 +269,7 @@ export const useStateMachine = (): IStateMachine => {
   // Stops the running or paused phase; the next phase is set by the caller.
   const stopPhase = async () => {
     cleanUp();
-    await Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current).catch(() => undefined);
+    await cancelAlarms();
     endedManually.current = true;
     setCurrent('idle');
     useAppStateStore.setState({ phaseEnded: false });
@@ -280,7 +315,7 @@ export const useStateMachine = (): IStateMachine => {
     }
     useAppStateStore.getState().setPaused(true);
     log.info(`Pause: ${current}`, countdownLeft);
-    Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current);
+    cancelAlarms();
   }
 
   const cleanUp = () => {
@@ -288,6 +323,41 @@ export const useStateMachine = (): IStateMachine => {
     countdownInterval.current = undefined;
     backgroundStateMonitor.stop();
   }
+
+  // Auto-start (#83): after a phase ran out, start the next one from the moment it ended.
+  const autoStart = async () => {
+    const store = useAppStateStore.getState();
+    const plan = autoStartPlan({
+      cycle: { completedFocus: store.completedFocus, cycleDate: store.cycleDate, sessionsPerCycle: useAppSettingsStore.getState().sessionsPerCycle },
+      next: store.nextState as Phase,
+      endedAt: lastEndedAt.current || Date.now(),
+      now: Date.now(),
+      lengths: lengths(),
+    });
+    if (!plan || !isPhase(store.nextState)) {
+      log.info('Auto-start: waiting (long gap or new day)');
+      return;
+    }
+    plan.completed.forEach(phase => track({ name: 'session.completed', attributes: { phase, plannedMin: Math.round(lengths()[phase] / 60), focusInCycle: plan.cycle.completedFocus } }));
+    store.setCycle(plan.cycle);
+    setNext(plan.phase);
+    setCurrent(plan.phase);
+    setCountdown(lengths()[plan.phase]);
+    updateCountdown(plan.remainingSeconds);
+    useAppStateStore.setState({ phaseEnded: false });
+    useAppStateStore.getState().setPaused(false);
+    await scheduleNotification(plan.remainingSeconds, plan.phase);
+    backgroundStateMonitor.start(handleTimeEnd);
+    track({ name: 'session.started', attributes: { phase: plan.phase, plannedMin: Math.round(lengths()[plan.phase] / 60), auto: true } });
+    log.info(`Auto-start: ${plan.phase}`, plan.remainingSeconds, plan.completed);
+  }
+
+  const phaseEnded = useAppStateStore(s => s.phaseEnded);
+  useEffect(() => {
+    if (!pendingAutoStart.current || current !== 'idle' || !phaseEnded) return;
+    pendingAutoStart.current = false;
+    autoStart();
+  }, [current, phaseEnded, next]);
 
   return {
     run,

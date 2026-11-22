@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { completePhase, dayKey, focusNumber, resetIfNewDay, skipPhase } from '../cycle.ts';
+import { autoStartPlan, completePhase, dayKey, focusNumber, resetIfNewDay, skipPhase } from '../cycle.ts';
 
 const start = { completedFocus: 0, sessionsPerCycle: 4, cycleDate: '2026-11-20' };
 
@@ -75,4 +75,43 @@ test('skip: a skipped break goes to focus; a skipped long break closes the cycle
   const long = skipPhase(cycle, 'longBreak');
   assert.equal(long.next, 'work');
   assert.equal(long.cycle.completedFocus, 0);
+});
+
+const lengths = { work: 1500, shortBreak: 300, longBreak: 900 };
+const noon = new Date(2026, 10, 22, 12, 0, 0).getTime();
+const today = dayKey(new Date(noon));
+
+test('auto-start: right after the end the next phase starts at full length', () => {
+  const plan = autoStartPlan({ cycle: { completedFocus: 1, sessionsPerCycle: 4, cycleDate: today }, next: 'shortBreak', endedAt: noon, now: noon, lengths });
+  assert.equal(plan.phase, 'shortBreak');
+  assert.equal(plan.remainingSeconds, 300);
+  assert.deepEqual(plan.completed, []);
+});
+
+test('auto-start: time spent in the background counts', () => {
+  const plan = autoStartPlan({ cycle: { completedFocus: 1, sessionsPerCycle: 4, cycleDate: today }, next: 'shortBreak', endedAt: noon, now: noon + 120_000, lengths });
+  assert.equal(plan.phase, 'shortBreak');
+  assert.equal(plan.remainingSeconds, 180);
+});
+
+test('auto-start: phases that ended while away are completed, the cycle moves on', () => {
+  // Break (5 min) and the next focus (25 min) both passed; 2 min into the following break.
+  const plan = autoStartPlan({ cycle: { completedFocus: 1, sessionsPerCycle: 4, cycleDate: today }, next: 'shortBreak', endedAt: noon, now: noon + (300 + 1500 + 120) * 1000, lengths });
+  assert.deepEqual(plan.completed, ['shortBreak', 'work']);
+  assert.equal(plan.cycle.completedFocus, 2);
+  assert.equal(plan.phase, 'shortBreak');
+  assert.equal(plan.remainingSeconds, 180);
+});
+
+test('auto-start: after the long break a new cycle starts at session 1', () => {
+  const plan = autoStartPlan({ cycle: { completedFocus: 4, sessionsPerCycle: 4, cycleDate: today }, next: 'longBreak', endedAt: noon, now: noon + 901_000, lengths });
+  assert.deepEqual(plan.completed, ['longBreak']);
+  assert.equal(plan.cycle.completedFocus, 0);
+  assert.equal(plan.phase, 'work');
+});
+
+test('auto-start: waits after a long gap or on a new day', () => {
+  const cycle = { completedFocus: 1, sessionsPerCycle: 4, cycleDate: today };
+  assert.equal(autoStartPlan({ cycle, next: 'work', endedAt: noon, now: noon + 3 * 60 * 60 * 1000, lengths }), null);
+  assert.equal(autoStartPlan({ cycle: { ...cycle, cycleDate: '2026-11-21' }, next: 'work', endedAt: noon, now: noon, lengths }), null);
 });
