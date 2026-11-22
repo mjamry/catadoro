@@ -23,6 +23,8 @@ export type Settings = {
   keepScreenOn: boolean;
   catName: string;
   notificationChannelId: SoundId;
+  // Vibrate with the alert (#84).
+  vibrate: boolean;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -34,6 +36,7 @@ export const DefaultSettings: Settings = {
   keepScreenOn: false,
   catName: '',
   notificationChannelId: 'catadoro_notification_1',
+  vibrate: true,
 };
 
 export const Limits = {
@@ -65,6 +68,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     notificationChannelId: (SoundIds as readonly unknown[]).includes(r.notificationChannelId)
       ? (r.notificationChannelId as SoundId)
       : DefaultSettings.notificationChannelId,
+    vibrate: r.vibrate === undefined ? DefaultSettings.vibrate : r.vibrate === true || r.vibrate === 'true',
   };
 };
 
@@ -77,6 +81,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   keepScreenOn: 'catadoro_keep_screen_on',
   catName: 'catadoro_cat_name',
   notificationChannelId: 'catadoro_notification_sound_name',
+  vibrate: 'catadoro_vibrate',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
@@ -88,3 +93,13 @@ export const migrateLegacy = (stored: Partial<Record<keyof Settings, string | nu
   });
   return sanitizeSettings(present);
 };
+
+// Android fixes sound and vibration per notification channel (#84), so every sound has two channels:
+// the original id (vibrates, as before, so existing choices stay valid) and a silent-vibration variant.
+export const NoVibrationSuffix = '_novibrate';
+
+export const alertChannelId = (sound: SoundId, vibrate: boolean): string =>
+  vibrate ? sound : `${sound}${NoVibrationSuffix}`;
+
+// Display name in the sound picker: "Sound 1" … "Sound 7".
+export const soundName = (sound: SoundId): string => `Sound ${SoundIds.indexOf(sound) + 1}`;

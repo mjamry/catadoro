@@ -26,6 +26,7 @@ import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 import UpdateSheet from './components/updates/UpdateSheet';
 import ForcedUpdate from './components/updates/ForcedUpdate';
 import { UpdateChannelId } from './components/updates/updateFlow';
+import { alertChannelId, soundName } from './common/settings';
 
 // First, so errors during start-up are reported too (#106).
 initCrashReporting();
@@ -34,12 +35,20 @@ initAnalytics();
 
 function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
   let output: Promise<NotificationChannel>[] = [];
+  // Two channels per sound (#84): the original id vibrates, the _novibrate variant doesn't.
   ChannelIds.forEach((channelId) => {
     output.push(Notifications.setNotificationChannelAsync(channelId, {
-      name: channelId,
+      name: soundName(channelId),
       importance: Notifications.AndroidImportance.HIGH,
       sound: `${channelId}.wav`,
       vibrationPattern: [0, 255, 255, 255, 0, 250],
+      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
+    }));
+    output.push(Notifications.setNotificationChannelAsync(alertChannelId(channelId, false), {
+      name: `${soundName(channelId)} (no vibration)`,
+      importance: Notifications.AndroidImportance.HIGH,
+      sound: `${channelId}.wav`,
+      enableVibrate: false,
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     }));
   })

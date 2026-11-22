@@ -12,6 +12,7 @@ import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
 import { completePhase, resetIfNewDay, skipPhase } from "./cycle";
+import { alertChannelId } from "./settings";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -146,7 +147,7 @@ export const useStateMachine = (): IStateMachine => {
       content: notificationProvider.provide(state),
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-        channelId: notificationChannelId,
+        channelId: alertChannelId(notificationChannelId, useAppSettingsStore.getState().vibrate),
         seconds: time
       },
     });
