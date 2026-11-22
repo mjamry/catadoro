@@ -6,7 +6,7 @@ export type Phase = 'work' | 'shortBreak' | 'longBreak';
 export type AnalyticsEvent =
   | { name: 'app.open' }
   | { name: 'analytics.opted_in' }
-  | { name: 'session.started'; attributes: { phase: Phase; plannedMin: number } }
+  | { name: 'session.started'; attributes: { phase: Phase; plannedMin: number; auto: boolean } }
   | { name: 'session.paused'; attributes: { phase: Phase; progressPct: number } }
   | { name: 'session.completed'; attributes: { phase: Phase; plannedMin: number; focusInCycle: number } }
   | { name: 'session.extended'; attributes: { phase: Phase } }
@@ -21,7 +21,7 @@ export type AnalyticsEvent =
 
 export type SettingKey =
   | 'work' | 'shortBreak' | 'longBreak' | 'sessionsPerCycle'
-  | 'keepScreenOn' | 'sound' | 'catName' | 'vibrate';
+  | 'keepScreenOn' | 'sound' | 'catName' | 'vibrate' | 'autoStart';
 
 export const isPhase = (state: string | undefined): state is Phase =>
   state === 'work' || state === 'shortBreak' || state === 'longBreak';
