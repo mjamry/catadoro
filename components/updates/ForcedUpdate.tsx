@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/useTheme';
 import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { mascotColors } from '../../theme/tokens';
+import { track } from '../../services/analytics/analytics';
 
 // Full screen when the installed APK is below `minVersion` in the version file (#108).
 // Rare by design: only when old versions really can't work any more.
@@ -16,7 +17,11 @@ const ForcedUpdate = () => {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { status, file, installedVersion, isFake, reset } = useAppUpdateStore();
-  const showSheet = useUpdatePromptsStore(s => s.showSheet);
+  const openSheet = useUpdatePromptsStore(s => s.showSheet);
+  const showSheet = () => {
+    if (file) track({ name: 'update.whats_new_opened', attributes: { version: file.latestVersion, source: 'forced' } });
+    openSheet();
+  };
 
   if (status !== 'required' || !file) return null;
 

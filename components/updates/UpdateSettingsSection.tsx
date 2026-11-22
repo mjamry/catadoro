@@ -4,6 +4,7 @@ import { PillButton } from '../ui/Buttons';
 import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { checkForNewVersion, installedVersion } from '../../services/updates/versionCheck';
+import { track } from '../../services/analytics/analytics';
 
 const time = (timestamp: number) => {
   const date = new Date(timestamp);
@@ -16,7 +17,11 @@ const time = (timestamp: number) => {
 // Downloads only start on a tap; the sheet warns on mobile data, so there is no Wi-Fi-only setting.
 const UpdateSettingsSection = () => {
   const { status, file, lastCheckedAt } = useAppUpdateStore();
-  const showSheet = useUpdatePromptsStore(s => s.showSheet);
+  const openSheet = useUpdatePromptsStore(s => s.showSheet);
+  const showSheet = () => {
+    if (file) track({ name: 'update.whats_new_opened', attributes: { version: file.latestVersion, source: 'settings' } });
+    openSheet();
+  };
   const [checking, setChecking] = useState(false);
   const [checkFailed, setCheckFailed] = useState(false);
 

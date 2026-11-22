@@ -19,6 +19,8 @@ import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
 import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
+import { initAnalytics, track } from './services/analytics/analytics';
+import ConsentSheet from './components/analytics/ConsentSheet';
 import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 import UpdateSheet from './components/updates/UpdateSheet';
 import ForcedUpdate from './components/updates/ForcedUpdate';
@@ -26,6 +28,8 @@ import { UpdateChannelId } from './components/updates/updateFlow';
 
 // First, so errors during start-up are reported too (#106).
 initCrashReporting();
+// Anonymous usage stats, off until the user agrees (#109).
+initAnalytics();
 
 function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
   let output: Promise<NotificationChannel>[] = [];
@@ -86,6 +90,7 @@ function AppContent() {
   React.useEffect(() => {
     log.debug(`Build Type: ${buildType}`, buildType, process.env);
     prepareNotificationsAsync();
+    track({ name: 'app.open' });
   }, []);
 
   return (
@@ -118,6 +123,7 @@ function AppContent() {
     {/* Above every screen: the forced update screen and the update sheet (#108). */}
     <ForcedUpdate />
     <UpdateSheet />
+    <ConsentSheet />
     </>
   );
 }
