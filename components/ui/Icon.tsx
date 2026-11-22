@@ -31,6 +31,7 @@ import {
   Square,
   SquareCheck,
   Sun,
+  Vibrate,
   Volume2,
 } from 'lucide-react-native';
 
@@ -66,6 +67,7 @@ const icons = {
   sofa: Sofa,
   sound: Volume2,
   sun: Sun,
+  vibrate: Vibrate,
   stats: ChartNoAxesColumn,
 } satisfies Record<string, LucideIcon>;
 
@@ -105,6 +107,7 @@ export const iconLabels: Record<IconName, string> = {
   sofa: 'Long break',
   sound: 'Sound',
   sun: 'Screen',
+  vibrate: 'Vibrate',
   stats: 'Statistics',
 };
 

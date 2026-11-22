@@ -8,8 +8,10 @@ import { ChannelIds, NotificationChannelId, useNotificationChannelIdStore } from
 import { defaultNotificationChannelId } from '../../state/SettingsConsts';
 import { playSoundPreview, stopSoundPreview } from '../../services/SoundPreview';
 
-// "Sound 1 … Sound 7", as decided for the redesign.
-export const soundName = (channelId: NotificationChannelId) => `Sound ${ChannelIds.indexOf(channelId) + 1}`;
+import { soundName as nameOfSound } from '../../common/settings';
+
+// "Sound 1 … Sound 7", as decided for the redesign (#84 catalogue in common/settings.ts).
+export const soundName = nameOfSound;
 
 const Radio = ({ selected }: { selected: boolean }) => {
   const { colors } = useTheme();
