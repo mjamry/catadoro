@@ -11,7 +11,7 @@ import { isPhase, progressBucket } from './analyticsEvents';
 import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
-import { completePhase, resetIfNewDay } from "./cycle";
+import { completePhase, resetIfNewDay, skipPhase } from "./cycle";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -26,6 +26,8 @@ type IStateMachine = {
   run: () => void;
   pause: () => void;
   extend: () => void;
+  reset: () => void;
+  skip: () => void;
 }
 
 export const useStateMachine = (): IStateMachine => {
@@ -51,6 +53,8 @@ export const useStateMachine = (): IStateMachine => {
   const scheduledNotificationId = useRef('');
   // Set while an ended phase is extended by +5 min, so finishing the extension doesn't count it twice.
   const extending = useRef(false);
+  // Set by Reset and Skip, so going back to idle doesn't count the phase as completed (#80).
+  const endedManually = useRef(false);
 
   const notificationProvider = useNotificationProvider();
   const backgroundStateMonitor = useBackFromBackgroundMonitor();
@@ -80,6 +84,10 @@ export const useStateMachine = (): IStateMachine => {
       extending.current = false;
       return;
     }
+    if(endedManually.current){
+      endedManually.current = false;
+      return;
+    }
     if(previous === 'work' || previous === 'shortBreak' || previous === 'longBreak'){
       const store = useAppStateStore.getState();
       const { cycle, next } = completePhase({
@@ -89,6 +97,7 @@ export const useStateMachine = (): IStateMachine => {
       }, previous);
       store.setCycle(cycle);
       setNext(next);
+      useAppStateStore.setState({ phaseEnded: true });
       track({ name: 'session.completed', attributes: { phase: previous, plannedMin: Math.round(getCountdown(previous) / 60), focusInCycle: cycle.completedFocus } });
       // Ask about anonymous stats once, after the first finished focus session (#109).
       const analytics = useAnalyticsStore.getState();
@@ -178,23 +187,88 @@ export const useStateMachine = (): IStateMachine => {
         backgroundStateMonitor.start(handleTimeEnd);
       }
 
+      useAppStateStore.setState({ phaseEnded: false });
       useAppStateStore.getState().setPaused(false);
       log.info(`Run: ${state}`, timeInSeconds, scheduledNotificationId.current);
     }
   }
 
+  // +5 min (#80): right after a phase ran out (continues it), or while it runs or is paused.
   const extend = async () => {
-    if(countdownInterval.current === undefined){
-      if(current === 'idle'){
-        extending.current = true;
-        setCurrent(previous);
-        setCountdown(extendTimeInSeconds);
-        await scheduleNotification(extendTimeInSeconds, previous);
-        backgroundStateMonitor.start(handleTimeEnd);
-        if (isPhase(previous)) track({ name: 'session.extended', attributes: { phase: previous } });
-        log.info(`Extend: ${previous}`, extendTimeInSeconds, scheduledNotificationId.current);
-      }
+    const store = useAppStateStore.getState();
+    if (current === 'idle') {
+      if (countdownInterval.current !== undefined || !store.phaseEnded || !isPhase(previous)) return;
+      extending.current = true;
+      setCurrent(previous);
+      setCountdown(extendTimeInSeconds);
+      await scheduleNotification(extendTimeInSeconds, previous);
+      backgroundStateMonitor.start(handleTimeEnd);
+      useAppStateStore.setState({ phaseEnded: false });
+      track({ name: 'session.extended', attributes: { phase: previous } });
+      log.info(`Extend after end: ${previous}`, extendTimeInSeconds, scheduledNotificationId.current);
+      return;
     }
+    if (!isPhase(current)) return;
+    const remaining = store.countdown + extendTimeInSeconds;
+    // The ring keeps its position: total and remaining both grow by 5 minutes.
+    useAppStateStore.setState({ totalCountdown: store.totalCountdown + extendTimeInSeconds });
+    if (store.isPaused) {
+      useAppStateStore.setState({ countdown: remaining });
+    } else {
+      cleanUp();
+      await Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current).catch(() => undefined);
+      updateCountdown(remaining);
+      await scheduleNotification(remaining, current);
+      backgroundStateMonitor.start(handleTimeEnd);
+    }
+    track({ name: 'session.extended', attributes: { phase: current } });
+    log.info(`Extend: ${current}`, remaining, scheduledNotificationId.current);
+  }
+
+  const progressNow = () => {
+    const { totalCountdown, countdown } = useAppStateStore.getState();
+    return totalCountdown > 0 ? progressBucket((totalCountdown - countdown) / totalCountdown) : 0;
+  }
+
+  // Stops the running or paused phase; the next phase is set by the caller.
+  const stopPhase = async () => {
+    cleanUp();
+    await Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current).catch(() => undefined);
+    endedManually.current = true;
+    setCurrent('idle');
+    useAppStateStore.setState({ phaseEnded: false });
+  }
+
+  // Reset (#80): back to the start of the same phase, full length; nothing is counted.
+  const reset = async () => {
+    if (!isPhase(current)) return;
+    const phase = current;
+    const progressPct = progressNow();
+    await stopPhase();
+    setNext(phase);
+    track({ name: 'session.reset', attributes: { phase, progressPct } });
+    log.info(`Reset: ${phase}`);
+  }
+
+  // Skip (#80): ends the running phase now, or skips the upcoming one when idle; nothing is counted.
+  const skip = async () => {
+    const store = useAppStateStore.getState();
+    const cycleInput = {
+      completedFocus: store.completedFocus,
+      cycleDate: store.cycleDate,
+      sessionsPerCycle: useAppSettingsStore.getState().sessionsPerCycle,
+    };
+    const started = isPhase(current);
+    const phase = started ? current : store.nextState;
+    if (!isPhase(phase)) return;
+    const progressPct = started ? progressNow() : 0;
+    if (started) await stopPhase();
+    const { cycle, next } = skipPhase(cycleInput, phase);
+    store.setCycle(cycle);
+    setNext(next);
+    useAppStateStore.setState({ phaseEnded: false });
+    track({ name: 'session.skipped', attributes: { phase, progressPct, started } });
+    log.info(`Skip: ${phase} -> ${next}`);
   }
 
   const pause = () => {
@@ -218,5 +292,7 @@ export const useStateMachine = (): IStateMachine => {
     run,
     pause,
     extend,
+    reset,
+    skip,
   }
 }

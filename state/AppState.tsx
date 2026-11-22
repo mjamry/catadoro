@@ -17,6 +17,8 @@ type AppStateStore = {
   completedFocus: number;
   cycleDate: string;
   isPaused: boolean;
+  // True right after a phase ran out on its own; then "+5 min" can extend it (#80). Reset and Skip clear it.
+  phaseEnded: boolean;
   setCurrentState: (state: AppState) => void;
   setNextState: (state: AppState) => void;
   decreaseCountdown: () => void;
@@ -58,6 +60,7 @@ export const useAppStateStore = create<AppStateStore>()
     completedFocus: 0,
     cycleDate: dayKey(new Date()),
     isPaused: false,
+    phaseEnded: false,
     decreaseCountdown: () => set((state) => ({
       //do not allow to decrease below 0
       //this might occur because of rounding seconds when getting back from the background

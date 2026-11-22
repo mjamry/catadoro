@@ -7,33 +7,41 @@ export const ExtendMinutes = 5;
 type ControlBarProps = {
   phase: string | undefined;
   running: boolean;
-  // +5 min is available right after a phase ends.
+  // A phase just ran out on its own: "+5 min" continues it instead of Skip.
   canExtend: boolean;
   onPlay: () => void;
   onPause: () => void;
   onExtend: () => void;
+  onReset: () => void;
+  onSkip: () => void;
 };
 
-// Secondary · primary · secondary (UI-04.5).
-// Idle: Reset · Play · Skip (or +5 min right after a phase ends) · focus: Reset · Pause · +5 min · break: +5 min · Pause · Skip.
-// Reset, Skip and +5 min while running stay disabled until the session controls land (#80).
-const ControlBar = ({ phase, running, canExtend, onPlay, onPause, onExtend }: ControlBarProps) => {
+// Secondary · primary · secondary (UI-04.5), all active since #80:
+// idle: Reset (nothing to reset yet) · Play · Skip the upcoming phase (or +5 min right after a phase ends)
+// focus (running or paused): Reset · Pause/Play · +5 min
+// break (running or paused): +5 min · Pause/Play · Skip
+const ControlBar = ({ phase, running, canExtend, onPlay, onPause, onExtend, onReset, onSkip }: ControlBarProps) => {
   const isBreak = phase === 'shortBreak' || phase === 'longBreak';
+  const isFocus = phase === 'work';
   const extendLabel = `+${ExtendMinutes} min`;
+
+  const left = isBreak
+    ? <ControlButton icon="plus" label={extendLabel} onPress={onExtend} accessibilityLabel={`Add ${ExtendMinutes} minutes to the break`} />
+    : <ControlButton icon="reset" label="Reset" onPress={onReset} disabled={!isFocus} accessibilityLabel="Reset this focus session" />;
+
+  const right = isFocus
+    ? <ControlButton icon="plus" label={extendLabel} onPress={onExtend} accessibilityLabel={`Add ${ExtendMinutes} minutes to the focus session`} />
+    : canExtend
+      ? <ControlButton icon="plus" label={extendLabel} onPress={onExtend} accessibilityLabel={`Add ${ExtendMinutes} more minutes`} />
+      : <ControlButton icon="skip" label="Skip" onPress={onSkip} accessibilityLabel={isBreak ? 'Skip the break' : 'Skip to the next phase'} />;
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start' }}>
-      {isBreak
-        ? <ControlButton icon="plus" label={extendLabel} onPress={() => {}} disabled />
-        : <ControlButton icon="reset" label="Reset" onPress={() => {}} disabled />}
+      {left}
       {running
         ? <ControlButton icon="pause" primary onPress={onPause} accessibilityLabel="Pause" />
         : <ControlButton icon="play" primary onPress={onPlay} accessibilityLabel="Start" />}
-      {phase === 'work'
-        ? <ControlButton icon="plus" label={extendLabel} onPress={() => {}} disabled />
-        : canExtend
-          ? <ControlButton icon="plus" label={extendLabel} onPress={onExtend} />
-          : <ControlButton icon="skip" label="Skip" onPress={() => {}} disabled />}
+      {right}
     </View>
   );
 };
