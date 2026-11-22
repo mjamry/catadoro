@@ -6,6 +6,7 @@ import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { ChannelIds, NotificationChannelId, useNotificationChannelIdStore } from '../../state/AppNotifications';
 import { defaultNotificationChannelId } from '../../state/SettingsConsts';
+import { playSoundPreview, stopSoundPreview } from '../../services/SoundPreview';
 
 // "Sound 1 … Sound 7", as decided for the redesign.
 export const soundName = (channelId: NotificationChannelId) => `Sound ${ChannelIds.indexOf(channelId) + 1}`;
@@ -34,21 +35,33 @@ type SoundSheetProps = {
   onClose: () => void;
 };
 
-// Alert sound picker (UI-07.2). The ▶ preview button comes with the sound preview feature (#84).
+// Alert sound picker (UI-07.2). Picking a sound plays it once (#84).
 const SoundSheet = ({ visible, onClose }: SoundSheetProps) => {
   const { colors, radius, spacing } = useTheme();
   const selected = useNotificationChannelIdStore(s => s.notificationChannelId);
   const select = useNotificationChannelIdStore(s => s.setNotificationChannelId);
 
   return (
-    <BottomSheet visible={visible} onClose={onClose} title="Alert sound" subtitle="Plays when a session ends.">
+    <BottomSheet
+      visible={visible}
+      onClose={() => {
+        stopSoundPreview();
+        onClose();
+      }}
+      title="Alert sound"
+      subtitle="Tap a sound to hear it. It plays when a session ends."
+    >
       <View accessibilityRole="radiogroup">
         {ChannelIds.map(channelId => {
           const isSelected = channelId === selected;
           return (
             <Pressable
               key={channelId}
-              onPress={() => select(channelId)}
+              onPress={() => {
+                select(channelId);
+                playSoundPreview(channelId);
+              }}
+              accessibilityHint="Selects and plays this sound"
               accessibilityRole="radio"
               accessibilityState={{ checked: isSelected }}
               accessibilityLabel={soundName(channelId)}
