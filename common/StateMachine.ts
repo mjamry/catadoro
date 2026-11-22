@@ -6,6 +6,9 @@ import { useBackFromBackgroundMonitor } from "../BackFromBackgroundMonitor";
 import useNotificationProvider, { NotificationDto } from "./Notifications";
 import { useNotificationChannelIdStore } from "../state/AppNotifications";
 import { useTimeInSeconds } from "./Hooks";
+import { track } from '../services/analytics/analytics';
+import { isPhase, progressBucket } from './analyticsEvents';
+import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
 import { completePhase, resetIfNewDay } from "./cycle";
@@ -86,6 +89,10 @@ export const useStateMachine = (): IStateMachine => {
       }, previous);
       store.setCycle(cycle);
       setNext(next);
+      track({ name: 'session.completed', attributes: { phase: previous, plannedMin: Math.round(getCountdown(previous) / 60), focusInCycle: cycle.completedFocus } });
+      // Ask about anonymous stats once, after the first finished focus session (#109).
+      const analytics = useAnalyticsStore.getState();
+      if (previous === 'work' && analytics.loaded && analytics.consent === 'unknown') analytics.showAsk();
       log.info(`Cycle: ${cycle.completedFocus}/${cycle.sessionsPerCycle} done, next ${next}`);
     }
   }
@@ -160,6 +167,7 @@ export const useStateMachine = (): IStateMachine => {
       if(countdownLeft === 0){
         timeInSeconds = getCountdown(state)
         setCountdown(timeInSeconds);
+        if (isPhase(state)) track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60) } });
       } else {
         timeInSeconds = countdownLeft;
         updateCountdown(timeInSeconds);
@@ -183,6 +191,7 @@ export const useStateMachine = (): IStateMachine => {
         setCountdown(extendTimeInSeconds);
         await scheduleNotification(extendTimeInSeconds, previous);
         backgroundStateMonitor.start(handleTimeEnd);
+        if (isPhase(previous)) track({ name: 'session.extended', attributes: { phase: previous } });
         log.info(`Extend: ${previous}`, extendTimeInSeconds, scheduledNotificationId.current);
       }
     }
@@ -190,6 +199,10 @@ export const useStateMachine = (): IStateMachine => {
 
   const pause = () => {
     cleanUp();
+    const { totalCountdown, countdown } = useAppStateStore.getState();
+    if (isPhase(current) && totalCountdown > 0) {
+      track({ name: 'session.paused', attributes: { phase: current, progressPct: progressBucket((totalCountdown - countdown) / totalCountdown) } });
+    }
     useAppStateStore.getState().setPaused(true);
     log.info(`Pause: ${current}`, countdownLeft);
     Notifications.cancelScheduledNotificationAsync(scheduledNotificationId.current);

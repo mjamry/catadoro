@@ -3,6 +3,12 @@ import * as Notifications from 'expo-notifications';
 import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { downloadApk, installApk, openInstallPermissionSettings } from '../../services/updates/apkInstaller';
+import { track } from '../../services/analytics/analytics';
+
+const install = async (uri: string, version: string) => {
+  track({ name: 'update.install_started', attributes: { version } });
+  await installApk(uri);
+};
 
 // Channel for "update ready" notifications; created with the other channels in App.tsx.
 export const UpdateChannelId = 'app-updates';
@@ -27,7 +33,7 @@ export const startDownload = async (): Promise<SheetStep | 'done'> => {
   }
   // The sheet may have been hidden meanwhile: then the ready card and a notification take over.
   if (useUpdatePromptsStore.getState().sheetVisible && RNAppState.currentState === 'active') {
-    await installApk(uri);
+    await install(uri, file.latestVersion);
     useUpdatePromptsStore.getState().hideSheet();
     return 'done';
   }
@@ -51,8 +57,8 @@ export const openPermissionAndDownload = async () => {
 };
 
 export const installDownloaded = async () => {
-  const { download } = useAppUpdateStore.getState();
+  const { download, file } = useAppUpdateStore.getState();
   if (download.state === 'downloaded' && download.fileUri) {
-    await installApk(download.fileUri);
+    await install(download.fileUri, file?.latestVersion ?? '?');
   }
 };

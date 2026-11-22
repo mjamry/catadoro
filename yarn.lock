@@ -2196,6 +2196,13 @@ event-target-shim@^5.0.0:
   resolved "https://registry.yarnpkg.com/event-target-shim/-/event-target-shim-5.0.1.tgz#5d4d3ebdf9583d63a5333ce2deb7480ab2b05789"
   integrity sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==
 
+expo-app-metrics@~58.0.15:
+  version "58.0.15"
+  resolved "https://registry.yarnpkg.com/expo-app-metrics/-/expo-app-metrics-58.0.15.tgz#2dcba2d0bf447de3ca53c234f2e93c250c7797b6"
+  integrity sha512-c0Am9fMovxBI+wcvNFc/EXhAQayy3FXqg/3sRuQi27uyYzvAEUG5mrSLpS96V3QfYOc6T8+IMI1mM8apRkeH/Q==
+  dependencies:
+    expo-updates-interface "~58.0.1"
+
 expo-application@~58.1.2:
   version "58.1.2"
   resolved "https://registry.yarnpkg.com/expo-application/-/expo-application-58.1.2.tgz#6ce5f512bbaaa912e83d02efa821bf557ba79c92"
@@ -2312,6 +2319,14 @@ expo-notifications@~58.1.9:
     badgin "^1.1.5"
     expo-application "~58.1.2"
     expo-constants "~58.0.16"
+
+expo-observe@~58.0.19:
+  version "58.0.19"
+  resolved "https://registry.yarnpkg.com/expo-observe/-/expo-observe-58.0.19.tgz#c8f305dcdac22091a78fdc6574bbbdef21a5488f"
+  integrity sha512-QcaRhq1gOW0oRqycsPSqf3x5gSLDBpNrmFXt0jF2OoRFtYqNlnLNtmQZpMuKp9sazQm6mdJzn91boXKUVbcFtg==
+  dependencies:
+    expo-app-metrics "~58.0.15"
+    expo-eas-client "~58.0.2"
 
 expo-secure-store@~58.0.3:
   version "58.0.3"
