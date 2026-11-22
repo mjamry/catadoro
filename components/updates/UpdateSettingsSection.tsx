@@ -13,7 +13,7 @@ const time = (timestamp: number) => {
 };
 
 // Settings › App updates: a permanent place for updates, so the card can stay quiet (#108).
-// "Download on Wi-Fi only" needs expo-network (native) and comes with the next APK.
+// Downloads only start on a tap; the sheet warns on mobile data, so there is no Wi-Fi-only setting.
 const UpdateSettingsSection = () => {
   const { status, file, lastCheckedAt } = useAppUpdateStore();
   const showSheet = useUpdatePromptsStore(s => s.showSheet);
