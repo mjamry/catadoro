@@ -1,0 +1,90 @@
+// All user settings in one place (#75): defaults, limits and how stored values are cleaned.
+// Pure, so it is unit tested; the store lives in state/Settings.ts.
+// Same limit as CatNameMaxLength in mood.ts (checked by a test); no value imports, so node can run the tests.
+export const CatNameMax = 20;
+
+export const SoundIds = [
+  'catadoro_notification_1',
+  'catadoro_notification_2',
+  'catadoro_notification_3',
+  'catadoro_notification_4',
+  'catadoro_notification_5',
+  'catadoro_notification_6',
+  'catadoro_notification_7',
+] as const;
+
+export type SoundId = typeof SoundIds[number];
+
+export type Settings = {
+  work: number;
+  shortBreak: number;
+  longBreak: number;
+  sessionsPerCycle: number;
+  keepScreenOn: boolean;
+  catName: string;
+  notificationChannelId: SoundId;
+};
+
+// Classic pomodoro: 25 / 5 / 15, long break after 4.
+export const DefaultSettings: Settings = {
+  work: 25,
+  shortBreak: 5,
+  longBreak: 15,
+  sessionsPerCycle: 4,
+  keepScreenOn: false,
+  catName: '',
+  notificationChannelId: 'catadoro_notification_1',
+};
+
+export const Limits = {
+  work: { min: 5, max: 90, step: 5 },
+  shortBreak: { min: 1, max: 15, step: 1 },
+  longBreak: { min: 5, max: 45, step: 5 },
+  sessionsPerCycle: { min: 2, max: 8, step: 1 },
+} as const;
+
+type NumericKey = keyof typeof Limits;
+
+export const clampSetting = (key: NumericKey, value: unknown): number => {
+  const n = typeof value === 'number' ? value : typeof value === 'string' ? parseInt(value, 10) : NaN;
+  if (!Number.isFinite(n)) return DefaultSettings[key];
+  const { min, max } = Limits[key];
+  return Math.min(max, Math.max(min, Math.round(n)));
+};
+
+// Turns anything read from storage into valid settings; unknown or broken values fall back to defaults.
+export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> | null | undefined): Settings => {
+  const r = raw ?? {};
+  return {
+    work: r.work === undefined ? DefaultSettings.work : clampSetting('work', r.work),
+    shortBreak: r.shortBreak === undefined ? DefaultSettings.shortBreak : clampSetting('shortBreak', r.shortBreak),
+    longBreak: r.longBreak === undefined ? DefaultSettings.longBreak : clampSetting('longBreak', r.longBreak),
+    sessionsPerCycle: r.sessionsPerCycle === undefined ? DefaultSettings.sessionsPerCycle : clampSetting('sessionsPerCycle', r.sessionsPerCycle),
+    keepScreenOn: r.keepScreenOn === true || r.keepScreenOn === 'true',
+    catName: typeof r.catName === 'string' ? r.catName.trim().slice(0, CatNameMax) : '',
+    notificationChannelId: (SoundIds as readonly unknown[]).includes(r.notificationChannelId)
+      ? (r.notificationChannelId as SoundId)
+      : DefaultSettings.notificationChannelId,
+  };
+};
+
+// SecureStore keys used before #75, one per setting.
+export const LegacyKeys: Record<keyof Settings, string> = {
+  work: 'catadoro_app_timer_work',
+  shortBreak: 'catadoro_app_timer_short_break',
+  longBreak: 'catadoro_app_timer_long_break',
+  sessionsPerCycle: 'catadoro_sessions_per_cycle',
+  keepScreenOn: 'catadoro_keep_screen_on',
+  catName: 'catadoro_cat_name',
+  notificationChannelId: 'catadoro_notification_sound_name',
+};
+
+// Settings from the old keys; only keys that were actually stored count (null = never set).
+export const migrateLegacy = (stored: Partial<Record<keyof Settings, string | null>>): Settings => {
+  const present: Partial<Record<keyof Settings, unknown>> = {};
+  (Object.keys(stored) as (keyof Settings)[]).forEach(key => {
+    const value = stored[key];
+    if (value !== null && value !== undefined) present[key] = value;
+  });
+  return sanitizeSettings(present);
+};
