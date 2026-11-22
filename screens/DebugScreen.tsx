@@ -19,6 +19,8 @@ import { useNavigation } from '@react-navigation/native';
 import { NavigationProps } from './RootScreenParams';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyLatestUpdate, getUpdateInfo } from '../common/updateInfo';
+import Constants from 'expo-constants';
+import * as Application from 'expo-application';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
 import NewVersionPanel from '../components/debug/NewVersionPanel';
 
@@ -225,6 +227,7 @@ const DebugScreen = () => {
           <IconButton onPress={() => nav.navigate(Routes.home)} size={'small'} type={'clock'} />
         </View>
         <View style={{ padding: 8 }}>
+          <Text>{`Version ${Constants.expoConfig?.version ?? '?'} · APK ${Application.nativeApplicationVersion ?? '?'} · ${process.env.EXPO_PUBLIC_BUILD_TYPE ?? '?'}`}</Text>
           <Text>{`Updates ${update.enabled ? 'on' : 'off (dev)'} · channel ${update.channel}`}</Text>
           <Text>{`Runtime ${update.runtime}`}</Text>
           <Text>{update.isEmbedded ? 'Running the bundle built into the APK' : `Update ${update.updateId} · ${update.createdAt?.toLocaleString()}`}</Text>
