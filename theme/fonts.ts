@@ -6,6 +6,7 @@ export const fonts = {
   bodySemiBold: 'Nunito_600SemiBold',
   bodyBold: 'Nunito_700Bold',
   bodyExtraBold: 'Nunito_800ExtraBold',
+  displayRegular: 'Fredoka_400Regular',
   display: 'Fredoka_600SemiBold',
   displayBold: 'Fredoka_700Bold',
 } as const;
@@ -18,6 +19,7 @@ export const useAppFonts = (): boolean => {
     Nunito_600SemiBold: require('@expo-google-fonts/nunito/Nunito_600SemiBold.ttf'),
     Nunito_700Bold: require('@expo-google-fonts/nunito/Nunito_700Bold.ttf'),
     Nunito_800ExtraBold: require('@expo-google-fonts/nunito/Nunito_800ExtraBold.ttf'),
+    Fredoka_400Regular: require('@expo-google-fonts/fredoka/Fredoka_400Regular.ttf'),
     Fredoka_600SemiBold: require('@expo-google-fonts/fredoka/Fredoka_600SemiBold.ttf'),
     Fredoka_700Bold: require('@expo-google-fonts/fredoka/Fredoka_700Bold.ttf'),
   });
