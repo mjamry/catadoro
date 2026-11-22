@@ -14,6 +14,8 @@ type AppUpdateStore = {
   download: { state: DownloadState; progress: number; fileUri: string | null; error: string | null };
   setResult: (status: UpdateStatus, file: VersionFile, installedVersion: string, isFake?: boolean) => void;
   setChecked: (installedVersion: string) => void;
+  // No version file published for this channel yet: nothing newer than what is installed.
+  setNothingPublished: (installedVersion: string) => void;
   setDownload: (download: Partial<AppUpdateStore['download']>) => void;
   reset: () => void;
 };
@@ -38,6 +40,8 @@ export const useAppUpdateStore = create<AppUpdateStore>((set) => ({
       download: s.file?.latestVersion === file.latestVersion ? s.download : idleDownload,
     })),
   setChecked: (installedVersion) => set({ installedVersion, lastCheckedAt: Date.now() }),
+  setNothingPublished: (installedVersion) =>
+    set({ status: 'upToDate', file: null, installedVersion, lastCheckedAt: Date.now(), download: idleDownload }),
   setDownload: (download) => set(s => ({ download: { ...s.download, ...download } })),
   reset: () => set({ status: 'unknown', file: null, isFake: false, lastCheckedAt: 0, download: idleDownload }),
 }));
