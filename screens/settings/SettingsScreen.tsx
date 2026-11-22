@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
-import * as Application from 'expo-application';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ErrorBoundary from '../../ErrorBoundary';
@@ -17,12 +16,10 @@ import { useTimersStore } from '../../state/AppTimers';
 import { Limits } from '../../common/settings';
 import { useAppSettingsStore } from '../../state/AppSettings';
 import { useNotificationChannelIdStore } from '../../state/AppNotifications';
-import { useEnvironmentStore } from '../../state/Environment';
 import { CatNameMaxLength } from '../../common/mood';
 import { Routes } from '../../common/Routes';
 import useUseShareLogs from '../../common/ShareLogsButton';
-import { describeUpdate, getUpdateInfo } from '../../common/updateInfo';
-import UpdateSettingsSection from '../../components/updates/UpdateSettingsSection';
+import AppVersionRow from '../../components/updates/AppVersionRow';
 import { useAnalyticsStore } from '../../state/Analytics';
 import { changedSettings } from '../../common/analyticsEvents';
 import { track } from '../../services/analytics/analytics';
@@ -57,7 +54,6 @@ export const SettingsScreen = () => {
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
   const share = useUseShareLogs();
-  const buildType = useEnvironmentStore(s => s.buildType);
 
   const work = useTimersStore(s => s.work);
   const shortBreak = useTimersStore(s => s.shortBreak);
@@ -97,16 +93,6 @@ export const SettingsScreen = () => {
       nav.navigate(Routes.debug);
     }
   };
-
-  // The version of what runs now (bumped with every OTA update, see the Versions table in the plan),
-  // plus the APK underneath and when the update was published.
-  const version = Constants.expoConfig?.version ?? '';
-  const update = getUpdateInfo();
-  const updateLine = describeUpdate(update, Application.nativeApplicationVersion ?? '?');
-  // Test builds also show the channel and the start of the runtime fingerprint.
-  const versionDetails = buildType !== 'PROD'
-    ? [`${buildType} · ${update.channel} · runtime ${update.runtime.slice(0, 7)}`, updateLine].filter(Boolean).join('\n')
-    : updateLine;
 
   return (
     <ErrorBoundary>
@@ -213,8 +199,6 @@ export const SettingsScreen = () => {
             />
           </ListGroup>
 
-          <UpdateSettingsSection />
-
           <SectionHeader title="Privacy" />
           <ListGroup>
             <ListRow
@@ -228,13 +212,8 @@ export const SettingsScreen = () => {
 
           <SectionHeader title="About" />
           <ListGroup>
-            <ListRow
-              icon="info"
-              title={`Version ${version}`}
-              subtitle={versionDetails}
-              onPress={onVersionTap}
-              accessibilityHint="Tap 7 times to open the debug screen"
-            />
+            {/* Version and updates in one row; tapping it 7 times also opens the debug screen. */}
+            <AppVersionRow onTap={onVersionTap} />
             <ListRow icon="share" title="Share logs" onPress={() => share()} trailing={<ListValue value="" />} />
           </ListGroup>
           <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.l, marginHorizontal: spacing.l }}>
