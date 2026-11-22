@@ -13,6 +13,7 @@ import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { useTimersStore } from '../../state/AppTimers';
+import { Limits } from '../../common/settings';
 import { useAppSettingsStore } from '../../state/AppSettings';
 import { useNotificationChannelIdStore } from '../../state/AppNotifications';
 import { useEnvironmentStore } from '../../state/Environment';
@@ -38,12 +39,8 @@ const settingsSnapshot = () => ({
 import { NavigationProps } from '../RootScreenParams';
 
 // Step limits for the timer rows.
-export const TimerLimits = {
-  work: { min: 5, max: 90, step: 5 },
-  shortBreak: { min: 1, max: 15, step: 1 },
-  longBreak: { min: 5, max: 45, step: 5 },
-  sessionsPerCycle: { min: 2, max: 8, step: 1 },
-} as const;
+// Ranges come from the settings rules (#75).
+export const TimerLimits = Limits;
 
 const DebugTaps = 7;
 const DebugTapWindowMs = 3000;
