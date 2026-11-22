@@ -37,3 +37,6 @@ yarn-error.*
 #other
 examples/
 logs/
+# Generated native projects (Expo prebuild). Ignored so the runtime fingerprint is the same locally and on EAS (#105).
+/android
+/ios

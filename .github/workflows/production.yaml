@@ -6,6 +6,10 @@ on:
 
 run-name: Update Prod using ${{ github.head_ref }}
 
+env:
+  # Must match the build profile for this channel in eas.json (#105).
+  EXPO_PUBLIC_BUILD_TYPE: PROD
+
 jobs:
   setup:
     runs-on: ubuntu-latest
@@ -66,10 +70,6 @@ jobs:
           add: app.config.js
         continue-on-error: false
 
-      - name: Get runtime version
-        working-directory: ${{ github.workspace }}
-        id: runtime_version
-        run: echo "RUNTIME_VERSION=$(node ./.github/getVersion.js -f app.config.js --field runtimeVersion)" >> "$GITHUB_OUTPUT"
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -91,7 +91,6 @@ jobs:
           message: |
             Channel production updated
             App Version: ${{ steps.version_update.outputs.VERSION_SUMMARY }}
-            Runtime Version: ${{steps.runtime_version.outputs.RUNTIME_VERSION}}
 
       - name: Publish update
         run: eas update --channel production --message "${{ steps.version_update.outputs.VERSION_SUMMARY }}"
@@ -101,7 +100,6 @@ jobs:
         run: |
           echo "Channel production updated
           App Version: ${{ steps.version_update.outputs.VERSION_SUMMARY }}
-          Runtime Version: ${{steps.runtime_version.outputs.RUNTIME_VERSION}}
           " >> $GITHUB_STEP_SUMMARY
 
   closed_pull_request:
