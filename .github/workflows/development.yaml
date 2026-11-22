@@ -6,6 +6,10 @@ on:
 
 run-name: Update Development using ${{ github.head_ref }}
 
+env:
+  # Must match the build profile for this channel in eas.json (#105).
+  EXPO_PUBLIC_BUILD_TYPE: DEV
+
 jobs:
   setup:
     runs-on: ubuntu-latest

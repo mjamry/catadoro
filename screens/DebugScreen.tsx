@@ -18,6 +18,7 @@ import useUseShareLogs from '../common/ShareLogsButton'
 import { useNavigation } from '@react-navigation/native';
 import { NavigationProps } from './RootScreenParams';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { applyLatestUpdate, getUpdateInfo } from '../common/updateInfo';
 
 export const styles = StyleSheet.create({
   root: {
@@ -165,6 +166,19 @@ const DebugScreen = () => {
   const share = useUseShareLogs();
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
+  const update = getUpdateInfo();
+  const [updateStatus, setUpdateStatus] = useState('');
+
+  // Lets a tester pull a fresh OTA update without restarting the app twice (#105).
+  const checkForUpdate = async () => {
+    setUpdateStatus('Checking…');
+    try {
+      const found = await applyLatestUpdate();
+      if (!found) setUpdateStatus('No newer update on this channel');
+    } catch (err: any) {
+      setUpdateStatus(`Update check failed: ${err.message}`);
+    }
+  };
   
   const toggleDevMode = () => {
     setIsDebugLogOn(!isDebugLogOn);
@@ -207,6 +221,13 @@ const DebugScreen = () => {
           </View>
           <IconButton onPress={() => share()} size={'small'} type={'share'} />
           <IconButton onPress={() => nav.navigate(Routes.home)} size={'small'} type={'clock'} />
+        </View>
+        <View style={{ padding: 8 }}>
+          <Text>{`Updates ${update.enabled ? 'on' : 'off (dev)'} · channel ${update.channel}`}</Text>
+          <Text>{`Runtime ${update.runtime}`}</Text>
+          <Text>{update.isEmbedded ? 'Running the bundle built into the APK' : `Update ${update.updateId} · ${update.createdAt?.toLocaleString()}`}</Text>
+          {update.enabled && <Button title="Check for update now" onPress={checkForUpdate} />}
+          {updateStatus !== '' && <Text>{updateStatus}</Text>}
         </View>
         <FlatList
           data={logEntries.slice(0).reverse()}

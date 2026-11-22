@@ -19,6 +19,7 @@ import { useEnvironmentStore } from '../../state/Environment';
 import { CatNameMaxLength } from '../../common/mood';
 import { Routes } from '../../common/Routes';
 import useUseShareLogs from '../../common/ShareLogsButton';
+import { describeUpdate, getUpdateInfo } from '../../common/updateInfo';
 import { NavigationProps } from '../RootScreenParams';
 
 // Step limits for the timer rows.
@@ -71,10 +72,12 @@ export const SettingsScreen = () => {
   };
 
   const version = Constants.expoConfig?.version ?? '';
-  const runtime = Constants.expoConfig?.runtimeVersion;
+  const update = getUpdateInfo();
+  const updateLine = describeUpdate(update);
+  // Test builds also show the channel and the start of the runtime fingerprint.
   const versionDetails = buildType !== 'PROD'
-    ? `${buildType} · runtime ${typeof runtime === 'string' ? runtime : '?'}`
-    : undefined;
+    ? [`${buildType} · ${update.channel} · runtime ${update.runtime.slice(0, 7)}`, updateLine].filter(Boolean).join('\n')
+    : updateLine;
 
   return (
     <ErrorBoundary>
