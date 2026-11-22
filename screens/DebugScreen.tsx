@@ -19,6 +19,7 @@ import { useNavigation } from '@react-navigation/native';
 import { NavigationProps } from './RootScreenParams';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyLatestUpdate, getUpdateInfo } from '../common/updateInfo';
+import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
 
 export const styles = StyleSheet.create({
   root: {
@@ -228,6 +229,13 @@ const DebugScreen = () => {
           <Text>{update.isEmbedded ? 'Running the bundle built into the APK' : `Update ${update.updateId} · ${update.createdAt?.toLocaleString()}`}</Text>
           {update.enabled && <Button title="Check for update now" onPress={checkForUpdate} />}
           {updateStatus !== '' && <Text>{updateStatus}</Text>}
+          <Text>{`Crash reports ${crashReportingEnabled ? 'on' : 'off (dev build or no DSN)'}`}</Text>
+          {crashReportingEnabled && (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Send test error" onPress={() => setUpdateStatus(sendTestError() ? 'Test error sent to Sentry' : 'Crash reports are off')} />
+              <Button title="Native test crash" color="#D9402F" onPress={() => nativeTestCrash()} />
+            </View>
+          )}
         </View>
         <FlatList
           data={logEntries.slice(0).reverse()}
