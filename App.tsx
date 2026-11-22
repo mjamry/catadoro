@@ -12,6 +12,7 @@ import { RootScreenParams } from './screens/RootScreenParams';
 import * as Notifications from 'expo-notifications';
 import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { useAppFonts } from './theme/fonts';
+import { useSettingsStore } from './state/Settings';
 import { ChannelIds, useNotificationChannelIdStore } from './state/AppNotifications';
 import { NotificationChannel } from 'expo-notifications';
 import { useEnvironmentStore } from './state/Environment';
@@ -130,9 +131,11 @@ function AppContent() {
 
 function App(): React.JSX.Element {
   const fontsLoaded = useAppFonts();
+  // Settings load synchronously; only the one-time move from the old storage takes a moment (#75).
+  const settingsReady = useSettingsStore(s => s.ready);
 
   // Fonts are bundled, so this only lasts a moment after the splash screen.
-  if (!fontsLoaded) {
+  if (!fontsLoaded || !settingsReady) {
     return null;
   }
 
