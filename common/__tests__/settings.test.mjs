@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CatNameMax, DefaultSettings, clampSetting, migrateLegacy, sanitizeSettings } from '../settings.ts';
+import { CatNameMax, DefaultSettings, alertChannelId, clampSetting, migrateLegacy, sanitizeSettings, soundName } from '../settings.ts';
 import { CatNameMaxLength } from '../mood.ts';
 
 test('defaults are the classic 25 / 5 / 15, long break after 4', () => {
@@ -53,4 +53,17 @@ test('migration keeps what users set and gives new defaults for what they never 
 test('cat name limit matches the one used by the cat lines', () => {
   assert.equal(CatNameMax, CatNameMaxLength);
   assert.equal(sanitizeSettings({ catName: 'x'.repeat(50) }).catName.length, CatNameMax);
+});
+
+test('vibrate is on by default; the alert channel follows sound and vibrate', () => {
+  assert.equal(DefaultSettings.vibrate, true);
+  assert.equal(sanitizeSettings({ vibrate: false }).vibrate, false);
+  assert.equal(sanitizeSettings({}).vibrate, true);
+  assert.equal(alertChannelId('catadoro_notification_2', true), 'catadoro_notification_2');
+  assert.equal(alertChannelId('catadoro_notification_2', false), 'catadoro_notification_2_novibrate');
+});
+
+test('sounds are shown as Sound 1 … Sound 7', () => {
+  assert.equal(soundName('catadoro_notification_1'), 'Sound 1');
+  assert.equal(soundName('catadoro_notification_7'), 'Sound 7');
 });

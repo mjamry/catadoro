@@ -35,6 +35,7 @@ const settingsSnapshot = () => ({
   keepScreenOn: useAppSettingsStore.getState().keepScreenOn,
   sound: useNotificationChannelIdStore.getState().notificationChannelId,
   catName: useAppSettingsStore.getState().catName,
+  vibrate: useAppSettingsStore.getState().vibrate,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -69,6 +70,8 @@ export const SettingsScreen = () => {
   const catName = useAppSettingsStore(s => s.catName);
   const setCatName = useAppSettingsStore(s => s.setCatName);
   const sound = useNotificationChannelIdStore(s => s.notificationChannelId);
+  const vibrate = useAppSettingsStore(s => s.vibrate);
+  const setVibrate = useAppSettingsStore(s => s.setVibrate);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -189,6 +192,12 @@ export const SettingsScreen = () => {
               accessibilityLabel={`Sound, ${soundName(sound)}`}
               accessibilityHint="Opens the sound picker"
               trailing={<ListValue value={soundName(sound)} />}
+            />
+            <ListRow
+              icon="vibrate"
+              title="Vibrate"
+              subtitle="With the alert sound"
+              trailing={<Toggle label="Vibrate" value={vibrate} onChange={setVibrate} />}
             />
           </ListGroup>
 
