@@ -25,6 +25,8 @@ export type Settings = {
   notificationChannelId: SoundId;
   // Vibrate with the alert (#84).
   vibrate: boolean;
+  // Start the next phase when one ends (#83).
+  autoStart: boolean;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -37,6 +39,7 @@ export const DefaultSettings: Settings = {
   catName: '',
   notificationChannelId: 'catadoro_notification_1',
   vibrate: true,
+  autoStart: false,
 };
 
 export const Limits = {
@@ -69,6 +72,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
       ? (r.notificationChannelId as SoundId)
       : DefaultSettings.notificationChannelId,
     vibrate: r.vibrate === undefined ? DefaultSettings.vibrate : r.vibrate === true || r.vibrate === 'true',
+    autoStart: r.autoStart === true || r.autoStart === 'true',
   };
 };
 
@@ -82,6 +86,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   catName: 'catadoro_cat_name',
   notificationChannelId: 'catadoro_notification_sound_name',
   vibrate: 'catadoro_vibrate',
+  autoStart: 'catadoro_auto_start',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
