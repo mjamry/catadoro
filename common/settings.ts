@@ -27,6 +27,8 @@ export type Settings = {
   vibrate: boolean;
   // Start the next phase when one ends (#83).
   autoStart: boolean;
+  // Focus minutes per day that count as a good day; the goal line in the stats (#88).
+  dailyGoalMin: number;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -40,6 +42,7 @@ export const DefaultSettings: Settings = {
   notificationChannelId: 'catadoro_notification_1',
   vibrate: true,
   autoStart: false,
+  dailyGoalMin: 120,
 };
 
 export const Limits = {
@@ -47,6 +50,7 @@ export const Limits = {
   shortBreak: { min: 1, max: 15, step: 1 },
   longBreak: { min: 5, max: 45, step: 5 },
   sessionsPerCycle: { min: 2, max: 8, step: 1 },
+  dailyGoalMin: { min: 15, max: 600, step: 15 },
 } as const;
 
 type NumericKey = keyof typeof Limits;
@@ -73,6 +77,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
       : DefaultSettings.notificationChannelId,
     vibrate: r.vibrate === undefined ? DefaultSettings.vibrate : r.vibrate === true || r.vibrate === 'true',
     autoStart: r.autoStart === true || r.autoStart === 'true',
+    dailyGoalMin: r.dailyGoalMin === undefined ? DefaultSettings.dailyGoalMin : clampSetting('dailyGoalMin', r.dailyGoalMin),
   };
 };
 
@@ -87,6 +92,8 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   notificationChannelId: 'catadoro_notification_sound_name',
   vibrate: 'catadoro_vibrate',
   autoStart: 'catadoro_auto_start',
+  // Never stored before #88, so nothing is migrated.
+  dailyGoalMin: 'catadoro_daily_goal',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
