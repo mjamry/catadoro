@@ -15,6 +15,10 @@ export const SoundIds = [
 
 export type SoundId = typeof SoundIds[number];
 
+// Light (Cream), Night, or whatever the phone uses (#91).
+export const ThemeIds = ['light', 'night', 'system'] as const;
+export type ThemeId = typeof ThemeIds[number];
+
 export type Settings = {
   work: number;
   shortBreak: number;
@@ -29,6 +33,7 @@ export type Settings = {
   autoStart: boolean;
   // Focus minutes per day that count as a good day; the goal line in the stats (#88).
   dailyGoalMin: number;
+  theme: ThemeId;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -43,6 +48,7 @@ export const DefaultSettings: Settings = {
   vibrate: true,
   autoStart: false,
   dailyGoalMin: 120,
+  theme: 'light',
 };
 
 export const Limits = {
@@ -78,6 +84,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     vibrate: r.vibrate === undefined ? DefaultSettings.vibrate : r.vibrate === true || r.vibrate === 'true',
     autoStart: r.autoStart === true || r.autoStart === 'true',
     dailyGoalMin: r.dailyGoalMin === undefined ? DefaultSettings.dailyGoalMin : clampSetting('dailyGoalMin', r.dailyGoalMin),
+    theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
   };
 };
 
@@ -94,6 +101,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   autoStart: 'catadoro_auto_start',
   // Never stored before #88, so nothing is migrated.
   dailyGoalMin: 'catadoro_daily_goal',
+  theme: 'catadoro_theme',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
@@ -115,3 +123,7 @@ export const alertChannelId = (sound: SoundId, vibrate: boolean): string =>
 
 // Display name in the sound picker: "Sound 1" … "Sound 7".
 export const soundName = (sound: SoundId): string => `Sound ${SoundIds.indexOf(sound) + 1}`;
+
+// What to tell Android's colour scheme for each theme choice: null = follow the phone.
+export const colorSchemeOverride = (theme: ThemeId): 'light' | 'dark' | null =>
+  theme === 'night' ? 'dark' : theme === 'light' ? 'light' : null;

@@ -13,6 +13,7 @@ import * as Notifications from 'expo-notifications';
 import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { useAppFonts } from './theme/fonts';
 import { useSettingsStore } from './state/Settings';
+import { syncColorScheme } from './theme/colorScheme';
 import { ChannelIds, useNotificationChannelIdStore } from './state/AppNotifications';
 import { NotificationChannel } from 'expo-notifications';
 import { useEnvironmentStore } from './state/Environment';
@@ -142,6 +143,9 @@ function AppContent() {
     </>
   );
 }
+
+// Settings are read synchronously, so the chosen light/dark mode is set before the first screen.
+syncColorScheme();
 
 function App(): React.JSX.Element {
   const fontsLoaded = useAppFonts();
