@@ -12,6 +12,7 @@ export type AnalyticsEvent =
   | { name: 'session.extended'; attributes: { phase: Phase } }
   | { name: 'session.reset'; attributes: { phase: Phase; progressPct: number } }
   | { name: 'session.skipped'; attributes: { phase: Phase; progressPct: number; started: boolean } }
+  | { name: 'stats.viewed'; attributes: { period: 'week' } }
   | { name: 'settings.changed'; attributes: { key: SettingKey; value: string | number | boolean } }
   | { name: 'update.card_shown'; attributes: { version: string } }
   | { name: 'update.card_dismissed'; attributes: { version: string; count: number } }
