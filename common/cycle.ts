@@ -82,6 +82,11 @@ export type AutoStartPlan = {
   remainingSeconds: number;
   // Phases that started and also ended while the app was away (counted as completed).
   completed: Phase[];
+  // The same phases with their times, for the history (#85).
+  completedRuns: { phase: Phase; startedAt: number; endedAt: number; cycleIndex: number }[];
+  // When the running phase started (= when the previous one ended) and which focus number it is.
+  phaseStartedAt: number;
+  cycleIndex: number;
 };
 
 // Auto-start (#83): the next phase starts when the previous one ended, even if the app only
@@ -102,12 +107,22 @@ export const autoStartPlan = (input: {
   let phase = input.next;
   let start = input.endedAt;
   const completed: Phase[] = [];
+  const completedRuns: AutoStartPlan['completedRuns'] = [];
   for (let i = 0; i < 50; i++) {
     const lengthMs = Math.max(1, lengths[phase]) * 1000;
     if (start + lengthMs > now) {
-      return { cycle, phase, remainingSeconds: Math.max(1, Math.ceil((start + lengthMs - now) / 1000)), completed };
+      return {
+        cycle,
+        phase,
+        remainingSeconds: Math.max(1, Math.ceil((start + lengthMs - now) / 1000)),
+        completed,
+        completedRuns,
+        phaseStartedAt: start,
+        cycleIndex: focusNumber(cycle, phase, phase),
+      };
     }
     completed.push(phase);
+    completedRuns.push({ phase, startedAt: start, endedAt: start + lengthMs, cycleIndex: focusNumber(cycle, phase, phase) });
     const result = completePhase(cycle, phase);
     cycle = result.cycle;
     phase = result.next;
