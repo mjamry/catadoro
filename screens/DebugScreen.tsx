@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   FlatList,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -24,6 +25,7 @@ import * as Application from 'expo-application';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
 import NewVersionPanel from '../components/debug/NewVersionPanel';
 import HistoryPanel from '../components/debug/HistoryPanel';
+import CatPlayerPanel from '../components/debug/CatPlayerPanel';
 
 export const styles = StyleSheet.create({
   root: {
@@ -244,8 +246,12 @@ const DebugScreen = () => {
             </View>
           )}
         </View>
-        <NewVersionPanel />
-        <HistoryPanel />
+        {/* The tool panels scroll on their own, so an open one never pushes the log off the screen. */}
+        <ScrollView style={{ maxHeight: '55%', flexGrow: 0 }}>
+          <NewVersionPanel />
+          <HistoryPanel />
+          <CatPlayerPanel />
+        </ScrollView>
         <FlatList
           data={logEntries.slice(0).reverse()}
           renderItem={logEntry => (
