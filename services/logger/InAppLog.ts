@@ -1,6 +1,7 @@
 import { DebugLogLevel } from '../../common/DebugLogEntry';
 import { useDebugStore } from '../../state/DebugState';
 import { Log } from './LoggerService';
+import { addLogBreadcrumb } from '../crashReporting';
 
 const useInAppLog = () => {
   const addLog = useDebugStore(state => state.addLog);
@@ -19,13 +20,15 @@ const useInAppLog = () => {
   };
 
   const pushLog = (newEntry: Log) => {
-    addLog({
+    const entry = {
       level: getLevelLetter(newEntry.level),
       message: newEntry.message,
       timestamp: newEntry.timestamp,
       prefix: newEntry.prefix,
       data: newEntry.data,
-    });
+    };
+    addLog(entry);
+    addLogBreadcrumb(entry);
   };
 
   const error = (logEntry: Log) => {
