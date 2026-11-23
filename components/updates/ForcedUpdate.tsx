@@ -7,13 +7,12 @@ import Mascot from '../mascot/Mascot';
 import { useTheme } from '../../theme/useTheme';
 import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
-import { mascotColors } from '../../theme/tokens';
 import { track } from '../../services/analytics/analytics';
 
 // Full screen when the installed APK is below `minVersion` in the version file (#108).
 // Rare by design: only when old versions really can't work any more.
 const ForcedUpdate = () => {
-  const { colors, spacing, radius, tileTones } = useTheme();
+  const { colors, spacing, radius, tileTones, mascot } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { status, file, installedVersion, isFake, reset } = useAppUpdateStore();
@@ -41,7 +40,7 @@ const ForcedUpdate = () => {
         alignItems: 'center',
       }}
     >
-      <Mascot width={Math.min(width * 0.6, 240)} face="sad" progress={0} progressColor={mascotColors.rim} />
+      <Mascot width={Math.min(width * 0.6, 240)} face="sad" progress={0} progressColor={mascot.rim} />
       <AppText variant="title" align="center" accessibilityRole="header" style={{ marginTop: spacing.l }}>
         This version is too old
       </AppText>

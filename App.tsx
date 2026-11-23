@@ -1,11 +1,13 @@
 import * as React from 'react';
-import { Platform, StatusBar } from 'react-native';
+import { Platform } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import TimerScreen from './screens/TimerScreen';
 import 'react-native-gesture-handler';
 
 import { createStackNavigator } from '@react-navigation/stack';
-import { NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import SystemBars from './components/ui/SystemBars';
+import { useTheme } from './theme/useTheme';
 import { Routes } from './common/Routes';
 import { RootScreenParams } from './screens/RootScreenParams';
 
@@ -151,6 +153,13 @@ function App(): React.JSX.Element {
   const fontsLoaded = useAppFonts();
   // Settings load synchronously; only the one-time move from the old storage takes a moment (#75).
   const settingsReady = useSettingsStore(s => s.ready);
+  const { colors, isNight } = useTheme();
+  // Navigation's own backgrounds follow the theme too.
+  const navigationTheme = {
+    ...DefaultTheme,
+    dark: isNight,
+    colors: { ...DefaultTheme.colors, background: colors.background, card: colors.surface, text: colors.text, border: colors.line, primary: colors.accent },
+  };
 
   // Fonts are bundled, so this only lasts a moment after the splash screen.
   if (!fontsLoaded || !settingsReady) {
@@ -159,8 +168,8 @@ function App(): React.JSX.Element {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <StatusBar barStyle="dark-content" />
+      <NavigationContainer theme={navigationTheme}>
+        <SystemBars />
         <AppContent />
       </NavigationContainer>
     </SafeAreaProvider>

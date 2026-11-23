@@ -1,7 +1,6 @@
 import React from 'react';
 import { Text } from 'react-native';
 import { fonts } from '../../theme/fonts';
-import { palette } from '../../theme/tokens';
 import { useTheme } from '../../theme/useTheme';
 
 type WordmarkProps = {
@@ -18,7 +17,7 @@ const Wordmark = ({ size = 26 }: WordmarkProps) => {
       accessibilityLabel="Catadoro"
       style={{ fontFamily: fonts.displayBold, fontSize: size, color: colors.text, letterSpacing: 0.2 }}
     >
-      cat<Text style={{ color: palette.tomato }}>a</Text>doro
+      cat<Text style={{ color: colors.brand }}>a</Text>doro
     </Text>
   );
 };

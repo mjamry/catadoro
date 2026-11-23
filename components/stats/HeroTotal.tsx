@@ -5,7 +5,6 @@ import Icon from '../ui/Icon';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { formatDuration, splitDuration } from '../../services/stats/format';
-import { palette } from '../../theme/tokens';
 
 type HeroTotalProps = {
   focusSeconds: number;
@@ -15,16 +14,15 @@ type HeroTotalProps = {
   comparedTo: string;
 };
 
-const DeltaUp = { background: palette.mintSoft, text: palette.mint };
-const DeltaDown = { background: palette.tomatoSoft, text: palette.tomato };
-
 // Big focused time with the change against the previous period (UI-09.3).
 const HeroTotal = ({ focusSeconds, deltaPercent, comparedTo }: HeroTotalProps) => {
-  const { spacing, radius } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const { hours, minutes } = splitDuration(focusSeconds);
   const digits = { fontFamily: fonts.displayBold, fontSize: 56, lineHeight: 64 };
   const unit = { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 64 };
-  const tone = deltaPercent !== null && deltaPercent < 0 ? DeltaDown : DeltaUp;
+  const tone = deltaPercent !== null && deltaPercent < 0
+    ? { background: colors.negativeSoft, text: colors.negative }
+    : { background: colors.positiveSoft, text: colors.positive };
 
   return (
     <View>
