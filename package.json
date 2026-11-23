@@ -7,7 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "test": "node --experimental-strip-types --no-warnings --test common/__tests__/cycle.test.mjs common/__tests__/mood.test.mjs common/__tests__/appVersion.test.mjs common/__tests__/updatePrompt.test.mjs common/__tests__/analyticsEvents.test.mjs common/__tests__/settings.test.mjs common/__tests__/history.test.mjs services/stats/__tests__/format.test.mjs services/stats/__tests__/stats.test.mjs services/stats/__tests__/habits.test.mjs theme/__tests__/contrast.test.mjs common/__tests__/coats.test.mjs common/__tests__/logs.test.mjs common/__tests__/catRig.test.mjs common/__tests__/catClips.test.mjs"
+    "test": "node --experimental-strip-types --no-warnings --test common/__tests__/cycle.test.mjs common/__tests__/mood.test.mjs common/__tests__/appVersion.test.mjs common/__tests__/updatePrompt.test.mjs common/__tests__/analyticsEvents.test.mjs common/__tests__/settings.test.mjs common/__tests__/history.test.mjs services/stats/__tests__/format.test.mjs services/stats/__tests__/stats.test.mjs services/stats/__tests__/habits.test.mjs theme/__tests__/contrast.test.mjs common/__tests__/coats.test.mjs common/__tests__/logs.test.mjs common/__tests__/catRig.test.mjs common/__tests__/catClips.test.mjs common/__tests__/catDirector.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.2.3",

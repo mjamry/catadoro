@@ -26,6 +26,8 @@ export type CatRigHandle = {
   params: SharedValue<RigParams>;
   // Head, ears and outline for the current ear pose: only changes while the ears move.
   paths: EarPaths;
+  // The app is in front and the screen is shown: the cat is alive.
+  running: boolean;
 };
 
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
@@ -93,5 +95,5 @@ export const useCatRig = (): CatRigHandle => {
     onClipEnd: callback => { rig.onClipEnd = callback; },
   }), [rig]);
 
-  return { controller, params, paths };
+  return { controller, params, paths, running };
 };
