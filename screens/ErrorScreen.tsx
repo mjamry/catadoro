@@ -10,7 +10,6 @@ import { useEnvironmentStore } from '../state/Environment';
 import useUseShareLogs from '../common/ShareLogsButton';
 import { NavigationProps } from './RootScreenParams';
 import Mascot from '../components/mascot/Mascot';
-import { palette } from '../theme/tokens';
 
 type Props = {
   error?: string;
@@ -33,7 +32,7 @@ const ErrorScreen = (props: Props) => {
         paddingHorizontal: spacing.xl,
       }}
     >
-      <Mascot width={140} face="angry" progress={0} progressColor={palette.tomato} />
+      <Mascot width={140} face="angry" progress={0} progressColor={colors.brand} />
       <AppText variant="title" align="center" style={{ marginTop: spacing.l }}>Oops…</AppText>
       <AppText variant="body" tone="muted" align="center" style={{ marginTop: spacing.xs }}>
         Something went wrong. Sharing the logs helps fix it.
