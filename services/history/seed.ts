@@ -1,7 +1,7 @@
 import { HistoryRecord } from '../../common/history';
-import { saveRecord } from './HistoryRepository';
+import { saveRecords } from './HistoryRepository';
 
-// Fake history for developing and checking the stats screen (#87). Debug screen only.
+// Fake history (about half a year) for developing and checking the stats screen (#87). Debug screen only.
 // A believable pattern: busy weekdays, a lighter weekend, the odd skipped or reset phase.
 // The same numbers every time, so screenshots can be compared.
 
@@ -16,7 +16,7 @@ const sequence = (seed: number) => () => {
   return seed / 4294967296;
 };
 
-export const fakeHistory = (now: number, weeks = 8): HistoryRecord[] => {
+export const fakeHistory = (now: number, weeks = 26): HistoryRecord[] => {
   const random = sequence(85);
   const records: HistoryRecord[] = [];
   const today = new Date(now);
@@ -66,10 +66,4 @@ export const fakeHistory = (now: number, weeks = 8): HistoryRecord[] => {
 };
 
 // Writes the fake rows; returns how many were saved.
-export const seedHistory = async (now = Date.now(), weeks = 8): Promise<number> => {
-  let saved = 0;
-  for (const record of fakeHistory(now, weeks)) {
-    if ((await saveRecord(record)) !== null) saved++;
-  }
-  return saved;
-};
+export const seedHistory = (now = Date.now(), weeks = 26): Promise<number> => saveRecords(fakeHistory(now, weeks));
