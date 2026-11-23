@@ -20,7 +20,9 @@ export type Look = {
   halo: boolean;
 };
 
-const classicTabby = Skia.Path.MakeFromSVGString(tabbyPath)!;
+// Built when first needed, not when the app starts.
+let classicTabby: SkPath | null = null;
+const getClassicTabby = (): SkPath => (classicTabby ??= Skia.Path.MakeFromSVGString(tabbyPath)!);
 
 // What the cat is made of right now: its coat (chosen or given) in the colours of the theme.
 // The classic cat follows the theme (dark fur at night); catalogue coats keep their colours in every theme.
@@ -35,7 +37,7 @@ export const useMascotLook = (coat?: string): Look => {
       return {
         fur: mascot.fur,
         ears: mascot.ears,
-        patterns: [{ path: classicTabby, color: mascot.stripes }],
+        patterns: [{ path: getClassicTabby(), color: mascot.stripes }],
         clipPatterns: false,
         ink: mascot.ink,
         pupil: mascot.pupil,
