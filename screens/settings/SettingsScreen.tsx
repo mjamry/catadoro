@@ -12,6 +12,8 @@ import ThemeSwatches from '../../components/ui/ThemeSwatches';
 import { ListGroup, ListRow, ListValue, SectionHeader } from '../../components/ui/List';
 import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
+import LogsSentSheet from '../../components/settings/LogsSentSheet';
+import { SendLogsResult, sendLogs } from '../../services/crashReporting';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { useTimersStore } from '../../state/AppTimers';
@@ -20,7 +22,6 @@ import { useAppSettingsStore } from '../../state/AppSettings';
 import { useNotificationChannelIdStore } from '../../state/AppNotifications';
 import { CatNameMaxLength } from '../../common/mood';
 import { Routes } from '../../common/Routes';
-import useUseShareLogs from '../../common/ShareLogsButton';
 import AppVersionRow from '../../components/updates/AppVersionRow';
 import { useAnalyticsStore } from '../../state/Analytics';
 import { changedSettings } from '../../common/analyticsEvents';
@@ -58,7 +59,6 @@ export const SettingsScreen = () => {
   const { colors, radius, spacing } = useTheme();
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
-  const share = useUseShareLogs();
 
   const work = useTimersStore(s => s.work);
   const shortBreak = useTimersStore(s => s.shortBreak);
@@ -83,6 +83,7 @@ export const SettingsScreen = () => {
   const setTheme = useAppSettingsStore(s => s.setTheme);
   const coat = useAppSettingsStore(s => s.coat);
   const [coatSheet, setCoatSheet] = useState(false);
+  const [logsResult, setLogsResult] = useState<SendLogsResult | null>(null);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -244,7 +245,13 @@ export const SettingsScreen = () => {
           <ListGroup>
             {/* Version and updates in one row; tapping it 7 times also opens the debug screen. */}
             <AppVersionRow onTap={onVersionTap} />
-            <ListRow icon="share" title="Share logs" onPress={() => share()} trailing={<ListValue value="" />} />
+            <ListRow
+              icon="share"
+              title="Send logs to the developer"
+              subtitle="Gives you a short code to quote"
+              onPress={() => setLogsResult(sendLogs())}
+              trailing={<ListValue value="" />}
+            />
           </ListGroup>
           <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.l, marginHorizontal: spacing.l }}>
             {About}
@@ -253,6 +260,7 @@ export const SettingsScreen = () => {
       </View>
       <SoundSheet visible={soundSheet} onClose={() => setSoundSheet(false)} />
       <CoatSheet visible={coatSheet} onClose={() => setCoatSheet(false)} />
+      <LogsSentSheet result={logsResult} onClose={() => setLogsResult(null)} />
     </ErrorBoundary>
   );
 };
