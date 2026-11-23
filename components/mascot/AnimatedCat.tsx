@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef } from 'react';
-import { View } from 'react-native';
+import { Pressable } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 import AnimatedMascot from './AnimatedMascot';
 import Mascot from './Mascot';
@@ -92,15 +92,26 @@ const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }
     });
   }, [director]);
 
+  // Tapping the cat pets it (#103). It only reacts: the timer is not touched.
+  const pet = () => {
+    director.pet(nowMs());
+    director.tick(nowMs());
+  };
+
   return (
-    <View style={{ width, height: boxHeight(width) }}>
+    <Pressable
+      onPress={pet}
+      accessibilityRole="button"
+      accessibilityLabel="Pet the cat"
+      style={{ width, height: boxHeight(width) }}
+    >
       <AnimatedMascot width={width} rig={rig} progress={progress} progressColor={progressColor} />
-    </View>
+    </Pressable>
   );
 };
 
 // The animated cat on the timer (#100): breathing, blinking, moods that fade into each other, clips picked
-// by the director (#102).
+// by the director, and a reaction when you tap it.
 const AnimatedCat = ({ face, ...rest }: AnimatedCatProps) => (
   <CatBoundary fallback={<Mascot width={rest.width} face={face} progress={rest.progress} progressColor={rest.progressColor} />}>
     <Live {...rest} />
