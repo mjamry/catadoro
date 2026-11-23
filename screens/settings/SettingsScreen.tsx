@@ -13,6 +13,7 @@ import { ListGroup, ListRow, ListValue, SectionHeader } from '../../components/u
 import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
 import LogsSentSheet from '../../components/settings/LogsSentSheet';
+import FeedbackSheet from '../../components/settings/FeedbackSheet';
 import { SendLogsResult, sendLogs } from '../../services/crashReporting';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
@@ -84,6 +85,7 @@ export const SettingsScreen = () => {
   const coat = useAppSettingsStore(s => s.coat);
   const [coatSheet, setCoatSheet] = useState(false);
   const [logsResult, setLogsResult] = useState<SendLogsResult | null>(null);
+  const [feedbackSheet, setFeedbackSheet] = useState(false);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -246,6 +248,13 @@ export const SettingsScreen = () => {
             {/* Version and updates in one row; tapping it 7 times also opens the debug screen. */}
             <AppVersionRow onTap={onVersionTap} />
             <ListRow
+              icon="message"
+              title="Send feedback"
+              subtitle="Tell the developer what to fix or add"
+              onPress={() => setFeedbackSheet(true)}
+              trailing={<ListValue value="" />}
+            />
+            <ListRow
               icon="share"
               title="Send logs to the developer"
               subtitle="Gives you a short code to quote"
@@ -261,6 +270,7 @@ export const SettingsScreen = () => {
       <SoundSheet visible={soundSheet} onClose={() => setSoundSheet(false)} />
       <CoatSheet visible={coatSheet} onClose={() => setCoatSheet(false)} />
       <LogsSentSheet result={logsResult} onClose={() => setLogsResult(null)} />
+      <FeedbackSheet visible={feedbackSheet} onClose={() => setFeedbackSheet(false)} />
     </ErrorBoundary>
   );
 };

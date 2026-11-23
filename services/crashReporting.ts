@@ -29,6 +29,7 @@ export const initCrashReporting = () => {
   // Which bundle crashed: the one in the APK or an OTA update on top of it.
   const update = getUpdateInfo();
   Sentry.setTags({
+    appVersion: Constants.expoConfig?.version ?? 'unknown',
     buildType,
     channel: update.channel,
     runtime: update.runtime,
@@ -49,9 +50,8 @@ export type SendLogsResult = { ok: true; code: string } | { ok: false; reason: '
 
 // "Send logs to the developer" (#114): the recent log goes to Sentry as a text attachment on an info event,
 // tagged with a short code the tester can quote. The SDK keeps events it can't send yet and sends them later.
-export const sendLogs = (): SendLogsResult => {
-  if (!crashReportingEnabled) return { ok: false, reason: 'off' };
-  const code = makeReferenceCode();
+// The recent log as a text file: a few facts, then the latest lines without personal data.
+const logAttachment = (code: string) => {
   const update = getUpdateInfo();
   const header = [
     `Catadoro ${Constants.expoConfig?.version ?? '?'} · ${buildType}`,
@@ -59,13 +59,49 @@ export const sendLogs = (): SendLogsResult => {
     `Reference ${code}`,
     '',
   ];
-  const text = logsText(useDebugStore.getState().logs, secrets(), header);
+  return {
+    filename: `catadoro-log-${code}.txt`,
+    data: logsText(useDebugStore.getState().logs, secrets(), header),
+    contentType: 'text/plain',
+  };
+};
+
+export const sendLogs = (): SendLogsResult => {
+  if (!crashReportingEnabled) return { ok: false, reason: 'off' };
+  const code = makeReferenceCode();
+  const attachment = logAttachment(code);
   Sentry.withScope(scope => {
     scope.setTag('logRef', code);
     scope.setLevel('info');
-    scope.addAttachment({ filename: `catadoro-log-${code}.txt`, data: text, contentType: 'text/plain' });
+    scope.addAttachment(attachment);
     Sentry.captureMessage(`Logs sent from the app (${code})`);
   });
+  return { ok: true, code };
+};
+
+export type FeedbackInput = { message: string; email: string; withLogs: boolean };
+export type FeedbackResult = { ok: true; code: string | null } | { ok: false; reason: 'off' };
+
+// "Send feedback" (#115): arrives in Sentry as user feedback tagged with version and update ID,
+// optionally with the recent log (and its reference code). The email is only what the user typed.
+export const sendFeedback = ({ message, email, withLogs }: FeedbackInput): FeedbackResult => {
+  if (!crashReportingEnabled) return { ok: false, reason: 'off' };
+  const code = withLogs ? makeReferenceCode() : null;
+  const update = getUpdateInfo();
+  Sentry.captureFeedback(
+    {
+      message: message.trim().slice(0, 2000),
+      email: email.trim() || undefined,
+      source: 'app',
+      tags: {
+        appVersion: Constants.expoConfig?.version ?? 'unknown',
+        updateId: update.updateId ?? 'embedded',
+        channel: update.channel,
+        ...(code ? { logRef: code } : {}),
+      },
+    },
+    code ? { attachments: [logAttachment(code)] } : undefined,
+  );
   return { ok: true, code };
 };
 
