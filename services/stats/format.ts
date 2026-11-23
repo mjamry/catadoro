@@ -13,12 +13,6 @@ export const formatDuration = (seconds: number): string => {
   return `${hours}h ${minutes.toString().padStart(2, '0')}m`;
 };
 
-// Change against the previous period as a whole percent; null when there is nothing to compare with.
-export const deltaPercent = (current: number, previous: number): number | null => {
-  if (previous <= 0) return null;
-  return Math.round(((current - previous) / previous) * 100);
-};
-
 // Axis label for a value in minutes: "30m", "1h", "1h 30m".
 export const axisLabel = (minutes: number): string => {
   const hours = Math.floor(minutes / 60);
