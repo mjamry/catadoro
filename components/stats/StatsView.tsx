@@ -12,7 +12,6 @@ import StatsEmpty from './StatsEmpty';
 import HabitsSections from './HabitsSections';
 import type { HabitsStats } from '../../services/stats/habits';
 import { useTheme } from '../../theme/useTheme';
-import { palette } from '../../theme/tokens';
 
 export type StatsPeriod = 'week' | 'month' | 'year';
 
@@ -59,7 +58,7 @@ const periods: SegmentedOption<StatsPeriod>[] = [
 
 // The stats screen body: switcher, period, total, tiles and chart (UI-09).
 const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, tileTones } = useTheme();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<number | null>(null);
 
@@ -89,7 +88,7 @@ const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, 
                   <StatTile icon="flame" iconColor={colors.accent} label="Streak" value={String(model.streakDays)} suffix={model.streakDays === 1 ? 'day' : 'days'} />
                   <StatTile icon="target" iconColor={colors.accent} label="Sessions" value={String(model.sessionsCompleted)} suffix={`/ ${model.sessionsStarted} started`} />
                   <StatTile icon="circleCheck" iconColor={colors.accent} label="Completed" value={model.completedPercent === null ? '–' : String(model.completedPercent)} suffix={model.completedPercent === null ? undefined : '%'} />
-                  <StatTile icon="coffee" iconColor={palette.mint} label="Breaks taken" value={String(model.breaksTaken)} suffix={`of ${model.breaksOffered}`} />
+                  <StatTile icon="coffee" iconColor={tileTones.break.icon} label="Breaks taken" value={String(model.breaksTaken)} suffix={`of ${model.breaksOffered}`} />
                 </StatTiles>
               </View>
               <View style={{ marginTop: spacing.l }}>
