@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CatNameMax, DefaultSettings, alertChannelId, clampSetting, migrateLegacy, sanitizeSettings, soundName } from '../settings.ts';
+import { CatNameMax, DefaultSettings, alertChannelId, clampSetting, colorSchemeOverride, migrateLegacy, sanitizeSettings, soundName } from '../settings.ts';
 import { CatNameMaxLength } from '../mood.ts';
 
 test('defaults are the classic 25 / 5 / 15, long break after 4', () => {
@@ -83,4 +83,16 @@ test('daily goal: 2 hours by default, 15 to 600 minutes, older stored settings g
   assert.equal(sanitizeSettings({ dailyGoalMin: 90 }).dailyGoalMin, 90);
   // Nothing was stored under the legacy key, so the migration yields the default.
   assert.equal(migrateLegacy({ work: '10' }).dailyGoalMin, 120);
+});
+
+test('theme: Light by default, three choices, junk falls back to Light, maps to the phone colour scheme', () => {
+  assert.equal(DefaultSettings.theme, 'light');
+  assert.equal(sanitizeSettings({ theme: 'night' }).theme, 'night');
+  assert.equal(sanitizeSettings({ theme: 'system' }).theme, 'system');
+  assert.equal(sanitizeSettings({ theme: 'neon' }).theme, 'light');
+  // Settings saved before the theme existed.
+  assert.equal(sanitizeSettings({ work: 30 }).theme, 'light');
+  assert.equal(colorSchemeOverride('light'), 'light');
+  assert.equal(colorSchemeOverride('night'), 'dark');
+  assert.equal(colorSchemeOverride('system'), null);
 });
