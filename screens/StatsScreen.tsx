@@ -8,6 +8,7 @@ import { addDays, dayKeysOf, nextPeriodStart, periodStart, periodStats } from '.
 import { periodViewModel } from '../services/stats/viewModel';
 import { track } from '../services/analytics/analytics';
 import { useSettingsStore } from '../state/Settings';
+import { HabitsStats, habitsStats } from '../services/stats/habits';
 
 // Streaks look this far back; a longer one is shown as this many days.
 const StreakLookbackDays = 400;
@@ -21,6 +22,7 @@ export const StatsScreen = () => {
   // 0 = this period, -1 = the one before, …
   const [offset, setOffset] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [habits, setHabits] = useState<HabitsStats | null>(null);
   const dailyGoalMin = useSettingsStore(s => s.dailyGoalMin);
 
   useEffect(() => { track({ name: 'stats.viewed', attributes: { period } }); }, [period]);
@@ -47,6 +49,21 @@ export const StatsScreen = () => {
     return () => { cancelled = true; };
   }, [period, offset, dailyGoalMin]));
 
+  // Habits and records look at the last 12 weeks and at all time, whatever period is shown.
+  useFocusEffect(useCallback(() => {
+    let cancelled = false;
+    (async () => {
+      const now = Date.now();
+      const [records, focusStarts] = await Promise.all([
+        recordsInRange(0, addDays(now, 1)),
+        completedFocusStarts(0),
+      ]);
+      if (cancelled) return;
+      setHabits(habitsStats({ records, focusDays: dayKeysOf(focusStarts), now }));
+    })();
+    return () => { cancelled = true; };
+  }, []));
+
   const changePeriod = (next: StatsPeriod) => {
     if (next === period) return;
     setPeriod(next);
@@ -58,6 +75,7 @@ export const StatsScreen = () => {
       <StatsView
         period={period}
         model={loaded?.model ?? null}
+        habits={habits}
         // Until the first read finishes, show the frame, not the empty state.
         hasHistory={loaded ? loaded.hasHistory : true}
         onBack={() => nav.goBack()}

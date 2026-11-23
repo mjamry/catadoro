@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
-    "strict": false
+    "strict": false,
+    "allowImportingTsExtensions": true
   },
   "extends": "expo/tsconfig.base"
 }
