@@ -15,6 +15,7 @@ import {
   ChartNoAxesColumn,
   CircleCheck,
   Flame,
+  MessageSquare,
   Target,
   Trophy,
   ChevronLeft,
@@ -81,6 +82,7 @@ const icons = {
   trendUp: ArrowUpRight,
   trendDown: ArrowDownRight,
   trophy: Trophy,
+  message: MessageSquare,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
@@ -127,6 +129,7 @@ export const iconLabels: Record<IconName, string> = {
   trendUp: 'Up',
   trendDown: 'Down',
   trophy: 'Record',
+  message: 'Message',
 };
 
 type IconProps = {
