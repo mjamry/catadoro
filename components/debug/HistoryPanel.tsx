@@ -25,7 +25,7 @@ const HistoryPanel = () => {
     await load();
   };
 
-  // Eight weeks of made-up sessions to look at the stats screen with.
+  // Half a year of made-up sessions to look at the stats screen with.
   const seed = async () => {
     await seedHistory();
     await load();

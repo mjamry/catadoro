@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import ErrorBoundary from '../ErrorBoundary';
-import StatsView, { StatsViewModel } from '../components/stats/StatsView';
+import StatsView, { StatsPeriod, StatsViewModel } from '../components/stats/StatsView';
 import { NavigationProps } from './RootScreenParams';
 import { completedFocusStarts, countRecords, recordsInRange } from '../services/history/HistoryRepository';
-import { addDays, dayKeysOf, weekStart, weekStats } from '../services/stats/stats';
-import { weekViewModel } from '../services/stats/viewModel';
+import { addDays, dayKeysOf, nextPeriodStart, periodStart, periodStats } from '../services/stats/stats';
+import { periodViewModel } from '../services/stats/viewModel';
 import { track } from '../services/analytics/analytics';
 import { useSettingsStore } from '../state/Settings';
 
@@ -14,25 +14,26 @@ const StreakLookbackDays = 400;
 
 type Loaded = { model: StatsViewModel; hasHistory: boolean };
 
-// Your stats (FT-08): reads the history for the chosen week and shows it.
+// Your stats (FT-08, FT-10): reads the history for the chosen week, month or year and shows it.
 export const StatsScreen = () => {
   const nav = useNavigation<NavigationProps>();
-  // 0 = this week, -1 = last week, …
+  const [period, setPeriod] = useState<StatsPeriod>('week');
+  // 0 = this period, -1 = the one before, …
   const [offset, setOffset] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const dailyGoalMin = useSettingsStore(s => s.dailyGoalMin);
 
-  useEffect(() => { track({ name: 'stats.viewed', attributes: { period: 'week' } }); }, []);
+  useEffect(() => { track({ name: 'stats.viewed', attributes: { period } }); }, [period]);
 
-  // Reload whenever the screen comes into view or another week is chosen, so new sessions show up.
+  // Reload whenever the screen comes into view or another period is chosen, so new sessions show up.
   useFocusEffect(useCallback(() => {
     let cancelled = false;
     (async () => {
       const now = Date.now();
-      const start = weekStart(now, offset);
-      // One day before the previous week, so a session that ran over midnight into it is included.
-      const from = addDays(start, -8);
-      const to = addDays(start, 7);
+      const start = periodStart(now, period, offset);
+      // From one day before the previous period (a session over midnight may reach into it) to the end of this one.
+      const from = addDays(periodStart(start, period, -1), -1);
+      const to = nextPeriodStart(start, period);
       const [records, focusStarts, total] = await Promise.all([
         recordsInRange(from, to),
         completedFocusStarts(addDays(now, -StreakLookbackDays)),
@@ -40,20 +41,27 @@ export const StatsScreen = () => {
       ]);
       if (cancelled) return;
       const goalSec = dailyGoalMin * 60;
-      const week = weekStats({ records, focusDays: dayKeysOf(focusStarts), weekStart: start, now, goalSec });
-      setLoaded({ model: weekViewModel(week, goalSec), hasHistory: total > 0 });
+      const stats = periodStats({ records, focusDays: dayKeysOf(focusStarts), granularity: period, start, now, goalSec });
+      setLoaded({ model: periodViewModel(stats, goalSec), hasHistory: total > 0 });
     })();
     return () => { cancelled = true; };
-  }, [offset, dailyGoalMin]));
+  }, [period, offset, dailyGoalMin]));
+
+  const changePeriod = (next: StatsPeriod) => {
+    if (next === period) return;
+    setPeriod(next);
+    setOffset(0);
+  };
 
   return (
     <ErrorBoundary>
       <StatsView
+        period={period}
         model={loaded?.model ?? null}
         // Until the first read finishes, show the frame, not the empty state.
         hasHistory={loaded ? loaded.hasHistory : true}
         onBack={() => nav.goBack()}
-        onPeriodChange={() => {}}
+        onPeriodChange={changePeriod}
         onPrevious={() => setOffset(o => o - 1)}
         onNext={() => setOffset(o => Math.min(0, o + 1))}
       />

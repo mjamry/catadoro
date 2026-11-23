@@ -156,7 +156,10 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
             {/* day labels */}
             <View style={{ position: 'absolute', left: 0, width: plotWidth, top: Headroom + PlotHeight + spacing.s, flexDirection: 'row' }}>
               {bars.map(bar => (
-                <AppText key={bar.key} variant="caption" tone="muted" align="center" style={{ width: columnWidth }}>{bar.label}</AppText>
+                // Narrow columns (a month has up to 31): the label may be wider than its column, centred on it.
+                <View key={bar.key} style={{ width: columnWidth, alignItems: 'center' }}>
+                  <AppText variant="caption" tone="muted" align="center" numberOfLines={1} style={{ width: 40 }}>{bar.label}</AppText>
+                </View>
               ))}
             </View>
 
