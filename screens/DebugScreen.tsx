@@ -23,6 +23,7 @@ import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
 import NewVersionPanel from '../components/debug/NewVersionPanel';
+import HistoryPanel from '../components/debug/HistoryPanel';
 
 export const styles = StyleSheet.create({
   root: {
@@ -242,6 +243,7 @@ const DebugScreen = () => {
           )}
         </View>
         <NewVersionPanel />
+        <HistoryPanel />
         <FlatList
           data={logEntries.slice(0).reverse()}
           renderItem={logEntry => (
