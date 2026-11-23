@@ -7,6 +7,7 @@ import { completedFocusStarts, countRecords, recordsInRange } from '../services/
 import { addDays, dayKeysOf, weekStart, weekStats } from '../services/stats/stats';
 import { weekViewModel } from '../services/stats/viewModel';
 import { track } from '../services/analytics/analytics';
+import { useSettingsStore } from '../state/Settings';
 
 // Streaks look this far back; a longer one is shown as this many days.
 const StreakLookbackDays = 400;
@@ -19,6 +20,7 @@ export const StatsScreen = () => {
   // 0 = this week, -1 = last week, …
   const [offset, setOffset] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const dailyGoalMin = useSettingsStore(s => s.dailyGoalMin);
 
   useEffect(() => { track({ name: 'stats.viewed', attributes: { period: 'week' } }); }, []);
 
@@ -37,11 +39,12 @@ export const StatsScreen = () => {
         countRecords(),
       ]);
       if (cancelled) return;
-      const week = weekStats({ records, focusDays: dayKeysOf(focusStarts), weekStart: start, now, goalSec: null });
-      setLoaded({ model: weekViewModel(week, null), hasHistory: total > 0 });
+      const goalSec = dailyGoalMin * 60;
+      const week = weekStats({ records, focusDays: dayKeysOf(focusStarts), weekStart: start, now, goalSec });
+      setLoaded({ model: weekViewModel(week, goalSec), hasHistory: total > 0 });
     })();
     return () => { cancelled = true; };
-  }, [offset]));
+  }, [offset, dailyGoalMin]));
 
   return (
     <ErrorBoundary>

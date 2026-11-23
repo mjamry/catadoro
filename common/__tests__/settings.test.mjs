@@ -72,3 +72,15 @@ test('auto-start is off by default', () => {
   assert.equal(DefaultSettings.autoStart, false);
   assert.equal(sanitizeSettings({ autoStart: true }).autoStart, true);
 });
+
+test('daily goal: 2 hours by default, 15 to 600 minutes, older stored settings get the default', () => {
+  assert.equal(DefaultSettings.dailyGoalMin, 120);
+  assert.equal(clampSetting('dailyGoalMin', 5), 15);
+  assert.equal(clampSetting('dailyGoalMin', 9999), 600);
+  assert.equal(clampSetting('dailyGoalMin', 'lots'), 120);
+  // Settings saved by a version before the goal existed.
+  assert.equal(sanitizeSettings({ work: 30, autoStart: true }).dailyGoalMin, 120);
+  assert.equal(sanitizeSettings({ dailyGoalMin: 90 }).dailyGoalMin, 90);
+  // Nothing was stored under the legacy key, so the migration yields the default.
+  assert.equal(migrateLegacy({ work: '10' }).dailyGoalMin, 120);
+});
