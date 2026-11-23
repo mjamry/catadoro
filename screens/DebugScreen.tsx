@@ -25,7 +25,15 @@ import * as Application from 'expo-application';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
 import NewVersionPanel from '../components/debug/NewVersionPanel';
 import HistoryPanel from '../components/debug/HistoryPanel';
-import CatPlayerPanel from '../components/debug/CatPlayerPanel';
+// The cat player (and the animated cat's drawing code) is loaded when the Debug screen shows it.
+const CatPlayerPanel = () => {
+  try {
+    const Panel = require('../components/debug/CatPlayerPanel').default;
+    return <Panel />;
+  } catch (err: any) {
+    return <Text style={{ padding: 8 }}>{`Cat player unavailable: ${err?.message ?? err}`}</Text>;
+  }
+};
 
 export const styles = StyleSheet.create({
   root: {
