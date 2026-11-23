@@ -22,6 +22,7 @@ const Timer = ({ width, face, mood }: TimerProps) => {
   const countdown = useAppStateStore(s => s.countdown);
   const totalCountdown = useAppStateStore(s => s.totalCountdown);
   const currentState = useAppStateStore(s => s.currentState);
+  const isPaused = useAppStateStore(s => s.isPaused);
   const progress = useSharedValue(0);
 
   const isRunningPhase = currentState !== undefined && currentState !== 'idle';
@@ -42,7 +43,7 @@ const Timer = ({ width, face, mood }: TimerProps) => {
   }, [elapsed]);
 
   if (animatedCat) {
-    return <AnimatedCat width={width} face={face} mood={mood} progress={progress} progressColor={colors.accent} />;
+    return <AnimatedCat width={width} face={face} mood={mood} phase={currentState} isPaused={isPaused} elapsed={elapsed} progress={progress} progressColor={colors.accent} />;
   }
 
   return (
