@@ -3,15 +3,21 @@ import { Easing, ReduceMotion, useSharedValue, withTiming } from 'react-native-r
 import { useAppStateStore } from '../state/AppState';
 import { useTheme } from '../theme/useTheme';
 import Mascot from './mascot/Mascot';
+import AnimatedCat from './mascot/AnimatedCat';
+import { useSettingsStore } from '../state/Settings';
+import { Mood } from '../common/mood';
 import { FaceName } from './mascot/mascotPaths';
 
 type TimerProps = {
   width: number;
   // The cat's mood face, picked by common/mood.ts (#98).
   face: FaceName;
+  // The cat's mood, for the animated cat (#100).
+  mood: Mood;
 };
 
-const Timer = ({ width, face }: TimerProps) => {
+const Timer = ({ width, face, mood }: TimerProps) => {
+  const animatedCat = useSettingsStore(s => s.animatedCat);
   const { colors } = useTheme();
   const countdown = useAppStateStore(s => s.countdown);
   const totalCountdown = useAppStateStore(s => s.totalCountdown);
@@ -34,6 +40,10 @@ const Timer = ({ width, face }: TimerProps) => {
       reduceMotion: ReduceMotion.System,
     });
   }, [elapsed]);
+
+  if (animatedCat) {
+    return <AnimatedCat width={width} face={face} mood={mood} progress={progress} progressColor={colors.accent} />;
+  }
 
   return (
     <Mascot
