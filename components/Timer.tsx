@@ -3,7 +3,6 @@ import { Easing, ReduceMotion, useSharedValue, withTiming } from 'react-native-r
 import { useAppStateStore } from '../state/AppState';
 import { useTheme } from '../theme/useTheme';
 import Mascot from './mascot/Mascot';
-import AnimatedCat from './mascot/AnimatedCat';
 import { useSettingsStore } from '../state/Settings';
 import { Mood } from '../common/mood';
 import { FaceName } from './mascot/mascotPaths';
@@ -14,6 +13,20 @@ type TimerProps = {
   face: FaceName;
   // The cat's mood, for the animated cat (#100).
   mood: Mood;
+};
+
+// The animated cat is loaded only when it is switched on, so the app starts exactly as before without it.
+// If it cannot even be loaded, the still cat is shown.
+let animatedCatModule: typeof import('./mascot/AnimatedCat').default | null | undefined;
+const loadAnimatedCat = () => {
+  if (animatedCatModule === undefined) {
+    try {
+      animatedCatModule = require('./mascot/AnimatedCat').default;
+    } catch {
+      animatedCatModule = null;
+    }
+  }
+  return animatedCatModule;
 };
 
 const Timer = ({ width, face, mood }: TimerProps) => {
@@ -42,7 +55,8 @@ const Timer = ({ width, face, mood }: TimerProps) => {
     });
   }, [elapsed]);
 
-  if (animatedCat) {
+  const AnimatedCat = animatedCat ? loadAnimatedCat() : null;
+  if (AnimatedCat) {
     return <AnimatedCat width={width} face={face} mood={mood} phase={currentState} isPaused={isPaused} elapsed={elapsed} progress={progress} progressColor={colors.accent} />;
   }
 
