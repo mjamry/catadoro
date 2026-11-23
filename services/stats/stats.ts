@@ -99,24 +99,65 @@ export const currentStreak = (focusDays: string[], now: number): number => {
   return streak;
 };
 
-export type DayStat = {
+export type Granularity = 'week' | 'month' | 'year';
+
+const MonthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MonthLetters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+// First moment of the week, month or year that contains `ms`, moved by whole periods.
+export const periodStart = (ms: number, granularity: Granularity, offset = 0): number => {
+  const d = new Date(ms);
+  if (granularity === 'week') return weekStart(ms, offset);
+  if (granularity === 'month') return new Date(d.getFullYear(), d.getMonth() + offset, 1).getTime();
+  return new Date(d.getFullYear() + offset, 0, 1).getTime();
+};
+
+// Start of the period after the one that begins at `start`.
+export const nextPeriodStart = (start: number, granularity: Granularity): number => {
+  const d = new Date(start);
+  if (granularity === 'week') return addDays(start, 7);
+  if (granularity === 'month') return new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
+  return new Date(d.getFullYear() + 1, 0, 1).getTime();
+};
+
+const previousPeriodStart = (start: number, granularity: Granularity): number => {
+  const d = new Date(start);
+  if (granularity === 'week') return addDays(start, -7);
+  if (granularity === 'month') return new Date(d.getFullYear(), d.getMonth() - 1, 1).getTime();
+  return new Date(d.getFullYear() - 1, 0, 1).getTime();
+};
+
+// "Nov 2 – 8", "November", "November 2025", "2026" (year only when it is not the current one).
+export const periodLabel = (start: number, granularity: Granularity, now: number): string => {
+  if (granularity === 'week') return weekLabel(start, now);
+  const d = new Date(start);
+  if (granularity === 'year') return `${d.getFullYear()}`;
+  return d.getFullYear() === new Date(now).getFullYear() ? MonthsFull[d.getMonth()] : `${MonthsFull[d.getMonth()]} ${d.getFullYear()}`;
+};
+
+// One bar of the chart: a day (week and month views) or a whole month (year view).
+export type BucketStat = {
   key: string;
   start: number;
+  end: number;
   focusSec: number;
   sessionsStarted: number;
   sessionsCompleted: number;
-  // Reached the daily goal (true when there is no goal).
+  // Reached the daily goal (always true when there is no goal, and in the year view).
   goalMet: boolean;
-  // The day is today or earlier.
+  // The bucket has begun (today or earlier).
   elapsed: boolean;
+  // Days of the bucket that have begun, for "average per day".
+  elapsedDays: number;
 };
 
-export type WeekStats = {
+export type PeriodStats = {
+  granularity: Granularity;
   start: number;
   end: number;
   label: string;
   isCurrent: boolean;
-  days: DayStat[];
+  buckets: BucketStat[];
   focusSec: number;
   previousFocusSec: number;
   deltaPercent: number | null;
@@ -125,78 +166,95 @@ export type WeekStats = {
   completedPercent: number | null;
   breaksOffered: number;
   breaksTaken: number;
-  // Average per day that has begun (a running week is not divided by days still to come).
+  // Average per day that has begun (a running period is not divided by days still to come).
   avgFocusSecPerDay: number;
+  // Days that reached the goal among days that have begun; 0 without a goal or in the year view.
   goalMetDays: number;
   elapsedDays: number;
   streakDays: number;
-  // Nothing recorded in this week.
+  // Nothing recorded in this period.
   isEmpty: boolean;
 };
 
-export type WeekInput = {
-  // Every record that may touch the week or the one before it (it is fine to pass more).
+export type PeriodInput = {
+  // Every record that may touch the period or the one before it (it is fine to pass more).
   records: StatsRecord[];
   // Days with a completed focus, over the whole history (for the streak).
   focusDays: string[];
-  weekStart: number;
+  granularity: Granularity;
+  // First moment of the period (see periodStart).
+  start: number;
   now: number;
+  // Daily goal in seconds; only week and month views use it.
   goalSec: number | null;
 };
 
-export const weekStats = (input: WeekInput): WeekStats => {
-  const { records, weekStart: start, now, goalSec } = input;
-  const end = addDays(start, 7);
+const sumDays = (perDay: Map<string, number>, from: number, to: number): number => {
+  let sum = 0;
+  for (let day = from; day < to; day = addDays(day, 1)) sum += perDay.get(dayKey(day)) ?? 0;
+  return sum;
+};
+
+export const periodStats = (input: PeriodInput): PeriodStats => {
+  const { records, start, now, granularity } = input;
+  const goalSec = granularity === 'year' ? null : input.goalSec;
+  const end = nextPeriodStart(start, granularity);
   const today = startOfDay(now);
   const perDay = focusSecondsByDay(records);
 
-  const days: DayStat[] = [];
-  for (let i = 0; i < 7; i++) {
-    const dayStart = addDays(start, i);
-    const key = dayKey(dayStart);
-    const focusSec = perDay.get(key) ?? 0;
-    days.push({
-      key,
-      start: dayStart,
+  // Bars: days, or months for a year.
+  const bounds: { start: number; end: number }[] = [];
+  if (granularity === 'year') {
+    for (let s = start; s < end; s = nextPeriodStart(s, 'month')) bounds.push({ start: s, end: nextPeriodStart(s, 'month') });
+  } else {
+    for (let s = start; s < end; s = addDays(s, 1)) bounds.push({ start: s, end: addDays(s, 1) });
+  }
+  const buckets: BucketStat[] = bounds.map(b => {
+    const focusSec = sumDays(perDay, b.start, b.end);
+    let elapsedDays = 0;
+    for (let day = b.start; day < b.end && day <= today; day = addDays(day, 1)) elapsedDays++;
+    return {
+      key: dayKey(b.start),
+      start: b.start,
+      end: b.end,
       focusSec,
       sessionsStarted: 0,
       sessionsCompleted: 0,
       goalMet: goalSec === null ? true : focusSec >= goalSec,
-      elapsed: dayStart <= today,
-    });
-  }
-  const byKey = new Map(days.map(d => [d.key, d]));
+      elapsed: b.start <= today,
+      elapsedDays,
+    };
+  });
+  const bucketOf = (ms: number) => buckets.find(b => ms >= b.start && ms < b.end);
 
   let breaksOffered = 0;
   let breaksTaken = 0;
   for (const r of records) {
     if (r.startedAt < start || r.startedAt >= end) continue;
     if (r.type === 'work') {
-      const day = byKey.get(dayKey(r.startedAt));
-      if (!day) continue;
-      if (r.outcome === 'completed') day.sessionsCompleted++;
-      if (r.outcome === 'completed' || r.actualSec > 0) day.sessionsStarted++;
+      const bucket = bucketOf(r.startedAt);
+      if (!bucket) continue;
+      if (r.outcome === 'completed') bucket.sessionsCompleted++;
+      if (r.outcome === 'completed' || r.actualSec > 0) bucket.sessionsStarted++;
     } else {
       breaksOffered++;
       if (r.outcome === 'completed') breaksTaken++;
     }
   }
 
-  const focusSec = days.reduce((sum, d) => sum + d.focusSec, 0);
-  let previousFocusSec = 0;
-  for (let i = 1; i <= 7; i++) previousFocusSec += perDay.get(dayKey(addDays(start, -i))) ?? 0;
-
-  const sessionsStarted = days.reduce((sum, d) => sum + d.sessionsStarted, 0);
-  const sessionsCompleted = days.reduce((sum, d) => sum + d.sessionsCompleted, 0);
-  const elapsedDays = Math.max(1, days.filter(d => d.elapsed).length);
-  const isCurrent = today >= start && today < end;
+  const focusSec = buckets.reduce((sum, b) => sum + b.focusSec, 0);
+  const previousFocusSec = sumDays(perDay, previousPeriodStart(start, granularity), start);
+  const sessionsStarted = buckets.reduce((sum, b) => sum + b.sessionsStarted, 0);
+  const sessionsCompleted = buckets.reduce((sum, b) => sum + b.sessionsCompleted, 0);
+  const elapsedDays = Math.max(1, buckets.reduce((sum, b) => sum + b.elapsedDays, 0));
 
   return {
+    granularity,
     start,
     end,
-    label: weekLabel(start, now),
-    isCurrent,
-    days,
+    label: periodLabel(start, granularity, now),
+    isCurrent: today >= start && today < end,
+    buckets,
     focusSec,
     previousFocusSec,
     deltaPercent: deltaPercent(focusSec, previousFocusSec),
@@ -206,7 +264,7 @@ export const weekStats = (input: WeekInput): WeekStats => {
     breaksOffered,
     breaksTaken,
     avgFocusSecPerDay: focusSec / elapsedDays,
-    goalMetDays: goalSec === null ? 0 : days.filter(d => d.elapsed && d.goalMet).length,
+    goalMetDays: goalSec === null ? 0 : buckets.filter(b => b.elapsed && b.goalMet).length,
     elapsedDays,
     streakDays: currentStreak(input.focusDays, now),
     isEmpty: focusSec === 0 && sessionsStarted === 0 && breaksOffered === 0,
@@ -215,3 +273,6 @@ export const weekStats = (input: WeekInput): WeekStats => {
 
 export const weekdayName = (ms: number): string => Weekdays[new Date(ms).getDay()];
 export const dayLetter = (ms: number): string => DayLetters[new Date(ms).getDay()];
+export const monthShort = (ms: number): string => Months[new Date(ms).getMonth()];
+export const monthLetter = (ms: number): string => MonthLetters[new Date(ms).getMonth()];
+export const dayOfMonth = (ms: number): number => new Date(ms).getDate();

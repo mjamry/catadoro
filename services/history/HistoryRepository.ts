@@ -68,6 +68,24 @@ export const saveRecord = async (record: HistoryRecord): Promise<number | null> 
   }
 };
 
+// Many rows at once (the Debug seed), in one transaction. Returns how many were saved.
+export const saveRecords = async (records: HistoryRecord[]): Promise<number> => {
+  try {
+    const db = await open();
+    await db.withTransactionAsync(async () => {
+      for (const r of records) {
+        await db.runAsync(
+          'INSERT INTO sessions (type, startedAt, endedAt, plannedSec, actualSec, outcome, extendedSec, cycleIndex) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          fields(r),
+        );
+      }
+    });
+    return records.length;
+  } catch {
+    return 0;
+  }
+};
+
 // +5 min after a phase ended extends the row that was already written for it.
 export const updateRecord = async (id: number, record: HistoryRecord): Promise<boolean> => {
   try {

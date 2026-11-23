@@ -16,7 +16,6 @@ export type StatsPeriod = 'week' | 'month' | 'year';
 
 // Everything the stats screen shows, already calculated (see services/stats).
 export type StatsViewModel = {
-  period: StatsPeriod;
   // "Nov 2 – 8"
   label: string;
   isCurrent: boolean;
@@ -38,6 +37,7 @@ export type StatsViewModel = {
 };
 
 type StatsViewProps = {
+  period: StatsPeriod;
   // null while loading; hasHistory = false shows the empty state.
   model: StatsViewModel | null;
   hasHistory: boolean;
@@ -47,15 +47,14 @@ type StatsViewProps = {
   onNext: () => void;
 };
 
-// Month and Year arrive with #89.
 const periods: SegmentedOption<StatsPeriod>[] = [
   { key: 'week', label: 'Week' },
-  { key: 'month', label: 'Month', disabled: true },
-  { key: 'year', label: 'Year', disabled: true },
+  { key: 'month', label: 'Month' },
+  { key: 'year', label: 'Year' },
 ];
 
 // The stats screen body: switcher, period, total, tiles and chart (UI-09).
-const StatsView = ({ model, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
+const StatsView = ({ period, model, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<number | null>(null);
@@ -72,7 +71,7 @@ const StatsView = ({ model, hasHistory, onBack, onPeriodChange, onPrevious, onNe
         <StatsEmpty />
       ) : (
         <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: spacing.xxl + insets.bottom }}>
-          <Segmented options={periods} value={model?.period ?? 'week'} onChange={onPeriodChange} />
+          <Segmented options={periods} value={period} onChange={onPeriodChange} />
           {model && (
             <>
               <View style={{ marginTop: spacing.m }}>
