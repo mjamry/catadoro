@@ -15,6 +15,7 @@ import { Phase, autoStartPlan, completePhase, focusNumber, resetIfNewDay, skipPh
 import { alertChannelId } from "./settings";
 import { PhaseRun, extendRun, finishRun, startRun } from "./history";
 import { saveRecord, updateRecord } from "../services/history/HistoryRepository";
+import { emitCatEvent } from "../state/CatEvents";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -148,6 +149,7 @@ export const useStateMachine = (): IStateMachine => {
     }
     if(previous === 'work' || previous === 'shortBreak' || previous === 'longBreak'){
       recordCompleted(lastEndedAt.current || Date.now());
+      emitCatEvent(previous === 'work' ? { type: 'focusEnd' } : { type: 'breakEnd' });
       const store = useAppStateStore.getState();
       const { cycle, next } = completePhase({
         completedFocus: store.completedFocus,
@@ -271,6 +273,7 @@ export const useStateMachine = (): IStateMachine => {
         setCountdown(timeInSeconds);
         if (isPhase(state)) {
           beginRun(state, timeInSeconds);
+          emitCatEvent(state === 'work' ? { type: 'focusStart' } : { type: 'breakStart', long: state === 'longBreak' });
           track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60), auto: false } });
         }
       } else {
@@ -302,6 +305,7 @@ export const useStateMachine = (): IStateMachine => {
       await scheduleNotification(extendTimeInSeconds, previous);
       backgroundStateMonitor.start(handleTimeEnd);
       useAppStateStore.setState({ phaseEnded: false });
+      emitCatEvent({ type: 'extend' });
       track({ name: 'session.extended', attributes: { phase: previous } });
       log.info(`Extend after end: ${previous}`, extendTimeInSeconds, scheduledNotificationId.current);
       return;
@@ -320,6 +324,7 @@ export const useStateMachine = (): IStateMachine => {
       await scheduleNotification(remaining, current);
       backgroundStateMonitor.start(handleTimeEnd);
     }
+    emitCatEvent({ type: 'extend' });
     track({ name: 'session.extended', attributes: { phase: current } });
     log.info(`Extend: ${current}`, remaining, scheduledNotificationId.current);
   }
@@ -346,6 +351,7 @@ export const useStateMachine = (): IStateMachine => {
     recordStopped('reset', useAppStateStore.getState().countdown);
     await stopPhase();
     setNext(phase);
+    if (phase === 'work') emitCatEvent({ type: 'focusReset' });
     track({ name: 'session.reset', attributes: { phase, progressPct } });
     log.info(`Reset: ${phase}`);
   }
@@ -374,6 +380,7 @@ export const useStateMachine = (): IStateMachine => {
     store.setCycle(cycle);
     setNext(next);
     useAppStateStore.setState({ phaseEnded: false });
+    if (phase !== 'work') emitCatEvent({ type: 'skipBreak' });
     track({ name: 'session.skipped', attributes: { phase, progressPct, started } });
     log.info(`Skip: ${phase} -> ${next}`);
   }
@@ -422,6 +429,7 @@ export const useStateMachine = (): IStateMachine => {
     useAppStateStore.getState().setPaused(false);
     await scheduleNotification(plan.remainingSeconds, plan.phase);
     backgroundStateMonitor.start(handleTimeEnd);
+    emitCatEvent(plan.phase === 'work' ? { type: 'focusStart' } : { type: 'breakStart', long: plan.phase === 'longBreak' });
     track({ name: 'session.started', attributes: { phase: plan.phase, plannedMin: Math.round(lengths()[plan.phase] / 60), auto: true } });
     log.info(`Auto-start: ${plan.phase}`, plan.remainingSeconds, plan.completed);
   }
