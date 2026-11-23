@@ -1,4 +1,4 @@
-// The animation director (#102): decides which clip the cat plays from what the session is doing.
+// The animation director (#102, #103): decides which clip the cat plays from what the session is doing.
 // Pure: time, randomness and the cat itself come in through `host`, so the rules are unit tested with a fake clock.
 //
 // Rules (from the agreed map, see catAnimations.ts):
@@ -8,7 +8,7 @@
 //  - the cat is sad, never angry, except on the third +5 min in a row
 //  - nothing plays while the app is in the background or the screen is off
 
-import { EventClips, LongWait, rowFor, type DirectorContext, type Row } from './catAnimations.ts';
+import { EventClips, LongWait, PetCooldown, petClips, rowFor, type DirectorContext, type Row } from './catAnimations.ts';
 import type { ClipName } from './catClips.ts';
 
 export type DirectorHost = {
@@ -48,6 +48,7 @@ export class CatDirector {
   // When the cat was last touched or last had nothing to do.
   idleSince = 0;
   nudges = 0;
+  lastPetAt = -Infinity;
 
   constructor(host: DirectorHost) {
     this.host = host;
@@ -132,6 +133,29 @@ export class CatDirector {
         break;
     }
     this.nextAt = this.row ? now + between(this.host.random, this.row.every) : Infinity;
+  }
+
+  // A tap on the cat (#103), at most once per PetCooldown. Returns the clip played, or null when ignored.
+  pet(now: number): ClipName | null {
+    if (!this.active || !this.ctx || now - this.lastPetAt < PetCooldown) return null;
+    this.lastPetAt = now;
+    this.touch(now);
+    const mood = this.ctx.mood;
+    if (mood === 'waiting') {
+      // "Let's play!" brings the waiting cat back to excited, and its patience starts over.
+      this.waitingSince = now;
+      this.row = null;
+    }
+    const clip = this.pick(petClips[mood], null);
+    if (mood === 'napping') {
+      // a napping cat is startled first, then purrs
+      this.host.play('dtake');
+      this.queue = [clip];
+    } else {
+      this.playNow([clip]);
+    }
+    this.nextAt = this.row ? now + between(this.host.random, this.row.every) : Infinity;
+    return mood === 'napping' ? 'dtake' : clip;
   }
 
   // Call a few times a second.

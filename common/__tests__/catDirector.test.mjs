@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CatDirector } from '../catDirector.ts';
-import { rowFor, waitingRow } from '../catAnimations.ts';
+import { PetCooldown, rowFor, waitingRow } from '../catAnimations.ts';
 import { clips } from '../catClips.ts';
 
 const S = 1000;
@@ -312,11 +312,52 @@ test('nothing plays in the background or with the screen off; coming back starts
   const count = h.plays.length;
   h.advance(10 * MIN);
   assert.equal(h.plays.length, count);
+  assert.equal(h.director.pet(h.t), null, 'no petting either');
   h.director.setActive(true, h.t);
   h.advance(10 * S);
   assert.equal(h.plays.length, count, 'not at once on return');
   h.advance(60 * S);
   assert.ok(h.plays.length > count);
+});
+
+test('petting: by mood, at most once per 2 s, and it counts as a touch', () => {
+  const calm = setup();
+  calm.ctx({ phase: 'shortBreak', mood: 'playing' });
+  assert.equal(calm.director.pet(calm.t), 'purr');
+  assert.equal(calm.director.pet(calm.t + PetCooldown - 1), null, 'too soon');
+  calm.t += PetCooldown + 1;
+  calm.busyUntil = 0;
+  assert.equal(calm.director.pet(calm.t), 'purr');
+
+  const sad = setup();
+  sad.ctx({ phase: 'work', mood: 'fedUp', progress: 0.8 });
+  assert.ok(['sigh', 'sideeye'].includes(sad.director.pet(sad.t)));
+
+  // a napping cat does a double-take first
+  const nap = setup();
+  nap.ctx({ mood: 'napping' });
+  assert.equal(nap.director.pet(nap.t), 'dtake');
+  assert.equal(nap.plays.at(-1).clip, 'dtake');
+  nap.advance(clips.dtake.durationMs + S);
+  assert.equal(nap.plays.at(-1).clip, 'purr');
+
+  // a waiting cat is excited again, and its patience starts over
+  const wait = setup();
+  wait.ctx({ phase: 'idle', mood: 'waiting' });
+  wait.event({ type: 'focusEnd' });
+  wait.advance(5 * MIN);
+  assert.equal(wait.director.pet(wait.t), 'bounce');
+  wait.advance(clips.bounce.durationMs + 20 * S);
+  assert.ok(wait.plays.slice(-2).every(p => p.clip === 'bounce'), 'back to the first stage');
+
+  // a tap resets the nudges
+  const nudged = setup();
+  nudged.ctx({ mood: 'napping' });
+  nudged.advance(20 * MIN);
+  const before = nudged.plays.length;
+  nudged.director.pet(nudged.t);
+  nudged.advance(10 * MIN);
+  assert.ok(nudged.plays.length - before > 3, 'nudging resumed after the tap');
 });
 
 test('rows: the right one for each moment', () => {
