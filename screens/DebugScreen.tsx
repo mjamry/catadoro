@@ -29,6 +29,8 @@ export const styles = StyleSheet.create({
   root: {
     flex: 1,
     alignSelf: 'stretch',
+    // A developer screen with fixed dark-on-light text: it stays light in every theme.
+    backgroundColor: 'white',
   },
   title: {
     padding: 0,
