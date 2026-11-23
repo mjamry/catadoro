@@ -81,7 +81,8 @@ const TimerScreen = () => {
   const running = inPhase && !isPaused;
   const progress = inPhase && totalCountdown > 0 ? (totalCountdown - countdown) / totalCountdown : 0;
   const moodInput = { phase, nextPhase, isPaused, progress, completedFocus: info.completedFocus };
-  const face = moodFace[getMood(moodInput)];
+  const mood = getMood(moodInput);
+  const face = moodFace[mood];
   const catLine = getCatLine(moodInput, catName);
   // Right after a phase ran out on its own, "+5 min" continues it (#80); Reset and Skip clear this.
   const canExtend = phase === 'idle' && phaseEnded;
@@ -144,7 +145,7 @@ const TimerScreen = () => {
         </View>
 
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-          <Timer width={mascotWidth} face={face} />
+          <Timer width={mascotWidth} face={face} mood={mood} />
           <View style={{ marginTop: spacing.l }}>
             <TimeDisplay seconds={inPhase ? countdown : info.nextPhaseSeconds} size={Math.min(76, width * 0.18)} />
           </View>
