@@ -9,6 +9,8 @@ import HeroTotal from './HeroTotal';
 import { StatTile, StatTiles } from './StatTile';
 import BarChart, { ChartBar } from './BarChart';
 import StatsEmpty from './StatsEmpty';
+import HabitsSections from './HabitsSections';
+import type { HabitsStats } from '../../services/stats/habits';
 import { useTheme } from '../../theme/useTheme';
 import { palette } from '../../theme/tokens';
 
@@ -40,6 +42,8 @@ type StatsViewProps = {
   period: StatsPeriod;
   // null while loading; hasHistory = false shows the empty state.
   model: StatsViewModel | null;
+  // Heatmap, hours and records (loaded separately); null until read.
+  habits: HabitsStats | null;
   hasHistory: boolean;
   onBack: () => void;
   onPeriodChange: (period: StatsPeriod) => void;
@@ -54,7 +58,7 @@ const periods: SegmentedOption<StatsPeriod>[] = [
 ];
 
 // The stats screen body: switcher, period, total, tiles and chart (UI-09).
-const StatsView = ({ period, model, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
+const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
   const { colors, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<number | null>(null);
@@ -100,6 +104,7 @@ const StatsView = ({ period, model, hasHistory, onBack, onPeriodChange, onPrevio
               </View>
             </>
           )}
+          {habits && <HabitsSections habits={habits} />}
         </ScrollView>
       )}
     </View>
