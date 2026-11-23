@@ -15,6 +15,14 @@ export const SoundIds = [
 
 export type SoundId = typeof SoundIds[number];
 
+// The cat's coat (#95): the original ginger tabby, then the catalogue in components/mascot/coats.ts
+// (a test keeps the two lists equal; this file has no imports so node can run its tests).
+export const CoatIds = [
+  'classic', 'cream_tabby', 'orange_tabby', 'grey_tabby', 'brown_tabby', 'black', 'white', 'blue',
+  'tuxedo', 'grey_white', 'ginger_white', 'calico', 'tortoiseshell', 'siamese', 'van', 'mask_mantle',
+] as const;
+export type CoatId = typeof CoatIds[number];
+
 // Light (Cream), Night, or whatever the phone uses (#91).
 export const ThemeIds = ['light', 'night', 'system'] as const;
 export type ThemeId = typeof ThemeIds[number];
@@ -34,6 +42,7 @@ export type Settings = {
   // Focus minutes per day that count as a good day; the goal line in the stats (#88).
   dailyGoalMin: number;
   theme: ThemeId;
+  coat: CoatId;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -49,6 +58,7 @@ export const DefaultSettings: Settings = {
   autoStart: false,
   dailyGoalMin: 120,
   theme: 'light',
+  coat: 'classic',
 };
 
 export const Limits = {
@@ -85,6 +95,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     autoStart: r.autoStart === true || r.autoStart === 'true',
     dailyGoalMin: r.dailyGoalMin === undefined ? DefaultSettings.dailyGoalMin : clampSetting('dailyGoalMin', r.dailyGoalMin),
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
+    coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
   };
 };
 
@@ -102,6 +113,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   // Never stored before #88, so nothing is migrated.
   dailyGoalMin: 'catadoro_daily_goal',
   theme: 'catadoro_theme',
+  coat: 'catadoro_coat',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
