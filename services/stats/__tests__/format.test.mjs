@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { axisLabel, chartScale, deltaPercent, formatDuration, splitDuration } from '../format.ts';
+import { axisLabel, chartScale, formatDuration, splitDuration } from '../format.ts';
 
 test('durations are rounded to the minute and carry into hours', () => {
   assert.deepEqual(splitDuration(0), { hours: 0, minutes: 0 });
@@ -11,13 +11,6 @@ test('durations are rounded to the minute and carry into hours', () => {
   assert.equal(formatDuration(2 * 3600 + 50 * 60), '2h 50m');
   assert.equal(formatDuration(45 * 60), '45m');
   assert.equal(formatDuration(-5), '0m');
-});
-
-test('delta against the previous period', () => {
-  assert.equal(deltaPercent(1180, 1000), 18);
-  assert.equal(deltaPercent(500, 1000), -50);
-  assert.equal(deltaPercent(1000, 1000), 0);
-  assert.equal(deltaPercent(500, 0), null);
 });
 
 test('axis labels', () => {

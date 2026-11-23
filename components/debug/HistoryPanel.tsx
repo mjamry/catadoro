@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Text, View } from 'react-native';
 import { describeRecord } from '../../common/history';
 import { StoredRecord, clearRecords, countRecords, latestRecords } from '../../services/history/HistoryRepository';
+import { seedHistory } from '../../services/history/seed';
 
 const Shown = 20;
 
@@ -24,11 +25,18 @@ const HistoryPanel = () => {
     await load();
   };
 
+  // Eight weeks of made-up sessions to look at the stats screen with.
+  const seed = async () => {
+    await seedHistory();
+    await load();
+  };
+
   return (
     <View style={{ padding: 8 }}>
-      <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
         <Button title={open ? 'Hide history' : 'Show history'} onPress={() => setOpen(!open)} />
         {open && <Button title="Refresh" onPress={load} />}
+        {open && <Button title="Seed fake history" onPress={seed} />}
         {open && <Button title="Clear history" color="#D9402F" onPress={clear} />}
       </View>
       {open && (
