@@ -128,8 +128,7 @@ const TimerScreen = () => {
             <Wordmark size={28} />
           </View>
           <View style={{ flexDirection: 'row' }}>
-            {/* Statistics screen arrives with #86. */}
-            <IconButton size="small" type="stats" onPress={() => {}} disabled accessibilityLabel="Statistics (coming soon)" />
+            <IconButton size="small" type="stats" onPress={() => nav.navigate(Routes.stats)} accessibilityLabel="Statistics" />
             <IconButton
               size="small"
               type="settings"

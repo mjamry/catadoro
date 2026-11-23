@@ -18,6 +18,7 @@ import { NotificationChannel } from 'expo-notifications';
 import { useEnvironmentStore } from './state/Environment';
 import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
+import StatsScreen from './screens/StatsScreen';
 import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
 import { initAnalytics, track } from './services/analytics/analytics';
@@ -128,6 +129,10 @@ function AppContent() {
       <Stack.Screen
         name={Routes.debug}
         component={DebugScreen}
+      />
+      <Stack.Screen
+        name={Routes.stats}
+        component={StatsScreen}
       />
     </Stack.Navigator>
     {/* Above every screen: the forced update screen and the update sheet (#108). */}

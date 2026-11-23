@@ -113,6 +113,20 @@ export const recordsInRange = async (from: number, to: number): Promise<StoredRe
   }
 };
 
+// Start times of the completed focus sessions since `since` (ms), for the streak (#87).
+export const completedFocusStarts = async (since: number): Promise<number[]> => {
+  try {
+    const db = await open();
+    const rows = await db.getAllAsync<{ startedAt: number }>(
+      "SELECT startedAt FROM sessions WHERE type = 'work' AND outcome = 'completed' AND startedAt >= ? ORDER BY startedAt",
+      [since],
+    );
+    return rows.map(r => r.startedAt);
+  } catch {
+    return [];
+  }
+};
+
 // Newest first.
 export const latestRecords = async (limit: number): Promise<StoredRecord[]> => {
   try {

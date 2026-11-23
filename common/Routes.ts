@@ -3,4 +3,5 @@ export enum Routes {
   settings = 'settings',
   error = 'error',
   debug = 'debug',
+  stats = 'stats',
 };
