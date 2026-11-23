@@ -11,8 +11,10 @@ import { isPhase, progressBucket } from './analyticsEvents';
 import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
-import { Phase, autoStartPlan, completePhase, resetIfNewDay, skipPhase } from "./cycle";
+import { Phase, autoStartPlan, completePhase, focusNumber, resetIfNewDay, skipPhase } from "./cycle";
 import { alertChannelId } from "./settings";
+import { PhaseRun, extendRun, finishRun, startRun } from "./history";
+import { saveRecord, updateRecord } from "../services/history/HistoryRepository";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -61,6 +63,10 @@ export const useStateMachine = (): IStateMachine => {
   // When the last phase ran out (its planned end), and whether auto-start should pick up from there.
   const lastEndedAt = useRef(0);
   const pendingAutoStart = useRef(false);
+  // History (#85): the phase that is running now, and the row written when the last one completed
+  // (so "+5 min" after the end can extend that row instead of adding a second one).
+  const phaseRun = useRef<PhaseRun | null>(null);
+  const lastCompleted = useRef<{ run: PhaseRun; id: Promise<number | null> } | null>(null);
 
   const notificationProvider = useNotificationProvider();
   const backgroundStateMonitor = useBackFromBackgroundMonitor();
@@ -82,12 +88,58 @@ export const useStateMachine = (): IStateMachine => {
     }
   }
 
+  // The focus number a phase belongs to, read from the current cycle.
+  const cycleIndexFor = (phase: Phase) => {
+    const store = useAppStateStore.getState();
+    return focusNumber({
+      completedFocus: store.completedFocus,
+      cycleDate: store.cycleDate,
+      sessionsPerCycle: useAppSettingsStore.getState().sessionsPerCycle,
+    }, phase, phase);
+  }
+
+  const beginRun = (phase: Phase, plannedSec: number, startedAt = Date.now(), cycleIndex = cycleIndexFor(phase)) => {
+    phaseRun.current = startRun(phase, startedAt, plannedSec, cycleIndex);
+    lastCompleted.current = null;
+  }
+
+  // Writes the history row of a phase that ended on its own (also when it ended in the background).
+  const recordCompleted = (endedAt: number) => {
+    const run = phaseRun.current;
+    phaseRun.current = null;
+    if (!run) return;
+    lastCompleted.current = { run, id: saveRecord(finishRun(run, 'completed', endedAt)) };
+  }
+
+  // The extension after the end finished: the row written at the end grows by the extra time.
+  const recordExtensionEnd = (endedAt: number) => {
+    const run = phaseRun.current;
+    const saved = lastCompleted.current;
+    phaseRun.current = null;
+    if (!run || !saved) return;
+    lastCompleted.current = { run, id: saved.id };
+    saved.id.then(id => { if (id !== null) updateRecord(id, finishRun(run, 'completed', endedAt)); });
+  }
+
+  // Skip and Reset: the elapsed part is kept, marked with how the phase ended.
+  const recordStopped = (outcome: 'skipped' | 'reset', remainingSec: number) => {
+    const run = phaseRun.current;
+    phaseRun.current = null;
+    // Stopping the +5 min that follows an ended phase: that phase stays as it was completed.
+    if (!run || extending.current) return;
+    saveRecord(finishRun(run, outcome, Date.now(), remainingSec));
+  }
+
   const handleStateChange = (current: AppState, previous: AppState) => {
     if(current !== 'idle'){
       return;
     }
     if(extending.current){
       extending.current = false;
+      // Also drops a Reset/Skip flag left over from stopping the extension.
+      const stopped = endedManually.current;
+      endedManually.current = false;
+      if (!stopped) recordExtensionEnd(lastEndedAt.current || Date.now());
       return;
     }
     if(endedManually.current){
@@ -95,6 +147,7 @@ export const useStateMachine = (): IStateMachine => {
       return;
     }
     if(previous === 'work' || previous === 'shortBreak' || previous === 'longBreak'){
+      recordCompleted(lastEndedAt.current || Date.now());
       const store = useAppStateStore.getState();
       const { cycle, next } = completePhase({
         completedFocus: store.completedFocus,
@@ -216,7 +269,10 @@ export const useStateMachine = (): IStateMachine => {
       if(countdownLeft === 0){
         timeInSeconds = getCountdown(state)
         setCountdown(timeInSeconds);
-        if (isPhase(state)) track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60), auto: false } });
+        if (isPhase(state)) {
+          beginRun(state, timeInSeconds);
+          track({ name: 'session.started', attributes: { phase: state, plannedMin: Math.round(timeInSeconds / 60), auto: false } });
+        }
       } else {
         timeInSeconds = countdownLeft;
         updateCountdown(timeInSeconds);
@@ -239,6 +295,8 @@ export const useStateMachine = (): IStateMachine => {
     if (current === 'idle') {
       if (countdownInterval.current !== undefined || !store.phaseEnded || !isPhase(previous)) return;
       extending.current = true;
+      // The phase that just completed carries on: same row, more time.
+      if (lastCompleted.current) phaseRun.current = extendRun(lastCompleted.current.run, extendTimeInSeconds);
       setCurrent(previous);
       setCountdown(extendTimeInSeconds);
       await scheduleNotification(extendTimeInSeconds, previous);
@@ -250,6 +308,7 @@ export const useStateMachine = (): IStateMachine => {
     }
     if (!isPhase(current)) return;
     const remaining = store.countdown + extendTimeInSeconds;
+    if (phaseRun.current) phaseRun.current = extendRun(phaseRun.current, extendTimeInSeconds);
     // The ring keeps its position: total and remaining both grow by 5 minutes.
     useAppStateStore.setState({ totalCountdown: store.totalCountdown + extendTimeInSeconds });
     if (store.isPaused) {
@@ -284,6 +343,7 @@ export const useStateMachine = (): IStateMachine => {
     if (!isPhase(current)) return;
     const phase = current;
     const progressPct = progressNow();
+    recordStopped('reset', useAppStateStore.getState().countdown);
     await stopPhase();
     setNext(phase);
     track({ name: 'session.reset', attributes: { phase, progressPct } });
@@ -302,7 +362,14 @@ export const useStateMachine = (): IStateMachine => {
     const phase = started ? current : store.nextState;
     if (!isPhase(phase)) return;
     const progressPct = started ? progressNow() : 0;
-    if (started) await stopPhase();
+    if (started) {
+      recordStopped('skipped', store.countdown);
+      await stopPhase();
+    } else {
+      // Skipping the upcoming phase: it never ran, so it is recorded with no time.
+      beginRun(phase, lengths()[phase]);
+      recordStopped('skipped', lengths()[phase]);
+    }
     const { cycle, next } = skipPhase(cycleInput, phase);
     store.setCycle(cycle);
     setNext(next);
@@ -343,6 +410,9 @@ export const useStateMachine = (): IStateMachine => {
       return;
     }
     plan.completed.forEach(phase => track({ name: 'session.completed', attributes: { phase, plannedMin: Math.round(lengths()[phase] / 60), focusInCycle: plan.cycle.completedFocus } }));
+    // Phases that ran and ended while the app was away still belong in the history.
+    plan.completedRuns.forEach(r => saveRecord(finishRun(startRun(r.phase, r.startedAt, lengths()[r.phase], r.cycleIndex), 'completed', r.endedAt)));
+    beginRun(plan.phase, lengths()[plan.phase], plan.phaseStartedAt, plan.cycleIndex);
     store.setCycle(plan.cycle);
     setNext(plan.phase);
     setCurrent(plan.phase);
