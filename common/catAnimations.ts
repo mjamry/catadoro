@@ -82,3 +82,15 @@ export const EventClips = {
   skipBreak: ['sulk', 'droop'],
 } satisfies Record<string, ClipName[] | ClipName[][]>;
 
+// Petting (#103): what a tap does in each mood, and for how long it is ignored after a tap.
+export const PetCooldown = 2 * Second;
+export const petClips: Record<Mood, ClipName[]> = {
+  napping: ['purr'],
+  content: ['purr'],
+  playing: ['purr'],
+  satisfied: ['purr'],
+  bored: ['sigh', 'sideeye'],
+  fedUp: ['sigh', 'sideeye'],
+  playPaused: ['sigh', 'sideeye'],
+  waiting: ['bounce'],
+};
