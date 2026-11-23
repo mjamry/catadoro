@@ -11,6 +11,7 @@ import Toggle from '../../components/ui/Toggle';
 import ThemeSwatches from '../../components/ui/ThemeSwatches';
 import { ListGroup, ListRow, ListValue, SectionHeader } from '../../components/ui/List';
 import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
+import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { useTimersStore } from '../../state/AppTimers';
@@ -38,6 +39,7 @@ const settingsSnapshot = () => ({
   autoStart: useAppSettingsStore.getState().autoStart,
   dailyGoalMin: useAppSettingsStore.getState().dailyGoalMin,
   theme: useAppSettingsStore.getState().theme,
+  coat: useAppSettingsStore.getState().coat,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -79,6 +81,8 @@ export const SettingsScreen = () => {
   const setDailyGoalMin = useAppSettingsStore(s => s.setDailyGoalMin);
   const theme = useAppSettingsStore(s => s.theme);
   const setTheme = useAppSettingsStore(s => s.setTheme);
+  const coat = useAppSettingsStore(s => s.coat);
+  const [coatSheet, setCoatSheet] = useState(false);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -176,6 +180,14 @@ export const SettingsScreen = () => {
                 />
               }
             />
+            <ListRow
+              icon="color"
+              title="Coat"
+              subtitle="Make it your cat"
+              onPress={() => setCoatSheet(true)}
+              accessibilityLabel={`Coat, ${coatName(coat)}`}
+              trailing={<ListValue value={coatName(coat)} />}
+            />
           </ListGroup>
 
           <SectionHeader title="Appearance" />
@@ -240,6 +252,7 @@ export const SettingsScreen = () => {
         </ScrollView>
       </View>
       <SoundSheet visible={soundSheet} onClose={() => setSoundSheet(false)} />
+      <CoatSheet visible={coatSheet} onClose={() => setCoatSheet(false)} />
     </ErrorBoundary>
   );
 };
