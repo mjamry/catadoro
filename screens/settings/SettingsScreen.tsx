@@ -8,6 +8,7 @@ import ScreenHeader from '../../components/ui/ScreenHeader';
 import AppText from '../../components/ui/AppText';
 import Stepper from '../../components/ui/Stepper';
 import Toggle from '../../components/ui/Toggle';
+import ThemeSwatches from '../../components/ui/ThemeSwatches';
 import { ListGroup, ListRow, ListValue, SectionHeader } from '../../components/ui/List';
 import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import { useTheme } from '../../theme/useTheme';
@@ -36,6 +37,7 @@ const settingsSnapshot = () => ({
   vibrate: useAppSettingsStore.getState().vibrate,
   autoStart: useAppSettingsStore.getState().autoStart,
   dailyGoalMin: useAppSettingsStore.getState().dailyGoalMin,
+  theme: useAppSettingsStore.getState().theme,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -75,6 +77,8 @@ export const SettingsScreen = () => {
   const setAutoStart = useAppSettingsStore(s => s.setAutoStart);
   const dailyGoalMin = useAppSettingsStore(s => s.dailyGoalMin);
   const setDailyGoalMin = useAppSettingsStore(s => s.setDailyGoalMin);
+  const theme = useAppSettingsStore(s => s.theme);
+  const setTheme = useAppSettingsStore(s => s.setTheme);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -172,6 +176,11 @@ export const SettingsScreen = () => {
                 />
               }
             />
+          </ListGroup>
+
+          <SectionHeader title="Appearance" />
+          <ListGroup>
+            <ThemeSwatches value={theme} onChange={setTheme} />
           </ListGroup>
 
           <SectionHeader title="Behaviour" />
