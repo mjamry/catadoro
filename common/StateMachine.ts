@@ -167,7 +167,11 @@ export const useStateMachine = (): IStateMachine => {
 
   // Cancels the alarm of the running phase and, with auto-start, the one after it.
   const cancelAlarms = async () => {
-    await cancelAlarms();
+    if (scheduledNotificationId.current) {
+      const id = scheduledNotificationId.current;
+      scheduledNotificationId.current = '';
+      await Notifications.cancelScheduledNotificationAsync(id).catch(() => undefined);
+    }
     await cancelChained();
   }
 
