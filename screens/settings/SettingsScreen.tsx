@@ -35,6 +35,7 @@ const settingsSnapshot = () => ({
   catName: useAppSettingsStore.getState().catName,
   vibrate: useAppSettingsStore.getState().vibrate,
   autoStart: useAppSettingsStore.getState().autoStart,
+  dailyGoalMin: useAppSettingsStore.getState().dailyGoalMin,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -72,6 +73,8 @@ export const SettingsScreen = () => {
   const setVibrate = useAppSettingsStore(s => s.setVibrate);
   const autoStart = useAppSettingsStore(s => s.autoStart);
   const setAutoStart = useAppSettingsStore(s => s.setAutoStart);
+  const dailyGoalMin = useAppSettingsStore(s => s.dailyGoalMin);
+  const setDailyGoalMin = useAppSettingsStore(s => s.setDailyGoalMin);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const consent = useAnalyticsStore(s => s.consent);
@@ -128,6 +131,12 @@ export const SettingsScreen = () => {
               title="Sessions"
               subtitle="Before a long break"
               trailing={<Stepper label="Sessions before a long break" value={sessionsPerCycle} onChange={setSessionsPerCycle} {...TimerLimits.sessionsPerCycle} />}
+            />
+            <ListRow
+              icon="target"
+              title="Daily goal"
+              subtitle="Focus time per day"
+              trailing={<Stepper label="Daily goal" unit="min" value={dailyGoalMin} onChange={setDailyGoalMin} {...TimerLimits.dailyGoalMin} />}
             />
           </ListGroup>
 

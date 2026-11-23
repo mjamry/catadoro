@@ -21,6 +21,7 @@ type SettingsStore = Settings & {
   setNotificationChannelId: (value: SoundId) => void;
   setVibrate: (value: boolean) => void;
   setAutoStart: (value: boolean) => void;
+  setDailyGoalMin: (value: number) => void;
 };
 
 const syncStorage = {
@@ -53,13 +54,14 @@ export const useSettingsStore = create<SettingsStore>()(
       setNotificationChannelId: (value) => set({ notificationChannelId: value }),
       setVibrate: (value) => set({ vibrate: value }),
       setAutoStart: (value) => set({ autoStart: value }),
+      setDailyGoalMin: (value) => set({ dailyGoalMin: clampSetting('dailyGoalMin', value) }),
     }),
     {
       name: StorageKey,
       version: 1,
       storage: createJSONStorage(() => syncStorage),
-      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart }) =>
-        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart }),
+      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin }) =>
+        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin }),
       // Whatever is stored is cleaned on the way in (ranges, unknown sounds, long names).
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted as Partial<Settings>) }),
     },
