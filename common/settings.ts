@@ -43,6 +43,8 @@ export type Settings = {
   dailyGoalMin: number;
   theme: ThemeId;
   coat: CoatId;
+  // The animated cat (#100), switched on from the Debug screen until it has been seen on a phone.
+  animatedCat: boolean;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -59,6 +61,7 @@ export const DefaultSettings: Settings = {
   dailyGoalMin: 120,
   theme: 'light',
   coat: 'classic',
+  animatedCat: false,
 };
 
 export const Limits = {
@@ -96,6 +99,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     dailyGoalMin: r.dailyGoalMin === undefined ? DefaultSettings.dailyGoalMin : clampSetting('dailyGoalMin', r.dailyGoalMin),
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
     coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
+    animatedCat: r.animatedCat === true || r.animatedCat === 'true',
   };
 };
 
@@ -114,6 +118,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   dailyGoalMin: 'catadoro_daily_goal',
   theme: 'catadoro_theme',
   coat: 'catadoro_coat',
+  animatedCat: 'catadoro_animated_cat',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).

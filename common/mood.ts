@@ -1,5 +1,6 @@
 import type { FaceName } from '../components/mascot/mascotPaths';
 import type { Phase } from './cycle';
+import type { RigMood } from './catRig';
 
 // The cat's mood shows how long it has been ignored (#98):
 // fine at the start of a focus, bored in the middle, sad by the end, happy on a break.
@@ -43,6 +44,18 @@ export const moodFace: Record<Mood, FaceName> = {
   playing: 'happy',
   playPaused: 'sad',
   satisfied: 'squint',
+};
+
+// The face the animated cat wears for each mood (#100).
+export const rigMood: Record<Mood, RigMood> = {
+  napping: 'sleepy',
+  content: 'content',
+  bored: 'sad',
+  fedUp: 'sad',
+  waiting: 'happy',
+  playing: 'happy',
+  playPaused: 'sad',
+  satisfied: 'drowsy',
 };
 
 // What the cat says under the time (first person).
