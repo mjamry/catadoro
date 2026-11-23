@@ -16,6 +16,7 @@ import {
   CircleCheck,
   Flame,
   Target,
+  Trophy,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -79,6 +80,7 @@ const icons = {
   circleCheck: CircleCheck,
   trendUp: ArrowUpRight,
   trendDown: ArrowDownRight,
+  trophy: Trophy,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
@@ -124,6 +126,7 @@ export const iconLabels: Record<IconName, string> = {
   circleCheck: 'Completed',
   trendUp: 'Up',
   trendDown: 'Down',
+  trophy: 'Record',
 };
 
 type IconProps = {

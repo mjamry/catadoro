@@ -1,0 +1,89 @@
+import React, { useState } from 'react';
+import { LayoutChangeEvent, View } from 'react-native';
+import AppText from '../ui/AppText';
+import { useTheme } from '../../theme/useTheme';
+import { fonts } from '../../theme/fonts';
+import { FirstHour, HourShares, hourWindowLabel } from '../../services/stats/habits';
+
+const PlotHeight = 120;
+const LabelHeight = 24;
+const AxisHeight = 22;
+const Gap = 3;
+const AxisLabelWidth = 48;
+// Hours named on the axis (column index = hour - FirstHour).
+const AxisHours = [{ hour: 6, text: '6am' }, { hour: 12, text: '12pm' }, { hour: 18, text: '6pm' }, { hour: 23, text: '11pm' }];
+
+// Share of focus minutes by hour, 6am to 11pm, with the best two hours highlighted (FT-11.6).
+const HourChart = ({ hours }: { hours: HourShares }) => {
+  const { colors, radius, spacing, elevation } = useTheme();
+  const [width, setWidth] = useState(0);
+  const count = hours.shares.length;
+  const column = count > 0 ? (width - Gap * (count - 1)) / count : 0;
+  const highest = Math.max(...hours.shares, 0.0001);
+  const peak = hours.peakStartHour;
+  const inPeak = (index: number) => peak !== null && (index + FirstHour === peak || index + FirstHour === peak + 1);
+  const left = (index: number) => index * (column + Gap);
+
+  const peakCentre = peak === null ? 0 : left(peak - FirstHour) + column + Gap / 2;
+  const peakLabelLeft = Math.min(Math.max(peakCentre - 40, 0), Math.max(0, width - 80));
+
+  return (
+    <View style={[{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.l }, elevation.card]}>
+      <AppText variant="heading" accessibilityRole="header">When you focus best</AppText>
+      <AppText variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>Share of focus minutes by hour</AppText>
+
+      {peak === null ? (
+        <AppText tone="muted" style={{ marginVertical: spacing.xl }}>Not enough focus yet.</AppText>
+      ) : (
+        <View
+          accessible
+          accessibilityLabel={`Most focus happens ${hourWindowLabel(peak)}, ${Math.round(hours.peakShare * 100)} percent of your focus time`}
+          onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+          style={{ height: LabelHeight + PlotHeight + AxisHeight, marginTop: spacing.s }}
+        >
+          {width > 0 && (
+            <>
+              <AppText variant="label" align="center" style={{ position: 'absolute', top: 0, left: peakLabelLeft, width: 80, fontFamily: fonts.bodyExtraBold }}>
+                {hourWindowLabel(peak)}
+              </AppText>
+              <View style={{ position: 'absolute', left: 0, right: 0, top: LabelHeight, height: PlotHeight, flexDirection: 'row', alignItems: 'flex-end' }}>
+                {hours.shares.map((share, index) => (
+                  <View
+                    key={index}
+                    style={{
+                      width: column,
+                      marginLeft: index === 0 ? 0 : Gap,
+                      height: Math.max(share / highest * PlotHeight, 3),
+                      borderTopLeftRadius: 4,
+                      borderTopRightRadius: 4,
+                      backgroundColor: share > 0 ? colors.accent : colors.line,
+                      opacity: share <= 0 || inPeak(index) ? 1 : 0.45,
+                    }}
+                  />
+                ))}
+              </View>
+              <View style={{ position: 'absolute', left: 0, right: 0, top: LabelHeight + PlotHeight, height: 1.5, backgroundColor: colors.textDisabled }} />
+              {AxisHours.map(({ hour, text }, i) => {
+                const centre = left(hour - FirstHour) + column / 2;
+                const x = Math.min(Math.max(centre - AxisLabelWidth / 2, 0), width - AxisLabelWidth);
+                return (
+                  <AppText
+                    key={hour}
+                    variant="caption"
+                    tone="muted"
+                    align={i === 0 ? 'left' : i === AxisHours.length - 1 ? 'right' : 'center'}
+                    style={{ position: 'absolute', top: LabelHeight + PlotHeight + 4, left: x, width: AxisLabelWidth }}
+                  >
+                    {text}
+                  </AppText>
+                );
+              })}
+            </>
+          )}
+        </View>
+      )}
+    </View>
+  );
+};
+
+export default HourChart;
