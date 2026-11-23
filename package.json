@@ -7,7 +7,7 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo start --web",
-    "test": "node --experimental-strip-types --no-warnings --test common/__tests__/cycle.test.mjs common/__tests__/mood.test.mjs common/__tests__/appVersion.test.mjs common/__tests__/updatePrompt.test.mjs common/__tests__/analyticsEvents.test.mjs common/__tests__/settings.test.mjs"
+    "test": "node --experimental-strip-types --no-warnings --test common/__tests__/cycle.test.mjs common/__tests__/mood.test.mjs common/__tests__/appVersion.test.mjs common/__tests__/updatePrompt.test.mjs common/__tests__/analyticsEvents.test.mjs common/__tests__/settings.test.mjs common/__tests__/history.test.mjs"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.2.3",
