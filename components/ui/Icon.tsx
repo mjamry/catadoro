@@ -10,7 +10,12 @@ import {
   Wrench,
   X,
   Cat,
+  ArrowDownRight,
+  ArrowUpRight,
   ChartNoAxesColumn,
+  CircleCheck,
+  Flame,
+  Target,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -69,6 +74,11 @@ const icons = {
   sun: Sun,
   vibrate: Vibrate,
   stats: ChartNoAxesColumn,
+  flame: Flame,
+  target: Target,
+  circleCheck: CircleCheck,
+  trendUp: ArrowUpRight,
+  trendDown: ArrowDownRight,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
@@ -109,6 +119,11 @@ export const iconLabels: Record<IconName, string> = {
   sun: 'Screen',
   vibrate: 'Vibrate',
   stats: 'Statistics',
+  flame: 'Streak',
+  target: 'Sessions',
+  circleCheck: 'Completed',
+  trendUp: 'Up',
+  trendDown: 'Down',
 };
 
 type IconProps = {
