@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Canvas, Circle, Group, Oval, Path, Rect, Skia, Transforms3d } from '@shopify/react-native-skia';
+import { Canvas, Circle, Group, Oval, Path, Rect, Skia, SkPath, Transforms3d } from '@shopify/react-native-skia';
 import { SharedValue, useDerivedValue } from 'react-native-reanimated';
 import { useTheme } from '../../theme/useTheme';
 import { mascotViewBox } from './mascotPaths';
@@ -45,9 +45,14 @@ const HEART_BASE = [{ x: 84, y: 14, s: 1.3 }, { x: 16, y: 10, s: 1 }, { x: 92, y
 const ZED_BASE = [{ x: 80, y: 16, s: 0.8 }, { x: 84, y: 11, s: 1 }, { x: 89, y: 5, s: 1.2 }];
 
 const circle = (cx: number, cy: number, r: number) => Skia.PathBuilder.Make().addCircle(cx, cy, r).build();
-const BALL_CLIP = { L: circle(EX.L, EY, 7.95), R: circle(EX.R, EY, 7.95) };
-const LID_CLIP = { L: circle(EX.L, EY, 10.6), R: circle(EX.R, EY, 10.6) };
-const MOUTH_PATH = Skia.Path.MakeFromSVGString(MOUTH_OPEN)!;
+
+// Shapes that never change, built when the first animated cat is drawn, not when the app starts.
+let statics: { ballClip: Record<'L' | 'R', SkPath>; lidClip: Record<'L' | 'R', SkPath>; mouth: SkPath } | null = null;
+const getStatics = () => (statics ??= {
+  ballClip: { L: circle(EX.L, EY, 7.95), R: circle(EX.R, EY, 7.95) },
+  lidClip: { L: circle(EX.L, EY, 10.6), R: circle(EX.R, EY, 10.6) },
+  mouth: Skia.Path.MakeFromSVGString(MOUTH_OPEN)!,
+});
 
 const rad = (deg: number) => {
   'worklet';
@@ -65,6 +70,7 @@ type ParamsProp = { params: SharedValue<RigParams> };
 
 const Eye = ({ side, params, look }: ParamsProp & { side: 'L' | 'R'; look: Looks }) => {
   const cx = EX[side];
+  const { ballClip, lidClip } = getStatics();
   const angleKey = side === 'L' ? 'lidAngleL' : 'lidAngleR';
 
   const ball = useDerivedValue(() => {
@@ -84,7 +90,7 @@ const Eye = ({ side, params, look }: ParamsProp & { side: 'L' | 'R'; look: Looks
       <Group transform={ball}>
         <Circle cx={cx} cy={EY} r={8.6} color={look.eyes} />
         <Circle cx={cx} cy={EY} r={8.6} style="stroke" strokeWidth={1.3} color={look.ink} />
-        <Group clip={BALL_CLIP[side]}>
+        <Group clip={ballClip[side]}>
           <Group transform={pupil}>
             <Circle cx={cx} cy={43.4} r={4.6} color={look.pupil} />
             <Circle cx={cx + 1.6} cy={41.9} r={1.15} color="#FFFFFF" />
@@ -92,7 +98,7 @@ const Eye = ({ side, params, look }: ParamsProp & { side: 'L' | 'R'; look: Looks
         </Group>
       </Group>
       {/* the eyelid: a patch of fur over the top of the eye, tilted and lowered by the mood */}
-      <Group clip={LID_CLIP[side]}>
+      <Group clip={lidClip[side]}>
         <Group transform={lid}>
           <Rect x={cx - 14} y={18} width={28} height={EY - 18} color={look.fur} />
         </Group>
@@ -121,6 +127,7 @@ const Squint = ({ params, look }: ParamsProp & { look: Looks }) => {
 };
 
 const Face = ({ params, look }: ParamsProp & { look: Looks }) => {
+  const MOUTH_PATH = getStatics().mouth;
   const stroke = { style: 'stroke' as const, strokeCap: 'round' as const, strokeJoin: 'round' as const, color: look.ink };
   const faceT = useDerivedValue(() => {
     const p = params.value;
