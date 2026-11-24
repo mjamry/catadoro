@@ -19,7 +19,7 @@ import IconButton from '../components/IconButton';
 import SessionChip from '../components/timer/SessionChip';
 import ControlBar from '../components/timer/ControlBar';
 import { useTheme } from '../theme/useTheme';
-import { breakColors, lightColors } from '../theme/tokens';
+import { breakColors, lightColors, nightBreakColors, nightColors } from '../theme/tokens';
 import { NavigationProps } from './RootScreenParams';
 import ErrorBoundary from '../ErrorBoundary';
 import { getCatLine, getMood, moodFace } from '../common/mood';
@@ -36,7 +36,7 @@ const clock = (timestamp: number) => {
 };
 
 const TimerScreen = () => {
-  const { spacing, isBreak } = useTheme();
+  const { spacing, isBreak, isNight } = useTheme();
   const { width, height } = useWindowDimensions();
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
@@ -59,8 +59,11 @@ const TimerScreen = () => {
       reduceMotion: ReduceMotion.System,
     });
   }, [isBreak]);
+  // The fade runs between the two backgrounds of the chosen theme: Night must not fade through the cream and mint of the light theme (#124).
+  const focusBackground = (isNight ? nightColors : lightColors).background;
+  const breakBackground = (isNight ? nightBreakColors : breakColors).background;
   const backgroundStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(breakMix.value, [0, 1], [lightColors.background, breakColors.background]),
+    backgroundColor: interpolateColor(breakMix.value, [0, 1], [focusBackground, breakBackground]),
   }));
 
   useFocusEffect(() => {
