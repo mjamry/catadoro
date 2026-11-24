@@ -137,3 +137,20 @@ test('twitch flicks one ear then the other; droop and sigh move the ears', () =>
   assert.ok(clips.droop.frame(0.5, 2500).ears.l < -30);
   assert.ok(clips.sigh.frame(0.5, 2500).ears.l < -20);
 });
+
+test('keepMood: a clip plays on the own open-eyed face of the cat; clips that need open eyes still bring them (#123)', () => {
+  const rig = newRig();
+  rig.setMood('sad');
+  rig.update(0);
+  rig.play('sigh', 100);
+  assert.equal(rig.moodNow, 'neutral', 'by default a clip brings its own face');
+  rig.play('sigh', 100, { keepMood: true });
+  assert.equal(rig.moodNow, 'sad', 'a bored cat sighs with a sad face');
+  rig.update(100 + 6000);
+  assert.equal(rig.moodNow, 'sad');
+
+  // a happy cat has its eyes squeezed shut, so a glance must open them
+  rig.setMood('happy');
+  rig.play('sideeye', 10000, { keepMood: true });
+  assert.equal(rig.moodNow, 'neutral');
+});
