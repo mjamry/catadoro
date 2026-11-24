@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ScrollView, TextInput, View } from 'react-native';
+import { Platform, ScrollView, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -27,6 +27,8 @@ import AppVersionRow from '../../components/updates/AppVersionRow';
 import { useAnalyticsStore } from '../../state/Analytics';
 import { changedSettings } from '../../common/analyticsEvents';
 import { track } from '../../services/analytics/analytics';
+import { useExactAlarm } from '../../services/alarmPermission';
+import { exactAlarmRow } from '../../common/alarmPermission';
 
 // Current values of the settings that are reported (as changes) in anonymous usage stats (#109).
 const settingsSnapshot = () => ({
@@ -88,6 +90,8 @@ export const SettingsScreen = () => {
   const [feedbackSheet, setFeedbackSheet] = useState(false);
 
   const [soundSheet, setSoundSheet] = useState(false);
+  const exactAlarm = useExactAlarm();
+  const exactAlarmText = exactAlarmRow(exactAlarm.state);
   const consent = useAnalyticsStore(s => s.consent);
   const setConsent = useAnalyticsStore(s => s.setConsent);
 
@@ -230,6 +234,17 @@ export const SettingsScreen = () => {
               subtitle="With the alert sound"
               trailing={<Toggle label="Vibrate" value={vibrate} onChange={setVibrate} />}
             />
+            {Platform.OS === 'android' ? (
+              <ListRow
+                icon="clock"
+                title="Ring on time"
+                subtitle={exactAlarmText.subtitle}
+                onPress={exactAlarmText.needsAction ? exactAlarm.open : undefined}
+                accessibilityLabel={`Ring on time, ${exactAlarmText.value || 'checking'}`}
+                accessibilityHint={exactAlarmText.needsAction ? 'Opens the Android setting Alarms and reminders' : undefined}
+                trailing={exactAlarmText.value ? (exactAlarmText.needsAction ? <ListValue value={exactAlarmText.value} /> : <AppText variant="body" tone="muted">{exactAlarmText.value}</AppText>) : undefined}
+              />
+            ) : null}
           </ListGroup>
 
           <SectionHeader title="Privacy" />
