@@ -26,6 +26,7 @@ import { getCatLine, getMood, moodFace } from '../common/mood';
 import UpdateCard from '../components/updates/UpdateCard';
 import UpdatedToast from '../components/updates/UpdatedToast';
 import { useAppUpdateStore } from '../state/AppUpdate';
+import { askForExactAlarmOnce } from '../services/alarmPermission';
 import { shouldShowUpdateDot } from '../common/updatePrompt';
 
 const minutesLabel = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))} min`;
@@ -164,7 +165,7 @@ const TimerScreen = () => {
           phase={phase}
           running={running}
           canExtend={canExtend}
-          onPlay={() => stateMachine.run()}
+          onPlay={() => { stateMachine.run(); askForExactAlarmOnce(); }}
           onPause={() => stateMachine.pause()}
           onExtend={() => stateMachine.extend()}
           onReset={() => stateMachine.reset()}
