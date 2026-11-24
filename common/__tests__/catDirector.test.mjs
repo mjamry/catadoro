@@ -400,3 +400,27 @@ test('a tap on a sad cat plays its sigh on the sad face; a tap on a happy cat pu
   calm.director.pet(calm.t);
   assert.equal(calm.plays[calm.plays.length - 1].options?.keepMood, undefined);
 });
+
+test('the resting loop follows the situation at once, even under a clip that still plays (#123)', () => {
+  const h = setup();
+  h.ctx({ phase: 'idle', mood: 'napping' });
+  h.advance(1 * S);
+  assert.equal(h.rest, 'doze');
+
+  // a focus starts: its clip plays, and the dozing loop must not come back after it
+  h.event({ type: 'focusStart' });
+  h.ctx({ phase: 'work', mood: 'content', progress: 0 });
+  h.advance(250);
+  assert.ok(h.director.host.isPlaying(), 'the focus-start clip is still playing');
+  assert.equal(h.rest, null, 'no dozing under or after it');
+
+  // a break is skipped: no purring loop after the sulk
+  const b = setup();
+  b.ctx({ phase: 'shortBreak', mood: 'playing' });
+  b.advance(1 * S);
+  assert.equal(b.rest, 'purr');
+  b.event({ type: 'skipBreak' });
+  b.ctx({ phase: 'work', mood: 'content', progress: 0 });
+  b.advance(250);
+  assert.equal(b.rest, null);
+});

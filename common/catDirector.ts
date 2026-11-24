@@ -38,6 +38,8 @@ export class CatDirector {
   ctx: DirectorContext | null = null;
   active = true;
   row: Row | null = null;
+  // A row that plays one extra when it starts and then none (a cat that dozes off), waiting for the cat to be free.
+  onceRow: Row | null = null;
   nextAt = Infinity;
   lastExtra: ClipName | null = null;
   // Clips waiting for the current one to end (a double-take, then a bounce).
@@ -162,11 +164,6 @@ export class CatDirector {
   // Call a few times a second.
   tick(now: number) {
     if (!this.active || !this.ctx) return;
-    if (this.host.isPlaying()) return;
-    if (this.queue.length > 0) {
-      this.host.play(this.queue.shift()!);
-      return;
-    }
 
     const idleMs = this.idleSince > 0 ? now - this.idleSince : 0;
     const row = rowFor(this.ctx, {
@@ -177,14 +174,23 @@ export class CatDirector {
 
     if (!this.row || this.row.key !== row.key) {
       this.row = row;
+      // The resting loop follows the situation at once, even under a clip that is still playing: when that clip
+      // ends the cat is already in the new situation, not in the old one for a moment (#123).
       this.host.setRest(row.rest);
-      if (row.once) {
-        // a cat that yawns and dozes off, and stays asleep until touched
-        this.nextAt = Infinity;
-        this.playExtra(row.pool, now, row);
-        return;
-      }
-      this.nextAt = now + between(this.host.random, row.every);
+      // a cat that yawns and dozes off plays its one extra as soon as nothing else plays, then stays asleep until touched
+      this.onceRow = row.once ? row : null;
+      this.nextAt = row.once ? Infinity : now + between(this.host.random, row.every);
+    }
+
+    if (this.host.isPlaying()) return;
+    if (this.queue.length > 0) {
+      this.host.play(this.queue.shift()!);
+      return;
+    }
+    if (this.onceRow) {
+      const once = this.onceRow;
+      this.onceRow = null;
+      this.playExtra(once.pool, now, once);
       return;
     }
     if (now >= this.nextAt && row.pool.length > 0) this.playExtra(row.pool, now, row);
