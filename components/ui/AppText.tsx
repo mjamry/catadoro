@@ -3,7 +3,7 @@ import { Text, TextProps, TextStyle } from 'react-native';
 import { fonts } from '../../theme/fonts';
 import { useTheme } from '../../theme/useTheme';
 
-type Variant = 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'label';
+type Variant = 'title' | 'heading' | 'body' | 'bodyStrong' | 'caption' | 'label' | 'statHeading' | 'statStrong' | 'statLabel';
 type Tone = 'default' | 'muted' | 'accent' | 'onAccent';
 
 type AppTextProps = TextProps & {
@@ -19,6 +19,10 @@ const variants: Record<Variant, TextStyle> = {
   bodyStrong: { fontFamily: fonts.bodyExtraBold, fontSize: 16, lineHeight: 22 },
   caption: { fontFamily: fonts.bodySemiBold, fontSize: 14, lineHeight: 19 },
   label: { fontFamily: fonts.bodyBold, fontSize: 13, lineHeight: 17 },
+  // The stats screen is calmer: semi-bold at most, the big numbers carry the weight by their size.
+  statHeading: { fontFamily: fonts.bodySemiBold, fontSize: 18, lineHeight: 24 },
+  statStrong: { fontFamily: fonts.bodySemiBold, fontSize: 16, lineHeight: 22 },
+  statLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13, lineHeight: 17 },
 };
 
 // Text with the app fonts and theme colours. Nested <AppText> inherits the parent style.

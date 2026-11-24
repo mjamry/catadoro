@@ -49,7 +49,7 @@ const Segmented = <T extends string>({ options, value, onChange }: SegmentedProp
             <AppText
               variant="bodyStrong"
               tone={selected ? 'default' : 'muted'}
-              style={{ fontFamily: fonts.bodyExtraBold, opacity: option.disabled ? 0.45 : 1 }}
+              style={{ fontFamily: fonts.bodySemiBold, opacity: option.disabled ? 0.45 : 1 }}
             >
               {option.label}
             </AppText>

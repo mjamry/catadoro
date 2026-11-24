@@ -10,7 +10,7 @@ const StatsEmpty = () => {
   return (
     <View style={{ alignItems: 'center', paddingTop: spacing.xxl * 2 }}>
       <Mascot width={160} face="squint" progress={0} progressColor={mascot.rim} />
-      <AppText variant="heading" align="center" style={{ marginTop: spacing.xl }}>No stats yet</AppText>
+      <AppText variant="statHeading" align="center" style={{ marginTop: spacing.xl }}>No stats yet</AppText>
       <AppText tone="muted" align="center" style={{ marginTop: spacing.xs }}>Finish a focus to see stats</AppText>
     </View>
   );

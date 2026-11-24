@@ -29,7 +29,7 @@ const HourChart = ({ hours }: { hours: HourShares }) => {
 
   return (
     <View style={[{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.l }, elevation.card]}>
-      <AppText variant="heading" accessibilityRole="header">When you focus best</AppText>
+      <AppText variant="statHeading" accessibilityRole="header">When you focus best</AppText>
       <AppText variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>Share of focus minutes by hour</AppText>
 
       {peak === null ? (
@@ -43,7 +43,7 @@ const HourChart = ({ hours }: { hours: HourShares }) => {
         >
           {width > 0 && (
             <>
-              <AppText variant="label" align="center" style={{ position: 'absolute', top: 0, left: peakLabelLeft, width: 80, fontFamily: fonts.bodyExtraBold }}>
+              <AppText variant="statLabel" align="center" style={{ position: 'absolute', top: 0, left: peakLabelLeft, width: 80, fontFamily: fonts.bodySemiBold }}>
                 {hourWindowLabel(peak)}
               </AppText>
               <View style={{ position: 'absolute', left: 0, right: 0, top: LabelHeight, height: PlotHeight, flexDirection: 'row', alignItems: 'flex-end' }}>

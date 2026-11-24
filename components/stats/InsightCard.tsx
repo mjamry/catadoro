@@ -20,7 +20,7 @@ const InsightCard = ({ insight }: { insight: Insight }) => {
         <Mascot width={52} face="normal" progress={0} progressColor={mascot.rim} />
       </View>
       <AppText style={{ flex: 1, marginLeft: spacing.l }}>
-        <AppText style={{ fontFamily: fonts.bodyExtraBold }}>{insight.daypart} are your thing.</AppText>
+        <AppText style={{ fontFamily: fonts.bodySemiBold }}>{insight.daypart} are your thing.</AppText>
         {` ${insight.peakPercent}% of your focus happens ${insight.peakWindow}.${weekday}`}
       </AppText>
     </View>
