@@ -35,12 +35,18 @@ const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Da
 // Runs the cat's rig on a frame loop and hands the numbers to the drawing (#100).
 // It runs only while the app is in front and the screen is shown; calm frames (nothing playing) are drawn
 // at half rate, which is plenty for breathing and blinks and saves battery during a long focus.
-export const useCatRig = (): CatRigHandle => {
+export const useCatRig = (initialMood?: RigMood): CatRigHandle => {
   const rigRef = useRef<CatRig | null>(null);
-  if (!rigRef.current) rigRef.current = new CatRig(clips);
+  const firstParams = useRef<RigParams | null>(null);
+  if (!rigRef.current) {
+    rigRef.current = new CatRig(clips);
+    // The cat appears wearing its mood, not a neutral glare that eases into it (#123).
+    if (initialMood) rigRef.current.setMood(initialMood);
+    firstParams.current = initialMood ? rigRef.current.update(nowMs()) : restParams();
+  }
   const rig = rigRef.current;
 
-  const params = useSharedValue<RigParams>(restParams());
+  const params = useSharedValue<RigParams>(firstParams.current!);
   const [paths, setPaths] = useState<EarPaths>(() => earPaths({ l: 0, r: 0, ls: 1, rs: 1 }));
   const lastEars = useRef([0, 0, 1, 1]);
 

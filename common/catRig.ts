@@ -246,6 +246,9 @@ export type ClipDef = {
   label: string;
   // The face the cat wears while the clip plays.
   mood: RigMood;
+  // Plays on the face the cat already wears when that face has open eyes: a glance or a sigh must not turn a smile
+  // or a sad look into the flat neutral one (#123). Only a cat with its eyes shut takes this face.
+  keepMood?: boolean;
   // One cycle, in milliseconds.
   durationMs: number;
   // phase 0..1 within the cycle; elapsed ms since the clip started (for fast wobbles)
@@ -295,9 +298,13 @@ const FACE_TAU = 70;
 const LID_TAU = 140;
 const EAR_TAU = 140;
 
-export type PlayOptions = { loop?: boolean };
+// keepMood: the clip plays on the face the cat already wears (a sigh while bored stays sad), as long as that
+// face has its eyes open. Without it the clip brings its own face (#123).
+export type PlayOptions = { loop?: boolean; keepMood?: boolean };
 
-type Playing = { name: string; def: ClipDef; start: number; loop: boolean };
+type Playing = { name: string; def: ClipDef; start: number; loop: boolean; keepMood: boolean };
+
+const EyesOpenMoods: RigMood[] = ['neutral', 'content', 'sad', 'angry'];
 
 // (No parameter properties or modifiers: the node test runner only strips types.)
 export class CatRig {
@@ -334,14 +341,14 @@ export class CatRig {
       return;
     }
     if (this.rest?.name === name) return;
-    this.rest = { name, def: this.clips[name], start: now, loop: true };
+    this.rest = { name, def: this.clips[name], start: now, loop: true, keepMood: false };
   }
 
   // Plays a clip now, cleanly replacing the one that plays; back to the rest clip or the mood when it ends.
   play(name: string, now: number, options: PlayOptions = {}) {
     const def = this.clips[name];
     if (!def) return;
-    this.current = { name, def, start: now, loop: options.loop === true };
+    this.current = { name, def, start: now, loop: options.loop === true, keepMood: options.keepMood === true };
   }
 
   stop() {
@@ -357,11 +364,19 @@ export class CatRig {
   }
 
   get moodNow(): RigMood {
-    return (this.current ?? this.rest)?.def.mood ?? this.mood;
+    return this.moodOf(this.current ?? this.rest);
+  }
+
+  moodOf(active: Playing | null): RigMood {
+    if (!active) return this.mood;
+    if ((active.keepMood || active.def.keepMood) && EyesOpenMoods.includes(this.mood)) return this.mood;
+    return active.def.mood ?? this.mood;
   }
 
   update(now: number): RigParams {
-    const dt = this.last === null ? 0 : Math.min(100, Math.max(0, now - this.last));
+    // The very first frame shows the cat's mood at once: no glare on the way to a sleepy face (#123).
+    const first = this.last === null;
+    const dt = first ? 0 : Math.min(100, Math.max(0, now - this.last!));
     this.last = now;
 
     if (this.current && !this.current.loop && now - this.current.start >= this.current.def.durationMs) {
@@ -370,7 +385,7 @@ export class CatRig {
       this.onClipEnd?.(finished);
     }
     const active = this.current ?? this.rest;
-    const moodName = active?.def.mood ?? this.mood;
+    const moodName = this.moodOf(active);
     const target = MOODS[moodName];
 
     // face and ears ease toward the mood
@@ -380,10 +395,10 @@ export class CatRig {
     const kEar = 1 - Math.exp(-dt / EAR_TAU);
     for (const key of Object.keys(target.face) as (keyof FaceDial)[]) {
       const isLid = key === 'lidDy' || key === 'lidAngleL' || key === 'lidAngleR';
-      f[key] += (target.face[key] - f[key]) * (this.reduceMotion ? 1 : isLid ? kLid : kFace);
+      f[key] += (target.face[key] - f[key]) * (this.reduceMotion || first ? 1 : isLid ? kLid : kFace);
     }
     const earTarget = POSES[target.ears];
-    this.ears = this.reduceMotion ? { ...earTarget } : lerpPose(this.ears, earTarget, kEar);
+    this.ears = this.reduceMotion || first ? { ...earTarget } : lerpPose(this.ears, earTarget, kEar);
 
     const params: RigParams = { ...restParams(), ...f };
 

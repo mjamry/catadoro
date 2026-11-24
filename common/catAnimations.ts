@@ -26,7 +26,12 @@ export type Row = {
   every: [number, number];
   // Plays one extra at once when the row starts, then none (a cat that dozes off).
   once?: boolean;
+  // The extras play on the face the cat wears (a bored cat sighs with a bored face) instead of their own (#123).
+  keepFace?: boolean;
 };
+
+// The sad moods: a tap on the cat gets a sigh or a side-glance on the sad face, not a smile.
+export const keepsFace = (mood: Mood): boolean => mood === 'bored' || mood === 'fedUp' || mood === 'playPaused';
 
 // Idle for this long with the screen on and nobody touching: the cat nudges for attention.
 export const IdleNudgeAfter = 3 * Minute;
@@ -56,11 +61,11 @@ export const idleRow = (idleMs: number, nudgesUsed: number): Row => {
 // The situation the cat is in right now: what it loops and which extras it picks.
 export const rowFor = (ctx: DirectorContext, state: { waitedMs: number; idleMs: number; nudgesUsed: number }): Row => {
   if (ctx.phase === 'work') {
-    if (ctx.isPaused) return { key: 'focus-paused', rest: null, pool: ['peek', 'dtake'], every: [30 * Second, 60 * Second] };
+    if (ctx.isPaused) return { key: 'focus-paused', rest: null, pool: ['peek', 'dtake'], every: [30 * Second, 60 * Second], keepFace: true };
     if (ctx.progress >= LastStretchFrom) return { key: 'focus-last', rest: null, pool: ['peek', 'tilt'], every: [30 * Second, 30 * Second] };
     if (ctx.mood === 'fedUp') return { key: 'focus-late', rest: null, pool: ['tear', 'droop'], every: [20 * Second, 40 * Second] };
-    if (ctx.mood === 'bored') return { key: 'focus-middle', rest: null, pool: ['sideeye', 'sigh'], every: [20 * Second, 40 * Second] };
-    return { key: 'focus-early', rest: null, pool: ['blink', 'twitch'], every: [20 * Second, 40 * Second] };
+    if (ctx.mood === 'bored') return { key: 'focus-middle', rest: null, pool: ['sideeye', 'sigh'], every: [20 * Second, 40 * Second], keepFace: true };
+    return { key: 'focus-early', rest: null, pool: ['blink', 'twitch'], every: [20 * Second, 40 * Second], keepFace: true };
   }
   if (ctx.phase === 'shortBreak' || ctx.phase === 'longBreak') {
     if (ctx.isPaused) return { key: 'break-paused', rest: null, pool: ['tear', 'droop'], every: [20 * Second, 30 * Second] };

@@ -18,8 +18,8 @@ const setup = (seed = 7) => {
   const h = { t: 1000, plays: [], rest: undefined, bursts: 0, busyUntil: 0 };
   const host = {
     isPlaying: () => h.t < h.busyUntil,
-    play: clip => {
-      h.plays.push({ t: h.t, clip });
+    play: (clip, options) => {
+      h.plays.push({ t: h.t, clip, options });
       h.busyUntil = h.t + clips[clip].durationMs;
     },
     setRest: clip => { h.rest = clip; },
@@ -371,4 +371,56 @@ test('rows: the right one for each moment', () => {
   assert.equal(rowFor({ mood: 'playPaused', phase: 'shortBreak', isPaused: true, progress: 0.1 }, none).key, 'break-paused');
   assert.equal(rowFor({ mood: 'waiting', phase: 'idle', isPaused: false, progress: 0 }, none).key, 'waiting-0');
   assert.equal(rowFor({ mood: 'napping', phase: 'idle', isPaused: false, progress: 0 }, { waitedMs: 0, idleMs: 4 * MIN, nudgesUsed: 3 }).key, 'idle-quiet');
+});
+
+test('extras of a calm or sad focus play on the face the cat wears, not on their own (#123)', () => {
+  for (const [state, keep] of [
+    [{ phase: 'work', mood: 'content', progress: 0.1 }, true],
+    [{ phase: 'work', mood: 'bored', progress: 0.5 }, true],
+    [{ phase: 'work', mood: 'bored', isPaused: true, progress: 0.5 }, true],
+    // the hopeful last stretch and the break bring their own happier face
+    [{ phase: 'work', mood: 'fedUp', progress: 0.95 }, false],
+    [{ phase: 'shortBreak', mood: 'playing', progress: 0.2 }, false],
+  ]) {
+    const h = setup();
+    h.ctx(state);
+    h.advance(10 * MIN);
+    assert.ok(h.plays.length >= 5, JSON.stringify(state));
+    assert.ok(h.plays.every(p => (p.options?.keepMood === true) === keep), `${JSON.stringify(state)} keepMood ${keep}`);
+  }
+});
+
+test('a tap on a sad cat plays its sigh on the sad face; a tap on a happy cat purrs on its own face (#123)', () => {
+  const sad = setup();
+  sad.ctx({ phase: 'work', mood: 'bored', progress: 0.5 });
+  sad.director.pet(sad.t);
+  assert.equal(sad.plays[sad.plays.length - 1].options?.keepMood, true);
+  const calm = setup();
+  calm.ctx({ phase: 'idle', mood: 'satisfied' });
+  calm.director.pet(calm.t);
+  assert.equal(calm.plays[calm.plays.length - 1].options?.keepMood, undefined);
+});
+
+test('the resting loop follows the situation at once, even under a clip that still plays (#123)', () => {
+  const h = setup();
+  h.ctx({ phase: 'idle', mood: 'napping' });
+  h.advance(1 * S);
+  assert.equal(h.rest, 'doze');
+
+  // a focus starts: its clip plays, and the dozing loop must not come back after it
+  h.event({ type: 'focusStart' });
+  h.ctx({ phase: 'work', mood: 'content', progress: 0 });
+  h.advance(250);
+  assert.ok(h.director.host.isPlaying(), 'the focus-start clip is still playing');
+  assert.equal(h.rest, null, 'no dozing under or after it');
+
+  // a break is skipped: no purring loop after the sulk
+  const b = setup();
+  b.ctx({ phase: 'shortBreak', mood: 'playing' });
+  b.advance(1 * S);
+  assert.equal(b.rest, 'purr');
+  b.event({ type: 'skipBreak' });
+  b.ctx({ phase: 'work', mood: 'content', progress: 0 });
+  b.advance(250);
+  assert.equal(b.rest, null);
 });

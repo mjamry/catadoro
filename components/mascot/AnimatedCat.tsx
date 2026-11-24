@@ -46,13 +46,13 @@ class CatBoundary extends React.Component<{ fallback: React.ReactNode; children:
 }
 
 const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }: Omit<AnimatedCatProps, 'face'>) => {
-  const rig = useCatRig();
+  const rig = useCatRig(rigMood[mood]);
   const { controller, running } = rig;
 
   // The director picks the clips; the rig plays them (#102).
   const director = useMemo(() => new CatDirector({
     isPlaying: () => controller.playing() !== null,
-    play: clip => controller.play(clip),
+    play: (clip, options) => controller.play(clip, options),
     setRest: clip => controller.setRest(clip),
     burst: () => controller.burst(),
     random: Math.random,
