@@ -5,10 +5,11 @@ import { useTheme } from '../../theme/useTheme';
 import { FaceName, earsPath, facePaths, headPath, mascotViewBox, outlinePath, tabbyPath } from './mascotPaths';
 import { faceHalo } from './coats';
 import { useMascotLook } from './useMascotLook';
+import { ExtraFaceName, ExtraLayer, extraFacePaths } from './extraFaces';
 
 type MascotProps = {
   width: number;
-  face: FaceName;
+  face: FaceName | ExtraFaceName;
   // 0..1, drawn along the outline from the top centre, clockwise.
   progress: SharedValue<number> | number;
   progressColor: string;
@@ -41,7 +42,7 @@ const Mascot = ({ width, face, progress, progressColor, coat }: MascotProps) => 
   const look = useMascotLook(coat);
 
   const faceLayers = useMemo(
-    () => facePaths[face].map(layer => ({
+    () => (face === 'smile' ? (extraFacePaths.smile as ExtraLayer[]) : (facePaths[face] as ExtraLayer[])).map(layer => ({
       ...layer,
       path: Skia.Path.MakeFromSVGString(layer.d)!,
       // Face lines follow the coat's ink, pupils stay dark and the eyes are white or amber (Night).
@@ -73,13 +74,17 @@ const Mascot = ({ width, face, progress, progressColor, coat }: MascotProps) => 
         <Path path={paths.head} color={look.fur} />
         {look.clipPatterns ? <Group clip={paths.head}>{patterns}</Group> : patterns}
         <Path path={paths.ears} color={look.ears} />
-        {faceLayers.map(layer => (
-          <React.Fragment key={`${face}-${layer.id}`}>
+        {faceLayers.map((layer, index) => (
+          <React.Fragment key={`${face}-${layer.id}-${index}`}>
             {/* Dark fur: a light rim under the face lines. */}
             {look.halo && layer.id === 'ink' && (
-              <Path path={layer.path} style="stroke" strokeWidth={HaloWidth} strokeJoin="round" color={faceHalo} />
+              <Path path={layer.path} style="stroke" strokeWidth={layer.stroke ? layer.stroke + 1.4 : HaloWidth} strokeCap="round" strokeJoin="round" color={faceHalo} />
             )}
-            <Path path={layer.path} color={layer.color} />
+            {layer.stroke ? (
+              <Path path={layer.path} style="stroke" strokeWidth={layer.stroke} strokeCap="round" strokeJoin="round" color={layer.color} />
+            ) : (
+              <Path path={layer.path} color={layer.color} />
+            )}
           </React.Fragment>
         ))}
         <Path path={paths.outline} style="stroke" strokeWidth={InkWidth} strokeJoin="round" color={mascot.ink} />

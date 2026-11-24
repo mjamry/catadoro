@@ -57,7 +57,7 @@ const CoatSheet = ({ visible, onClose }: CoatSheetProps) => {
                     backgroundColor: isSelected ? colors.accentSoft : colors.surfaceMuted,
                   }}
                 >
-                  <Mascot width={84} face="normal" progress={0} progressColor={colors.accent} coat={option.id} />
+                  <Mascot width={84} face="smile" progress={0} progressColor={colors.accent} coat={option.id} />
                   <AppText variant="label" align="center" numberOfLines={1} style={{ marginTop: spacing.xs, fontFamily: isSelected ? fonts.bodyExtraBold : fonts.bodySemiBold }}>
                     {option.label}
                   </AppText>
