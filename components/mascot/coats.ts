@@ -163,3 +163,11 @@ const luminance = (hex: string): number => {
 
 // Black, tuxedo and tortoiseshell: the face lines get the light rim.
 export const isDarkCoat = (coat: Coat): boolean => luminance(coat.base) < 0.18;
+
+// Dark ink on a patch this dark has less than 3:1 contrast (grey tabby stripes, 0.15, are still fine).
+const DarkPatch = 0.12;
+
+// Any coat with dark fur or a dark patch (black, tuxedo, tortoiseshell, calico, siamese, brown tabby, mask and mantle):
+// the face lines get the light rim, so whiskers, mouth and eyelids read on the patch they cross (#127).
+export const needsFaceHalo = (coat: Coat): boolean =>
+  [coat.base, ...coat.patterns.map(p => p.color)].some(color => luminance(color) < DarkPatch);
