@@ -246,6 +246,9 @@ export type ClipDef = {
   label: string;
   // The face the cat wears while the clip plays.
   mood: RigMood;
+  // Plays on the face the cat already wears when that face has open eyes: a glance or a sigh must not turn a smile
+  // or a sad look into the flat neutral one (#123). Only a cat with its eyes shut takes this face.
+  keepMood?: boolean;
   // One cycle, in milliseconds.
   durationMs: number;
   // phase 0..1 within the cycle; elapsed ms since the clip started (for fast wobbles)
@@ -366,7 +369,7 @@ export class CatRig {
 
   moodOf(active: Playing | null): RigMood {
     if (!active) return this.mood;
-    if (active.keepMood && EyesOpenMoods.includes(this.mood)) return this.mood;
+    if ((active.keepMood || active.def.keepMood) && EyesOpenMoods.includes(this.mood)) return this.mood;
     return active.def.mood ?? this.mood;
   }
 
