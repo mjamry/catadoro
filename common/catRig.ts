@@ -371,7 +371,9 @@ export class CatRig {
   }
 
   update(now: number): RigParams {
-    const dt = this.last === null ? 0 : Math.min(100, Math.max(0, now - this.last));
+    // The very first frame shows the cat's mood at once: no glare on the way to a sleepy face (#123).
+    const first = this.last === null;
+    const dt = first ? 0 : Math.min(100, Math.max(0, now - this.last!));
     this.last = now;
 
     if (this.current && !this.current.loop && now - this.current.start >= this.current.def.durationMs) {
@@ -390,10 +392,10 @@ export class CatRig {
     const kEar = 1 - Math.exp(-dt / EAR_TAU);
     for (const key of Object.keys(target.face) as (keyof FaceDial)[]) {
       const isLid = key === 'lidDy' || key === 'lidAngleL' || key === 'lidAngleR';
-      f[key] += (target.face[key] - f[key]) * (this.reduceMotion ? 1 : isLid ? kLid : kFace);
+      f[key] += (target.face[key] - f[key]) * (this.reduceMotion || first ? 1 : isLid ? kLid : kFace);
     }
     const earTarget = POSES[target.ears];
-    this.ears = this.reduceMotion ? { ...earTarget } : lerpPose(this.ears, earTarget, kEar);
+    this.ears = this.reduceMotion || first ? { ...earTarget } : lerpPose(this.ears, earTarget, kEar);
 
     const params: RigParams = { ...restParams(), ...f };
 
