@@ -29,7 +29,7 @@ export const StatTile = ({ icon, iconColor, label, value, suffix }: StatTileProp
         <AppText variant="caption" tone="muted" style={{ marginLeft: spacing.s }}>{label}</AppText>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'baseline', marginTop: spacing.s }}>
-        <AppText style={{ fontFamily: fonts.displayBold, fontSize: 34, lineHeight: 40 }}>{value}</AppText>
+        <AppText style={{ fontFamily: fonts.displayRegular, fontSize: 34, lineHeight: 40 }}>{value}</AppText>
         {suffix ? <AppText tone="muted" variant="caption" style={{ marginLeft: spacing.xs, fontSize: 16 }}>{suffix}</AppText> : null}
       </View>
     </View>
