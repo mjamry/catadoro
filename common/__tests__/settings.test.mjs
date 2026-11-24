@@ -94,5 +94,5 @@ test('theme: Light by default, three choices, junk falls back to Light, maps to 
   assert.equal(sanitizeSettings({ work: 30 }).theme, 'light');
   assert.equal(colorSchemeOverride('light'), 'light');
   assert.equal(colorSchemeOverride('night'), 'dark');
-  assert.equal(colorSchemeOverride('system'), null);
+  assert.equal(colorSchemeOverride('system'), 'auto');
 });
