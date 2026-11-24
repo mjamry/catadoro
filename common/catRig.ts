@@ -295,9 +295,13 @@ const FACE_TAU = 70;
 const LID_TAU = 140;
 const EAR_TAU = 140;
 
-export type PlayOptions = { loop?: boolean };
+// keepMood: the clip plays on the face the cat already wears (a sigh while bored stays sad), as long as that
+// face has its eyes open. Without it the clip brings its own face (#123).
+export type PlayOptions = { loop?: boolean; keepMood?: boolean };
 
-type Playing = { name: string; def: ClipDef; start: number; loop: boolean };
+type Playing = { name: string; def: ClipDef; start: number; loop: boolean; keepMood: boolean };
+
+const EyesOpenMoods: RigMood[] = ['neutral', 'content', 'sad', 'angry'];
 
 // (No parameter properties or modifiers: the node test runner only strips types.)
 export class CatRig {
@@ -334,14 +338,14 @@ export class CatRig {
       return;
     }
     if (this.rest?.name === name) return;
-    this.rest = { name, def: this.clips[name], start: now, loop: true };
+    this.rest = { name, def: this.clips[name], start: now, loop: true, keepMood: false };
   }
 
   // Plays a clip now, cleanly replacing the one that plays; back to the rest clip or the mood when it ends.
   play(name: string, now: number, options: PlayOptions = {}) {
     const def = this.clips[name];
     if (!def) return;
-    this.current = { name, def, start: now, loop: options.loop === true };
+    this.current = { name, def, start: now, loop: options.loop === true, keepMood: options.keepMood === true };
   }
 
   stop() {
@@ -357,7 +361,13 @@ export class CatRig {
   }
 
   get moodNow(): RigMood {
-    return (this.current ?? this.rest)?.def.mood ?? this.mood;
+    return this.moodOf(this.current ?? this.rest);
+  }
+
+  moodOf(active: Playing | null): RigMood {
+    if (!active) return this.mood;
+    if (active.keepMood && EyesOpenMoods.includes(this.mood)) return this.mood;
+    return active.def.mood ?? this.mood;
   }
 
   update(now: number): RigParams {
@@ -370,7 +380,7 @@ export class CatRig {
       this.onClipEnd?.(finished);
     }
     const active = this.current ?? this.rest;
-    const moodName = active?.def.mood ?? this.mood;
+    const moodName = this.moodOf(active);
     const target = MOODS[moodName];
 
     // face and ears ease toward the mood
