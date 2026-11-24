@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { CoatIds, DefaultSettings, sanitizeSettings } from '../settings.ts';
-import { coatById, coats, isDarkCoat } from '../../components/mascot/coats.ts';
+import { coatById, coats, isDarkCoat, needsFaceHalo } from '../../components/mascot/coats.ts';
 import { earsPath, headPath, tabbyPath } from '../../components/mascot/mascotPaths.ts';
 
 test('the settings list of coats is the classic cat plus every coat of the catalogue', () => {
@@ -48,4 +48,16 @@ test('coat setting: classic by default, unknown values fall back, older settings
   assert.equal(sanitizeSettings({ coat: 'calico' }).coat, 'calico');
   assert.equal(sanitizeSettings({ coat: 'rainbow' }).coat, 'classic');
   assert.equal(sanitizeSettings({ work: 30 }).coat, 'classic');
+});
+
+test('every coat with dark fur or a dark patch gets the face halo, the others do not (#127)', () => {
+  assert.deepEqual(
+    coats.filter(needsFaceHalo).map(c => c.id),
+    ['brown_tabby', 'black', 'tuxedo', 'calico', 'tortoiseshell', 'siamese', 'mask_mantle'],
+  );
+  // the dark coats are a subset, and a calico (white base, black patch) is not dark but still needs it
+  assert.ok(coats.filter(isDarkCoat).every(needsFaceHalo));
+  assert.equal(isDarkCoat(coatById('calico')), false);
+  assert.equal(needsFaceHalo(coatById('calico')), true);
+  assert.equal(needsFaceHalo(coatById('white')), false);
 });
