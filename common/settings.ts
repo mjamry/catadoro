@@ -141,6 +141,7 @@ export const alertChannelId = (sound: SoundId, vibrate: boolean): string =>
 // Display name in the sound picker: "Sound 1" … "Sound 7".
 export const soundName = (sound: SoundId): string => `Sound ${SoundIds.indexOf(sound) + 1}`;
 
-// What to tell Android's colour scheme for each theme choice: null = follow the phone.
-export const colorSchemeOverride = (theme: ThemeId): 'light' | 'dark' | null =>
-  theme === 'night' ? 'dark' : theme === 'light' ? 'light' : null;
+// What to tell Android's colour scheme for each theme choice: 'auto' = follow the phone.
+// Never null: the native setColorScheme takes a non-null String and a null crashes the app (#118).
+export const colorSchemeOverride = (theme: ThemeId): 'light' | 'dark' | 'auto' =>
+  theme === 'night' ? 'dark' : theme === 'light' ? 'light' : 'auto';
