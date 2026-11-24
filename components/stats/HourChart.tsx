@@ -10,6 +10,8 @@ const LabelHeight = 24;
 const AxisHeight = 22;
 const Gap = 3;
 const AxisLabelWidth = 48;
+// Wide enough for "10 am–12 pm" on one line.
+const PeakLabelWidth = 130;
 // Hours named on the axis (column index = hour - FirstHour).
 const AxisHours = [{ hour: 6, text: '6am' }, { hour: 12, text: '12pm' }, { hour: 18, text: '6pm' }, { hour: 23, text: '11pm' }];
 
@@ -25,7 +27,7 @@ const HourChart = ({ hours }: { hours: HourShares }) => {
   const left = (index: number) => index * (column + Gap);
 
   const peakCentre = peak === null ? 0 : left(peak - FirstHour) + column + Gap / 2;
-  const peakLabelLeft = Math.min(Math.max(peakCentre - 40, 0), Math.max(0, width - 80));
+  const peakLabelLeft = Math.min(Math.max(peakCentre - PeakLabelWidth / 2, 0), Math.max(0, width - PeakLabelWidth));
 
   return (
     <View style={[{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.l }, elevation.card]}>
@@ -43,7 +45,7 @@ const HourChart = ({ hours }: { hours: HourShares }) => {
         >
           {width > 0 && (
             <>
-              <AppText variant="statLabel" align="center" style={{ position: 'absolute', top: 0, left: peakLabelLeft, width: 80, fontFamily: fonts.bodySemiBold }}>
+              <AppText variant="statLabel" align="center" numberOfLines={1} style={{ position: 'absolute', top: 0, left: peakLabelLeft, width: PeakLabelWidth, fontFamily: fonts.bodySemiBold }}>
                 {hourWindowLabel(peak)}
               </AppText>
               <View style={{ position: 'absolute', left: 0, right: 0, top: LabelHeight, height: PlotHeight, flexDirection: 'row', alignItems: 'flex-end' }}>
