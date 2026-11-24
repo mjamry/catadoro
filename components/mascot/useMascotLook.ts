@@ -3,7 +3,7 @@ import { Skia, SkPath } from '@shopify/react-native-skia';
 import { useTheme } from '../../theme/useTheme';
 import { useSettingsStore } from '../../state/Settings';
 import { tabbyPath } from './mascotPaths';
-import { coatById, isDarkCoat } from './coats';
+import { coatById, needsFaceHalo } from './coats';
 
 // Face lines and pupils on a catalogue coat: always dark, whatever the theme (the fur is light or has a halo).
 const CoatInk = '#2A2321';
@@ -53,7 +53,7 @@ export const useMascotLook = (coat?: string): Look => {
       ink: CoatInk,
       pupil: CoatInk,
       eyes: '#FFFFFF',
-      halo: isDarkCoat(entry),
+      halo: needsFaceHalo(entry),
     };
   }, [coatId, mascot]);
 };
