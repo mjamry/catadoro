@@ -8,7 +8,7 @@ import { fonts } from '../../theme/fonts';
 
 // Settings list building blocks (UI-06.2): SectionHeader, ListGroup (card) and ListRow.
 
-export const SectionHeader = ({ title }: { title: string }) => {
+export const SectionHeader = ({ title, light }: { title: string; light?: boolean }) => {
   const { spacing } = useTheme();
   return (
     <AppText
@@ -16,7 +16,7 @@ export const SectionHeader = ({ title }: { title: string }) => {
       tone="muted"
       accessibilityRole="header"
       style={{
-        fontFamily: fonts.bodyExtraBold,
+        fontFamily: light ? fonts.bodySemiBold : fonts.bodyExtraBold,
         textTransform: 'uppercase',
         letterSpacing: 1,
         marginTop: spacing.xl,
@@ -57,9 +57,11 @@ type ListRowProps = {
   onPress?: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  // A lighter title (semi-bold), for screens that want a calmer look (stats).
+  light?: boolean;
 };
 
-export const ListRow = ({ icon, tone = 'focus', title, subtitle, trailing, onPress, accessibilityLabel, accessibilityHint }: ListRowProps) => {
+export const ListRow = ({ icon, tone = 'focus', title, subtitle, trailing, onPress, accessibilityLabel, accessibilityHint, light }: ListRowProps) => {
   const { colors, spacing, radius, tileTones } = useTheme();
   const tile = tileTones[tone];
 
@@ -78,7 +80,7 @@ export const ListRow = ({ icon, tone = 'focus', title, subtitle, trailing, onPre
         <Icon name={icon} size={20} color={tile.icon} />
       </View>
       <View style={{ flex: 1, marginLeft: spacing.m, marginRight: spacing.xs }}>
-        <AppText variant="bodyStrong" style={{ fontFamily: fonts.bodyBold, fontSize: 16 }}>{title}</AppText>
+        <AppText variant="bodyStrong" style={{ fontFamily: light ? fonts.bodySemiBold : fonts.bodyBold, fontSize: 16 }}>{title}</AppText>
         {subtitle !== undefined && <AppText variant="caption" tone="muted">{subtitle}</AppText>}
       </View>
       {trailing}

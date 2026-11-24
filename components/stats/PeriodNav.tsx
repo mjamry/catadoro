@@ -34,7 +34,7 @@ const PeriodNav = ({ label, onPrevious, onNext, nextDisabled, previousDisabled }
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       {arrow('back', onPrevious, previousDisabled, 'Previous period')}
-      <AppText variant="bodyStrong" accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodyExtraBold }}>{label}</AppText>
+      <AppText variant="statStrong" accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodySemiBold }}>{label}</AppText>
       {arrow('chevron', onNext, nextDisabled, 'Next period')}
     </View>
   );
