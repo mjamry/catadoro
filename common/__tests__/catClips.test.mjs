@@ -154,3 +154,15 @@ test('keepMood: a clip plays on the own open-eyed face of the cat; clips that ne
   rig.play('sideeye', 10000, { keepMood: true });
   assert.equal(rig.moodNow, 'neutral');
 });
+
+test('the first frame already wears the cat\'s mood: no neutral glare easing into a sleepy face (#123)', () => {
+  const rig = newRig();
+  rig.setMood('sleepy');
+  const first = rig.update(5000);
+  assert.equal(first.eyesClosed, 1);
+  assert.equal(first.eyesOpen, 0);
+  const content = newRig();
+  content.setMood('content');
+  const p = content.update(100);
+  assert.equal(p.mSmile, 1);
+});

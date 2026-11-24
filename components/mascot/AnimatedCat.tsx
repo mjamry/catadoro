@@ -46,7 +46,7 @@ class CatBoundary extends React.Component<{ fallback: React.ReactNode; children:
 }
 
 const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }: Omit<AnimatedCatProps, 'face'>) => {
-  const rig = useCatRig();
+  const rig = useCatRig(rigMood[mood]);
   const { controller, running } = rig;
 
   // The director picks the clips; the rig plays them (#102).
