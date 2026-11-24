@@ -137,3 +137,38 @@ test('twitch flicks one ear then the other; droop and sigh move the ears', () =>
   assert.ok(clips.droop.frame(0.5, 2500).ears.l < -30);
   assert.ok(clips.sigh.frame(0.5, 2500).ears.l < -20);
 });
+
+test('keepMood: a clip plays on the own open-eyed face of the cat; clips that need open eyes still bring them (#123)', () => {
+  const rig = newRig();
+  rig.setMood('sad');
+  rig.update(0);
+  rig.play('tilt', 100);
+  assert.equal(rig.moodNow, 'content', 'a tilt brings its own hopeful face');
+  rig.play('sigh', 100);
+  assert.equal(rig.moodNow, 'sad', 'the neutral clips (sigh, side-eye, blink, twitch, double-take) keep the face');
+  rig.play('tilt', 100, { keepMood: true });
+  assert.equal(rig.moodNow, 'sad', 'a clip can be asked to keep the face too');
+  rig.update(100 + 6000);
+  assert.equal(rig.moodNow, 'sad');
+
+  // a happy cat has its eyes squeezed shut, so a glance must open them
+  rig.setMood('happy');
+  rig.play('sideeye', 10000);
+  assert.equal(rig.moodNow, 'neutral');
+  // a content cat keeps its smile through an ear twitch at the start of a focus
+  rig.setMood('content');
+  rig.play('twitch', 20000);
+  assert.equal(rig.moodNow, 'content');
+});
+
+test('the first frame already wears the cat\'s mood: no neutral glare easing into a sleepy face (#123)', () => {
+  const rig = newRig();
+  rig.setMood('sleepy');
+  const first = rig.update(5000);
+  assert.equal(first.eyesClosed, 1);
+  assert.equal(first.eyesOpen, 0);
+  const content = newRig();
+  content.setMood('content');
+  const p = content.update(100);
+  assert.equal(p.mSmile, 1);
+});

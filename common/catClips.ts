@@ -48,18 +48,21 @@ const defs: Record<ClipName, ClipDef> = {
   blink: {
     label: 'Blink & glance',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 5000,
     frame: p => gaze([[0, 0], [0.28, 0], [0.34, -3], [0.52, -3], [0.58, 3], [0.78, 3], [0.84, 0], [1, 0]], [[0, 0], [0.58, 0], [0.64, 0.4], [0.78, 0.4], [0.84, 0], [1, 0]], p),
   },
   breathe: {
     label: 'Idle breathing',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 3600,
     frame: () => ({}),
   },
   twitch: {
     label: 'Ear twitch',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 4200,
     frame: p => ears([[0, 'rest'], [0.3, 'rest'], [0.335, 'twL'], [0.37, 'rest'], [0.405, 'twL'], [0.45, 'rest'], [0.7, 'rest'], [0.735, 'twR'], [0.79, 'rest'], [1, 'rest']], p),
   },
@@ -75,6 +78,7 @@ const defs: Record<ClipName, ClipDef> = {
   sideeye: {
     label: 'Judgy side-eye',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 6000,
     frame: p => ({
       ...gaze(bump(0, 3.3, 0.14, 0.24, 0.84, 0.94), bump(0, 0.6, 0.14, 0.24, 0.84, 0.94), p),
@@ -84,6 +88,7 @@ const defs: Record<ClipName, ClipDef> = {
   sigh: {
     label: 'Sigh',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 5000,
     frame: p => ({
       lidDy: kf([[0, 0], [0.15, 0], [0.35, 3.4], [0.7, 3.4], [0.9, 0], [1, 0]], p),
@@ -215,6 +220,7 @@ const defs: Record<ClipName, ClipDef> = {
   dtake: {
     label: 'Double-take',
     mood: 'neutral',
+    keepMood: true,
     durationMs: 4000,
     frame: p => ({
       pupilX: kf([[0, 3], [0.3, 3], [0.36, 0], [0.85, 0], [0.95, 3], [1, 3]], p),

@@ -8,13 +8,14 @@
 //  - the cat is sad, never angry, except on the third +5 min in a row
 //  - nothing plays while the app is in the background or the screen is off
 
-import { EventClips, LongWait, PetCooldown, petClips, rowFor, type DirectorContext, type Row } from './catAnimations.ts';
+import { EventClips, LongWait, PetCooldown, keepsFace, petClips, rowFor, type DirectorContext, type Row } from './catAnimations.ts';
 import type { ClipName } from './catClips.ts';
 
 export type DirectorHost = {
   // A one-shot clip is playing right now.
   isPlaying: () => boolean;
-  play: (clip: ClipName) => void;
+  // keepMood: play on the face the cat wears now (see PlayOptions in catRig.ts).
+  play: (clip: ClipName, options?: { keepMood?: boolean }) => void;
   setRest: (clip: ClipName | null) => void;
   burst: () => void;
   random: () => number;
@@ -37,6 +38,8 @@ export class CatDirector {
   ctx: DirectorContext | null = null;
   active = true;
   row: Row | null = null;
+  // A row that plays one extra when it starts and then none (a cat that dozes off), waiting for the cat to be free.
+  onceRow: Row | null = null;
   nextAt = Infinity;
   lastExtra: ClipName | null = null;
   // Clips waiting for the current one to end (a double-take, then a bounce).
@@ -60,10 +63,10 @@ export class CatDirector {
   }
 
   // An event clip: plays at once, replaces whatever plays, drops anything queued.
-  playNow(pool: ClipName[], queue: ClipName[] = []): ClipName {
+  playNow(pool: ClipName[], queue: ClipName[] = [], keepMood = false): ClipName {
     const clip = this.pick(pool, null);
     this.queue = queue;
-    this.host.play(clip);
+    this.host.play(clip, keepMood ? { keepMood } : undefined);
     return clip;
   }
 
@@ -129,7 +132,7 @@ export class CatDirector {
         break;
       case 'backToApp':
         // only in the middle of a focus
-        if (this.ctx?.phase === 'work') this.playNow(['dtake']);
+        if (this.ctx?.phase === 'work') this.playNow(['dtake'], [], true);
         break;
     }
     this.nextAt = this.row ? now + between(this.host.random, this.row.every) : Infinity;
@@ -152,7 +155,7 @@ export class CatDirector {
       this.host.play('dtake');
       this.queue = [clip];
     } else {
-      this.playNow([clip]);
+      this.playNow([clip], [], keepsFace(mood));
     }
     this.nextAt = this.row ? now + between(this.host.random, this.row.every) : Infinity;
     return mood === 'napping' ? 'dtake' : clip;
@@ -161,11 +164,6 @@ export class CatDirector {
   // Call a few times a second.
   tick(now: number) {
     if (!this.active || !this.ctx) return;
-    if (this.host.isPlaying()) return;
-    if (this.queue.length > 0) {
-      this.host.play(this.queue.shift()!);
-      return;
-    }
 
     const idleMs = this.idleSince > 0 ? now - this.idleSince : 0;
     const row = rowFor(this.ctx, {
@@ -176,14 +174,23 @@ export class CatDirector {
 
     if (!this.row || this.row.key !== row.key) {
       this.row = row;
+      // The resting loop follows the situation at once, even under a clip that is still playing: when that clip
+      // ends the cat is already in the new situation, not in the old one for a moment (#123).
       this.host.setRest(row.rest);
-      if (row.once) {
-        // a cat that yawns and dozes off, and stays asleep until touched
-        this.nextAt = Infinity;
-        this.playExtra(row.pool, now, row);
-        return;
-      }
-      this.nextAt = now + between(this.host.random, row.every);
+      // a cat that yawns and dozes off plays its one extra as soon as nothing else plays, then stays asleep until touched
+      this.onceRow = row.once ? row : null;
+      this.nextAt = row.once ? Infinity : now + between(this.host.random, row.every);
+    }
+
+    if (this.host.isPlaying()) return;
+    if (this.queue.length > 0) {
+      this.host.play(this.queue.shift()!);
+      return;
+    }
+    if (this.onceRow) {
+      const once = this.onceRow;
+      this.onceRow = null;
+      this.playExtra(once.pool, now, once);
       return;
     }
     if (now >= this.nextAt && row.pool.length > 0) this.playExtra(row.pool, now, row);
@@ -193,7 +200,7 @@ export class CatDirector {
     const clip = this.pick(pool, this.lastExtra);
     this.lastExtra = clip;
     if (row.key === 'idle-nudge') this.nudges++;
-    this.host.play(clip);
+    this.host.play(clip, row.keepFace ? { keepMood: true } : undefined);
     this.nextAt = row.once ? Infinity : now + between(this.host.random, row.every);
   }
 }
