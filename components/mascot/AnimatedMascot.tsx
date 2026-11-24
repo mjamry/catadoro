@@ -35,7 +35,6 @@ const EY = 41.4;
 const MOUTH = '#7A2E2A';
 const TONGUE = '#F0868A';
 const NOSE = '#E0482E';
-const BLUSH = '#F4A493';
 const TEAR = '#9ED3F5';
 const MOUTH_OPEN = 'M42.6,61.2Q50,56.4 57.4,61.2Q58.8,66.6 55.4,67.8Q50,65.8 44.6,67.8Q41.2,66.6 42.6,61.2Z';
 const HEART = 'M0,2.6C-3.6,0 -3.2,-3 -1.4,-3C-0.6,-3 0,-2.4 0,-1.8C0,-2.4 0.6,-3 1.4,-3C3.2,-3 3.6,0 0,2.6Z';
@@ -257,7 +256,6 @@ const AnimatedMascot = ({ width, rig, progress, progressColor, coat }: AnimatedM
     const p = params.value;
     return about(50, 50, [{ translateX: p.jigX }, { translateY: p.jigY }, { rotate: rad(p.jigRot) }]);
   });
-  const blush = useDerivedValue(() => params.value.blush);
 
   const patterns = look.patterns.map((p, i) => <Path key={i} path={p.path} color={p.color} />);
 
@@ -290,10 +288,6 @@ const AnimatedMascot = ({ width, rig, progress, progressColor, coat }: AnimatedM
                 <Path path={paths.head} color={look.fur} />
                 {clipHead && <Group clip={clipHead}>
                   {patterns}
-                  <Group opacity={blush}>
-                    <Oval x={14.4} y={49.1} width={9.2} height={4.8} color={BLUSH} />
-                    <Oval x={76.4} y={49.1} width={9.2} height={4.8} color={BLUSH} />
-                  </Group>
                 </Group>}
                 <Path path={paths.ears} color={look.ears} />
                 <Path path={paths.outline} style="stroke" strokeWidth={InkWidth} strokeJoin="round" color={mascot.ink} />
