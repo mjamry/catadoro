@@ -18,8 +18,8 @@ type HeroTotalProps = {
 const HeroTotal = ({ focusSeconds, deltaPercent, comparedTo }: HeroTotalProps) => {
   const { colors, spacing, radius } = useTheme();
   const { hours, minutes } = splitDuration(focusSeconds);
-  const digits = { fontFamily: fonts.displayBold, fontSize: 56, lineHeight: 64 };
-  const unit = { fontFamily: fonts.displayBold, fontSize: 24, lineHeight: 64 };
+  const digits = { fontFamily: fonts.displayRegular, fontSize: 56, lineHeight: 64 };
+  const unit = { fontFamily: fonts.displayRegular, fontSize: 24, lineHeight: 64 };
   const tone = deltaPercent !== null && deltaPercent < 0
     ? { background: colors.negativeSoft, text: colors.negative }
     : { background: colors.positiveSoft, text: colors.positive };
@@ -44,7 +44,7 @@ const HeroTotal = ({ focusSeconds, deltaPercent, comparedTo }: HeroTotalProps) =
             style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: tone.background, borderRadius: radius.pill, paddingHorizontal: spacing.m, paddingVertical: spacing.xs, marginRight: spacing.m }}
           >
             <Icon name={deltaPercent < 0 ? 'trendDown' : 'trendUp'} size={18} color={tone.text} />
-            <AppText variant="bodyStrong" style={{ color: tone.text, marginLeft: spacing.xs, fontFamily: fonts.bodyExtraBold }}>{Math.abs(deltaPercent)}%</AppText>
+            <AppText variant="statStrong" style={{ color: tone.text, marginLeft: spacing.xs, fontFamily: fonts.bodySemiBold }}>{Math.abs(deltaPercent)}%</AppText>
           </View>
         )}
         <AppText tone="muted" variant="caption">{deltaPercent === null ? `focused · nothing to compare with ${comparedTo}` : `focused vs. ${comparedTo}`}</AppText>

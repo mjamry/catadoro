@@ -25,7 +25,7 @@ const Heatmap = ({ heatmap }: { heatmap: HeatmapData }) => {
 
   return (
     <View style={[{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.l }, elevation.card]}>
-      <AppText variant="heading" accessibilityRole="header">How often you show up</AppText>
+      <AppText variant="statHeading" accessibilityRole="header">How often you show up</AppText>
       <AppText variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>{summary} · last {columns} weeks</AppText>
 
       <View
@@ -38,14 +38,14 @@ const Heatmap = ({ heatmap }: { heatmap: HeatmapData }) => {
           <>
             <View style={{ height: MonthRow }}>
               {heatmap.monthMarks.map(mark => (
-                <AppText key={`${mark.column}-${mark.label}`} variant="label" tone="muted" style={{ position: 'absolute', left: LabelColumn + mark.column * (cell + Gap), top: 0 }}>
+                <AppText key={`${mark.column}-${mark.label}`} variant="statLabel" tone="muted" style={{ position: 'absolute', left: LabelColumn + mark.column * (cell + Gap), top: 0 }}>
                   {mark.label}
                 </AppText>
               ))}
             </View>
             {RowLabels.map((rowLabel, row) => (
               <View key={row} style={{ flexDirection: 'row', alignItems: 'center', marginTop: row === 0 ? 0 : Gap }}>
-                <AppText variant="label" tone="muted" style={{ width: LabelColumn }}>{rowLabel}</AppText>
+                <AppText variant="statLabel" tone="muted" style={{ width: LabelColumn }}>{rowLabel}</AppText>
                 {heatmap.weeks.map((week, column) => {
                   const day = week[row];
                   return (

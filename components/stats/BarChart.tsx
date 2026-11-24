@@ -66,8 +66,8 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
     return (
       <View pointerEvents="none" style={{ position: 'absolute', left, top: topY, width: TooltipWidth }}>
         <View style={{ backgroundColor: colors.text, borderRadius: radius.m, paddingVertical: spacing.s, paddingHorizontal: spacing.m, minHeight: TooltipHeight, justifyContent: 'center' }}>
-          <AppText variant="label" align="center" style={{ color: colors.background, fontFamily: fonts.bodyExtraBold, fontSize: 15 }}>{selectedBar.tooltipTitle}</AppText>
-          <AppText variant="label" align="center" style={{ color: colors.textDisabled }}>{selectedBar.tooltipDetail}</AppText>
+          <AppText variant="statLabel" align="center" style={{ color: colors.background, fontFamily: fonts.bodySemiBold, fontSize: 15 }}>{selectedBar.tooltipTitle}</AppText>
+          <AppText variant="statLabel" align="center" style={{ color: colors.textDisabled }}>{selectedBar.tooltipDetail}</AppText>
         </View>
         <View
           style={{
@@ -96,7 +96,7 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
 
   return (
     <View style={[{ backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.l }, elevation.card]}>
-      <AppText variant="heading" accessibilityRole="header">{title}</AppText>
+      <AppText variant="statHeading" accessibilityRole="header">{title}</AppText>
       {subtitle ? <AppText variant="caption" tone="muted" style={{ marginTop: spacing.xs }}>{subtitle}</AppText> : null}
 
       <View onLayout={onLayout} style={{ height: Headroom + PlotHeight + AxisRow, marginTop: spacing.s }}>
@@ -107,7 +107,7 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
               <React.Fragment key={v}>
                 <View style={{ position: 'absolute', left: 0, width: plotWidth, top: Headroom + yOf(v), height: 1, backgroundColor: colors.line }} />
                 {!(goalOnGrid && v === goalMinutes) && (
-                  <AppText variant="label" tone="muted" style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(v) - 9 }}>{axisLabel(v)}</AppText>
+                  <AppText variant="statLabel" tone="muted" style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(v) - 9 }}>{axisLabel(v)}</AppText>
                 )}
               </React.Fragment>
             ))}
@@ -147,8 +147,8 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
                   ))}
                 </View>
                 <View style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(goalMinutes) - 17, width: LabelColumn - spacing.s }}>
-                  <AppText variant="label" style={{ fontFamily: fonts.bodyExtraBold }}>{axisLabel(goalMinutes)}</AppText>
-                  <AppText variant="label" tone="muted" style={{ marginTop: -3 }}>goal</AppText>
+                  <AppText variant="statLabel" style={{ fontFamily: fonts.bodySemiBold }}>{axisLabel(goalMinutes)}</AppText>
+                  <AppText variant="statLabel" tone="muted" style={{ marginTop: -3 }}>goal</AppText>
                 </View>
               </>
             )}
