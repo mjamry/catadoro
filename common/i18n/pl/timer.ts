@@ -119,6 +119,10 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'notify.error.title': 'Wygląda na to, że coś poszło nie tak',
   'notify.channel.noVibration': '{sound} (bez wibracji)',
   'notify.channel.updates': 'Aktualizacje aplikacji',
+  'notify.channel.reminder': 'Codzienne przypomnienie',
+  'notify.reminder.title': 'Twój kot czeka',
+  'notify.reminder.titleNamed': '{name} czeka',
+  'notify.reminder.body': 'Najpierw krótkie skupienie, potem zabawa. Umowa?',
 
   'notify.exactAlarm.title': 'Alarm na czas',
   'notify.exactAlarm.message':

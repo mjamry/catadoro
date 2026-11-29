@@ -70,6 +70,8 @@ export const settingsPl: Record<keyof typeof settingsEn, Entry> = {
   'settings.sound.default': 'Domyślny',
   'settings.vibrate': 'Wibracje',
   'settings.vibrate.subtitle': 'Razem z dźwiękiem',
+  'settings.dailyReminder': 'Codzienne przypomnienie',
+  'settings.dailyReminder.subtitle': 'Kot woła na skupienie codziennie o {time}',
   'settings.ringOnTime': 'Dzwoń na czas',
   'settings.ringOnTime.checking': 'sprawdzam',
   'settings.ringOnTime.hint': 'Otwiera ustawienie Androida Alarmy i przypomnienia',

@@ -20,6 +20,7 @@ import { PhaseRun, extendRun, finishRun, startRun } from "./history";
 import { saveRecord, updateRecord } from "../services/history/HistoryRepository";
 import { emitCatEvent } from "../state/CatEvents";
 import { reportAlertAfterReturn, reportAlertInForeground } from "../services/analytics/timerReliability";
+import { ReminderKind } from "../services/dailyReminder";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -203,6 +204,9 @@ export const useStateMachine = (): IStateMachine => {
   useEffect(() => {
     //notification received
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
+      // Only the timer's own alarms end a phase; the daily reminder (#58) and update notices don't.
+      const kind = notification.request.content.data?.kind;
+      if (kind === ReminderKind || kind === 'updateReady') return;
       log.info(`Timer end: ${notification.request.content.title}`, new Date(notification.date).toISOString(), notification.request.identifier);
       const alert = alertToMeasure(notification.request.identifier);
       if (alert) reportAlertInForeground(alert.phase, alert.plannedEnd, notification.date);

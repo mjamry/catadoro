@@ -108,6 +108,11 @@ export const timerEn = {
   'notify.error.title': 'It looks like there were some errors',
   'notify.channel.noVibration': '{sound} (no vibration)',
   'notify.channel.updates': 'App updates',
+  'notify.channel.reminder': 'Daily reminder',
+  // Daily reminder at 8:00 (#58).
+  'notify.reminder.title': 'Your cat is waiting',
+  'notify.reminder.titleNamed': '{name} is waiting',
+  'notify.reminder.body': 'A short focus first, then we play. Deal?',
 
   // Exact alarms (#126): the one-time question and the Settings row.
   'notify.exactAlarm.title': 'Ring on time',
