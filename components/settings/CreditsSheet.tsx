@@ -11,12 +11,11 @@ type CreditsSheetProps = {
   onClose: () => void;
 };
 
-// What the app uses that wasn't written for it (#60). Kept in step with CREDITS.md in the repo.
+// Open-source licences (#60): the notices the MIT, BSD, Apache and ISC licences ask to ship with the app.
+// Fonts (OFL) carry their licence inside the font files; the artwork is our own. Kept in step with CREDITS.md.
 const credits: { title: TextKey; body: TextKey }[] = [
-  { title: 'settings.credits.fonts', body: 'settings.credits.fonts.body' },
+  { title: 'settings.credits.libraries', body: 'settings.credits.libraries.body' },
   { title: 'settings.credits.icons', body: 'settings.credits.icons.body' },
-  { title: 'settings.credits.cat', body: 'settings.credits.cat.body' },
-  { title: 'settings.credits.code', body: 'settings.credits.code.body' },
 ];
 
 const CreditsSheet = ({ visible, onClose }: CreditsSheetProps) => {
