@@ -158,11 +158,19 @@ export const measureAnimation = (name: string, durationMs: number) => {
   Sentry.startIdleSpan({ name, op: 'ui.animation' }, { idleTimeout: durationMs + 300, finalTimeout: durationMs + 3000 });
 };
 
+// Usage stats (#109, PL-06.5): every event the user agreed to send is also counted as a Sentry metric,
+// so the dashboard (sessions per day, completion rate, users per version, update card funnel) can be read
+// without a paid Observe plan. Called only after the yes; the same fixed, anonymous attributes.
+export const recordUsageEvent = (name: string, attributes?: Record<string, string | number | boolean>) => {
+  if (!crashReportingEnabled) return;
+  Sentry.metrics.count(`usage.${name}`, 1, attributes ? { attributes } : undefined);
+};
+
 // Timer reliability (#112), only with the user's yes to anonymous stats: Sentry metrics can be
 // charted per Android version and maker, which Observe's custom events can't on the current plan.
+// The count comes with every usage event (recordUsageEvent); this adds the gap as a distribution.
 export const recordTimerAlert = (attributes: Record<string, string | number>, gapSec: number | null) => {
   if (!crashReportingEnabled) return;
-  Sentry.metrics.count('timer.alert', 1, { attributes });
   if (gapSec !== null) Sentry.metrics.distribution('timer.alert_gap', gapSec, { unit: 'second', attributes });
 };
 
