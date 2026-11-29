@@ -27,3 +27,12 @@ test('chart scale draws at most three lines and covers the data', () => {
   const { step, top } = chartScale(95);
   assert.ok(top >= 95 && top / step <= 3);
 });
+
+test('Polish durations and axis labels', () => {
+  assert.equal(formatDuration(2 * 3600 + 50 * 60, 'pl'), '2 h 50 min');
+  assert.equal(formatDuration(3600, 'pl'), '1 h 00 min');
+  assert.equal(formatDuration(45 * 60, 'pl'), '45 min');
+  assert.equal(axisLabel(30, 'pl'), '30 min');
+  assert.equal(axisLabel(60, 'pl'), '1 h');
+  assert.equal(axisLabel(90, 'pl'), '1 h 30');
+});

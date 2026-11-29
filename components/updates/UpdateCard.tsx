@@ -9,6 +9,7 @@ import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { shouldShowUpdateCard } from '../../common/updatePrompt';
 import { installDownloaded } from './updateFlow';
 import { track } from '../../services/analytics/analytics';
+import { useT } from '../../common/i18n';
 
 // Quiet card on the timer screen: a new version, or a finished download (#108).
 // Never during a focus session; ✕ follows the dismissal rules in common/updatePrompt.ts.
@@ -16,6 +17,7 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
   const { colors, radius, spacing, elevation, tileTones } = useTheme();
   const { status, file, download } = useAppUpdateStore();
   const { dismissal, loaded, dismissCard, showSheet } = useUpdatePromptsStore();
+  const { t } = useT();
 
   const visible = loaded && !!file &&
     shouldShowUpdateCard({ status, latestVersion: file.latestVersion, phase, dismissal, now: Date.now() });
@@ -26,8 +28,10 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
   if (!visible || !file) return null;
 
   const ready = download.state === 'downloaded';
-  const title = ready ? 'Ready to install' : `Catadoro ${file.latestVersion}`;
-  const subtitle = ready ? 'Takes a few seconds' : file.sizeMb ? `${file.sizeMb} MB download` : 'New version';
+  const title = ready ? t('update.card.ready') : t('update.card.title', { version: file.latestVersion });
+  const subtitle = ready
+    ? t('update.card.readySubtitle')
+    : file.sizeMb ? t('update.card.size', { size: file.sizeMb }) : t('update.card.newVersion');
 
   return (
     <View
@@ -62,9 +66,9 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
         <AppText variant="caption" tone="muted" numberOfLines={1}>{subtitle}</AppText>
       </View>
       {ready
-        ? <PillButton title="Install" tone="mint" onPress={() => installDownloaded()} />
+        ? <PillButton title={t('update.install')} tone="mint" onPress={() => installDownloaded()} />
         : <PillButton
-            title="What's new"
+            title={t('update.card.whatsNew')}
             onPress={() => {
               track({ name: 'update.whats_new_opened', attributes: { version: file.latestVersion, source: 'card' } });
               showSheet();
@@ -77,7 +81,7 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
           track({ name: 'update.card_dismissed', attributes: { version: file.latestVersion, count } });
         }}
         accessibilityRole="button"
-        accessibilityLabel="Remind me later"
+        accessibilityLabel={t('update.card.remindLater')}
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
       >
         <Icon name="close" size={20} color={colors.textMuted} />

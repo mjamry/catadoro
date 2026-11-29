@@ -6,16 +6,17 @@ import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { ThemeColors, lightColors, nightColors } from '../../theme/tokens';
 import type { ThemeId } from '../../common/settings';
+import { TextKey, useT } from '../../common/i18n';
 
 type ThemeSwatchesProps = {
   value: ThemeId;
   onChange: (theme: ThemeId) => void;
 };
 
-const options: { id: ThemeId; label: string; hint: string }[] = [
-  { id: 'light', label: 'Light', hint: 'Cream, always' },
-  { id: 'night', label: 'Night', hint: 'Dark browns, always' },
-  { id: 'system', label: 'System', hint: 'Follows your phone' },
+const options: { id: ThemeId; label: TextKey; hint: TextKey }[] = [
+  { id: 'light', label: 'settings.theme.light', hint: 'settings.theme.light.hint' },
+  { id: 'night', label: 'settings.theme.night', hint: 'settings.theme.night.hint' },
+  { id: 'system', label: 'settings.theme.system', hint: 'settings.theme.system.hint' },
 ];
 
 const PreviewHeight = 72;
@@ -33,6 +34,7 @@ const Mini = ({ colors, width }: { colors: ThemeColors; width: DimensionValue })
 // Light / Night / System as three small previews with a check on the chosen one (UI-08.1).
 const ThemeSwatches = ({ value, onChange }: ThemeSwatchesProps) => {
   const { colors, radius, spacing } = useTheme();
+  const { t } = useT();
 
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: spacing.m, padding: spacing.m }}>
@@ -43,7 +45,7 @@ const ThemeSwatches = ({ value, onChange }: ThemeSwatchesProps) => {
             key={option.id}
             onPress={() => onChange(option.id)}
             accessibilityRole="radio"
-            accessibilityLabel={`${option.label}. ${option.hint}`}
+            accessibilityLabel={t('settings.theme.label', { label: t(option.label), hint: t(option.hint) })}
             accessibilityState={{ checked: selected }}
             style={({ pressed }) => ({ flex: 1, opacity: pressed ? 0.85 : 1 })}
           >
@@ -71,7 +73,7 @@ const ThemeSwatches = ({ value, onChange }: ThemeSwatchesProps) => {
               )}
             </View>
             <AppText variant="caption" align="center" style={{ marginTop: spacing.s, fontFamily: selected ? fonts.bodyExtraBold : fonts.bodySemiBold }}>
-              {option.label}
+              {t(option.label)}
             </AppText>
           </Pressable>
         );

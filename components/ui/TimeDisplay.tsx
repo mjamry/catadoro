@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { fonts } from '../../theme/fonts';
 import { useTheme } from '../../theme/useTheme';
+import { useT } from '../../common/i18n';
 
 type TimeDisplayProps = {
   seconds: number;
@@ -19,6 +20,7 @@ export const formatTime = (totalSeconds: number) => {
 // while counting down (fonts with proportional digits would make it jump).
 const TimeDisplay = ({ seconds, size = 76 }: TimeDisplayProps) => {
   const { colors } = useTheme();
+  const { t } = useT();
   const text = formatTime(seconds);
   const digitWidth = size * 0.62;
   const colonWidth = size * 0.3;
@@ -28,7 +30,7 @@ const TimeDisplay = ({ seconds, size = 76 }: TimeDisplayProps) => {
       style={{ flexDirection: 'row', alignItems: 'center' }}
       accessible
       accessibilityRole="timer"
-      accessibilityLabel={`${Math.floor(seconds / 60)} minutes ${Math.round(seconds % 60)} seconds`}
+      accessibilityLabel={`${t('common.minutes', { count: Math.floor(seconds / 60) })} ${t('common.seconds', { count: Math.round(seconds % 60) })}`}
     >
       {text.split('').map((char, index) => (
         <Text

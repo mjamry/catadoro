@@ -4,6 +4,7 @@ import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { downloadApk, installApk, openInstallPermissionSettings } from '../../services/updates/apkInstaller';
 import { track } from '../../services/analytics/analytics';
+import { t } from '../../common/i18n';
 
 const install = async (uri: string, version: string) => {
   track({ name: 'update.install_started', attributes: { version } });
@@ -18,7 +19,7 @@ export type SheetStep = 'whatsNew' | 'primer' | 'downloading' | 'failed';
 const notifyReady = async (version: string) => {
   if (RNAppState.currentState === 'active') return;
   await Notifications.scheduleNotificationAsync({
-    content: { title: `Catadoro ${version} is ready`, body: 'Tap to open the app and install it.' },
+    content: { title: t('update.notify.readyTitle', { version }), body: t('update.notify.readyBody') },
     trigger: { channelId: UpdateChannelId },
   });
 };

@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import AppText from './AppText';
 import Icon from './Icon';
 import { useTheme } from '../../theme/useTheme';
+import { useT } from '../../common/i18n';
 
 type ScreenHeaderProps = {
   title: string;
@@ -12,12 +13,13 @@ type ScreenHeaderProps = {
 // "‹ Title" header for screens opened from the timer.
 const ScreenHeader = ({ title, onBack }: ScreenHeaderProps) => {
   const { colors, spacing } = useTheme();
+  const { t } = useT();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56 }}>
       <Pressable
         onPress={onBack}
         accessibilityRole="button"
-        accessibilityLabel="Back"
+        accessibilityLabel={t('common.back')}
         hitSlop={8}
         style={({ pressed }) => ({ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1 })}
       >

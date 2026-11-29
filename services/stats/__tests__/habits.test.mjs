@@ -3,7 +3,7 @@ process.env.TZ = 'Europe/Warsaw';
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bestDay, buildHeatmap, buildHours, dateRangeLabel, dayLabel, focusSecondsByHour, habitsStats, heatLevel, hourWindowLabel, longestStreak } from '../habits.ts';
+import { bestDay, buildHeatmap, buildHours, dateRangeLabel, dayLabel, focusSecondsByHour, habitsStats, heatLevel, hourLabel, hourWindowLabel, longestStreak } from '../habits.ts';
 import { dayKey, focusSecondsByDay } from '../stats.ts';
 
 const at = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
@@ -193,4 +193,23 @@ test('no history: nothing to show', () => {
   assert.equal(stats.bestDay, null);
   assert.equal(stats.hours.peakStartHour, null);
   assert.equal(stats.heatmap.daysWithFocus, 0);
+});
+
+test('Polish labels: dates, 24-hour windows and the insight', () => {
+  assert.equal(dateRangeLabel(at(2026, 9, 28), at(2026, 10, 9), 'pl'), '28 wrz – 9 paź');
+  assert.equal(dateRangeLabel(at(2026, 9, 28), at(2026, 9, 30), 'pl'), '28–30 wrz');
+  assert.equal(dateRangeLabel(at(2026, 9, 28), at(2026, 9, 28), 'pl'), '28 wrz');
+  assert.equal(dayLabel(at(2026, 10, 14), 'pl'), 'Śr, 14 paź');
+  assert.equal(hourWindowLabel(9, 'pl'), '9:00–11:00');
+  assert.equal(hourWindowLabel(22, 'pl'), '22:00–0:00');
+  assert.equal(hourLabel(18, 'pl'), '18:00');
+  assert.equal(hourLabel(18), '6pm');
+
+  const records = morningPerson(20);
+  const stats = habitsStats({ records, focusDays: records.map(r => dayKey(r.startedAt)), now: NOW, language: 'pl' });
+  assert.equal(stats.insight.daypartId, 'morning');
+  assert.equal(stats.insight.daypart, 'Poranki');
+  assert.equal(stats.insight.bestWeekday, 'wtorek');
+  assert.equal(stats.insight.peakWindow, '9:00–11:00');
+  assert.ok(stats.heatmap.monthMarks.every(m => ['sie', 'wrz', 'paź', 'lis'].includes(m.label)));
 });

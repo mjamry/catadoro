@@ -1,6 +1,9 @@
 import type { FaceName } from '../components/mascot/mascotPaths';
 import type { Phase } from './cycle';
 import type { RigMood } from './catRig';
+import type { Language } from './i18n/language';
+import { dictionaries, type TextKey } from './i18n/dictionaries.ts';
+import { translate } from './i18n/translate.ts';
 
 // The cat's mood shows how long it has been ignored (#98):
 // fine at the start of a focus, bored in the middle, sad by the end, happy on a break.
@@ -58,28 +61,29 @@ export const rigMood: Record<Mood, RigMood> = {
   satisfied: 'drowsy',
 };
 
-// What the cat says under the time (first person).
-const lines: Record<Mood, string> = {
-  napping: "Go on, I'll nap.",
-  content: "I'm fine. Do your thing.",
-  bored: "I'm bored…",
-  fedUp: 'Please… play with me?',
-  waiting: "Time's up! Let's play!",
-  playing: 'Put the phone down, play with me!',
-  playPaused: 'Hey, we were playing…',
-  satisfied: "That was fun. I'll nap now.",
+// What the cat says under the time (first person); the texts are in common/i18n/*/timer.ts (#129).
+const lineKeys: Record<Mood, TextKey> = {
+  napping: 'cat.line.napping',
+  content: 'cat.line.content',
+  bored: 'cat.line.bored',
+  fedUp: 'cat.line.fedUp',
+  waiting: 'cat.line.waiting',
+  playing: 'cat.line.playing',
+  playPaused: 'cat.line.playPaused',
+  satisfied: 'cat.line.satisfied',
 };
 
-const pausedFocusLine = 'Still waiting here…';
+const pausedFocusKey: TextKey = 'cat.line.pausedFocus';
 
 export type CatLine = { name?: string; line: string };
 
 export const CatNameMaxLength = 20;
 export const cleanCatName = (name: string | null | undefined): string => (name ?? '').trim().slice(0, CatNameMaxLength);
 
-export const getCatLine = (input: MoodInput, catName?: string): CatLine => {
+export const getCatLine = (input: MoodInput, catName?: string, language: Language = 'en'): CatLine => {
   const mood = getMood(input);
-  const line = input.phase === 'work' && input.isPaused ? pausedFocusLine : lines[mood];
+  const key = input.phase === 'work' && input.isPaused ? pausedFocusKey : lineKeys[mood];
+  const line = translate(dictionaries[language][key], language);
   const name = cleanCatName(catName);
   return name ? { name, line } : { line };
 };

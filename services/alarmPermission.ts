@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Alert, AppState, Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import Storage from 'expo-sqlite/kv-store';
-import { AlarmPermission, ExactAlarmQuestion, shouldAskForExactAlarm } from '../common/alarmPermission';
+import { AlarmPermission, exactAlarmQuestion, shouldAskForExactAlarm } from '../common/alarmPermission';
+import { currentLanguage } from '../common/i18n';
 
 const AskedKey = 'catadoro_exact_alarm_asked';
 
@@ -50,9 +51,10 @@ export const askForExactAlarmOnce = async (): Promise<void> => {
   const state = await getExactAlarm();
   if (!shouldAskForExactAlarm(state, askedBefore())) return;
   markAsked();
-  Alert.alert(ExactAlarmQuestion.title, ExactAlarmQuestion.message, [
-    { text: ExactAlarmQuestion.later, style: 'cancel' },
-    { text: ExactAlarmQuestion.allow, onPress: () => { openExactAlarmSettings(); } },
+  const question = exactAlarmQuestion(currentLanguage());
+  Alert.alert(question.title, question.message, [
+    { text: question.later, style: 'cancel' },
+    { text: question.allow, onPress: () => { openExactAlarmSettings(); } },
   ]);
 };
 
