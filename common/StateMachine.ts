@@ -16,6 +16,7 @@ import { alertChannelId } from "./settings";
 import { PhaseRun, extendRun, finishRun, startRun } from "./history";
 import { saveRecord, updateRecord } from "../services/history/HistoryRepository";
 import { emitCatEvent } from "../state/CatEvents";
+import { reportAlertAfterReturn, reportAlertInForeground } from "../services/analytics/timerReliability";
 
 // START -> idle -> work -> (I) idle -> s break ->
 // idle -> work -> (II) idle -> s break ->
@@ -68,6 +69,8 @@ export const useStateMachine = (): IStateMachine => {
   // (so "+5 min" after the end can extend that row instead of adding a second one).
   const phaseRun = useRef<PhaseRun | null>(null);
   const lastCompleted = useRef<{ run: PhaseRun; id: Promise<number | null> } | null>(null);
+  // Timer reliability (#112): the alert already measured, so one phase end is reported once.
+  const measuredAlertId = useRef('');
 
   const notificationProvider = useNotificationProvider();
   const backgroundStateMonitor = useBackFromBackgroundMonitor();
@@ -175,10 +178,29 @@ export const useStateMachine = (): IStateMachine => {
     setCurrent('idle');
   }
 
+  // The running phase's alert, if it wasn't measured yet; read before the end resets the countdown (#112).
+  const alertToMeasure = (alertId: string) => {
+    const { currentState, countdownEndTime } = useAppStateStore.getState();
+    if (!alertId || alertId !== scheduledNotificationId.current || measuredAlertId.current === alertId) return null;
+    if (!isPhase(currentState) || !countdownEndTime) return null;
+    measuredAlertId.current = alertId;
+    return { phase: currentState, plannedEnd: countdownEndTime };
+  }
+
+  // Back in the app after the planned end: the end is handled, then the tray tells when the alert came.
+  const handleEndAfterReturn = () => {
+    const alertId = scheduledNotificationId.current;
+    const alert = alertToMeasure(alertId);
+    handleTimeEnd();
+    if (alert) reportAlertAfterReturn(alert.phase, alert.plannedEnd, alertId);
+  }
+
   useEffect(() => {
     //notification received
     notificationListener.current = Notifications.addNotificationReceivedListener(notification => {
       log.info(`Timer end: ${notification.request.content.title}`, new Date(notification.date).toISOString(), notification.request.identifier);
+      const alert = alertToMeasure(notification.request.identifier);
+      if (alert) reportAlertInForeground(alert.phase, alert.plannedEnd, notification.date);
       handleTimeEnd();
     });
 
@@ -283,7 +305,7 @@ export const useStateMachine = (): IStateMachine => {
 
       if(state !== 'idle'){
         await scheduleNotification(timeInSeconds, state);
-        backgroundStateMonitor.start(handleTimeEnd);
+        backgroundStateMonitor.start(handleEndAfterReturn);
       }
 
       useAppStateStore.setState({ phaseEnded: false });
@@ -303,7 +325,7 @@ export const useStateMachine = (): IStateMachine => {
       setCurrent(previous);
       setCountdown(extendTimeInSeconds);
       await scheduleNotification(extendTimeInSeconds, previous);
-      backgroundStateMonitor.start(handleTimeEnd);
+      backgroundStateMonitor.start(handleEndAfterReturn);
       useAppStateStore.setState({ phaseEnded: false });
       emitCatEvent({ type: 'extend' });
       track({ name: 'session.extended', attributes: { phase: previous } });
@@ -322,7 +344,7 @@ export const useStateMachine = (): IStateMachine => {
       await cancelAlarms();
       updateCountdown(remaining);
       await scheduleNotification(remaining, current);
-      backgroundStateMonitor.start(handleTimeEnd);
+      backgroundStateMonitor.start(handleEndAfterReturn);
     }
     emitCatEvent({ type: 'extend' });
     track({ name: 'session.extended', attributes: { phase: current } });
@@ -428,7 +450,7 @@ export const useStateMachine = (): IStateMachine => {
     useAppStateStore.setState({ phaseEnded: false });
     useAppStateStore.getState().setPaused(false);
     await scheduleNotification(plan.remainingSeconds, plan.phase);
-    backgroundStateMonitor.start(handleTimeEnd);
+    backgroundStateMonitor.start(handleEndAfterReturn);
     emitCatEvent(plan.phase === 'work' ? { type: 'focusStart' } : { type: 'breakStart', long: plan.phase === 'longBreak' });
     track({ name: 'session.started', attributes: { phase: plan.phase, plannedMin: Math.round(lengths()[plan.phase] / 60), auto: true } });
     log.info(`Auto-start: ${plan.phase}`, plan.remainingSeconds, plan.completed);
