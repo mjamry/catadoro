@@ -4,6 +4,7 @@ import AppText from '../ui/AppText';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { axisLabel, chartScale } from '../../services/stats/format';
+import { useT } from '../../common/i18n';
 
 export type ChartBar = {
   key: string;
@@ -40,6 +41,7 @@ const DashGap = 5;
 // Drawn with plain views: a handful of rectangles doesn't need a canvas, and every bar stays an accessible button.
 const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: BarChartProps) => {
   const { colors, radius, spacing, elevation } = useTheme();
+  const { t, language } = useT();
   const [width, setWidth] = useState(0);
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
 
@@ -107,7 +109,7 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
               <React.Fragment key={v}>
                 <View style={{ position: 'absolute', left: 0, width: plotWidth, top: Headroom + yOf(v), height: 1, backgroundColor: colors.line }} />
                 {!(goalOnGrid && v === goalMinutes) && (
-                  <AppText variant="statLabel" tone="muted" style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(v) - 9 }}>{axisLabel(v)}</AppText>
+                  <AppText variant="statLabel" tone="muted" style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(v) - 9 }}>{axisLabel(v, language)}</AppText>
                 )}
               </React.Fragment>
             ))}
@@ -147,8 +149,8 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
                   ))}
                 </View>
                 <View style={{ position: 'absolute', left: plotWidth + spacing.s, top: Headroom + yOf(goalMinutes) - 17, width: LabelColumn - spacing.s }}>
-                  <AppText variant="statLabel" style={{ fontFamily: fonts.bodySemiBold }}>{axisLabel(goalMinutes)}</AppText>
-                  <AppText variant="statLabel" tone="muted" style={{ marginTop: -3 }}>goal</AppText>
+                  <AppText variant="statLabel" style={{ fontFamily: fonts.bodySemiBold }}>{axisLabel(goalMinutes, language)}</AppText>
+                  <AppText variant="statLabel" tone="muted" style={{ marginTop: -3 }}>{t('stats.chart.goal')}</AppText>
                 </View>
               </>
             )}
@@ -183,9 +185,9 @@ const BarChart = ({ title, subtitle, bars, goalMinutes, selected, onSelect }: Ba
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', flexWrap: 'wrap' }}>
-        {goalMinutes !== null && legendItem(<View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: colors.accent }} />, 'goal met')}
-        {goalMinutes !== null && legendItem(<View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: colors.accent, opacity: 0.5 }} />, 'under goal')}
-        {goalMinutes !== null && legendItem(<View style={{ width: 18, height: 2, backgroundColor: colors.textMuted }} />, 'daily goal')}
+        {goalMinutes !== null && legendItem(<View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: colors.accent }} />, t('stats.chart.legendGoalMet'))}
+        {goalMinutes !== null && legendItem(<View style={{ width: 14, height: 14, borderRadius: 4, backgroundColor: colors.accent, opacity: 0.5 }} />, t('stats.chart.legendUnderGoal'))}
+        {goalMinutes !== null && legendItem(<View style={{ width: 18, height: 2, backgroundColor: colors.textMuted }} />, t('stats.chart.legendDailyGoal'))}
       </View>
     </View>
   );

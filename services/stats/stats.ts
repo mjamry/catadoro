@@ -9,6 +9,10 @@
 //   Sessions      completed focus / started focus (a focus that ran at all). Completed % is the same ratio.
 //   Breaks taken  completed breaks / breaks offered.
 //   Week          Monday to Sunday, local time.
+// Labels take a language (English by default); names come from the dictionaries (#129).
+
+import type { TextKey } from '../../common/i18n/dictionaries.ts';
+import { text, type Language } from './text.ts';
 
 export type StatsRecord = {
   type: 'work' | 'shortBreak' | 'longBreak';
@@ -47,18 +51,33 @@ export const weekStart = (ms: number, offsetWeeks = 0): number => {
   return addDays(day, -sinceMonday + offsetWeeks * 7);
 };
 
-const Months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-const Weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const DayLetters = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+// Month (1–12) and weekday (0 = Sunday) names from the dictionaries.
+const monthName = (ms: number, kind: 'monthShort' | 'monthFull' | 'monthLetter', language: Language) =>
+  text(language, `stats.${kind}.${new Date(ms).getMonth() + 1}` as TextKey);
+const weekdayText = (ms: number, kind: 'weekdayShort' | 'weekdayLong' | 'dayLetter', language: Language) =>
+  text(language, `stats.${kind}.${new Date(ms).getDay()}` as TextKey);
+
+// "Sep 28" (Polish "28 wrz").
+export const dayMonthLabel = (ms: number, language: Language = 'en'): string =>
+  text(language, 'stats.date.dayMonth', { month: monthName(ms, 'monthShort', language), day: new Date(ms).getDate() });
+
+// "Sep 28 – 30", "Sep 28 – Oct 9", "Sep 28" (Polish "28–30 wrz", "28 wrz – 9 paź").
+export const rangeLabel = (start: number, end: number, language: Language = 'en'): string => {
+  const a = new Date(start);
+  const b = new Date(end);
+  if (start === end) return dayMonthLabel(start, language);
+  if (a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear()) {
+    return text(language, 'stats.date.rangeSameMonth', { month: monthName(start, 'monthShort', language), from: a.getDate(), to: b.getDate() });
+  }
+  return text(language, 'stats.date.range', { from: dayMonthLabel(start, language), to: dayMonthLabel(end, language) });
+};
 
 // "Nov 2 – 8", "Oct 27 – Nov 2", with the year when it is not the current one.
-export const weekLabel = (start: number, now: number): string => {
-  const first = new Date(start);
-  const last = new Date(addDays(start, 6));
-  const from = `${Months[first.getMonth()]} ${first.getDate()}`;
-  const to = first.getMonth() === last.getMonth() ? `${last.getDate()}` : `${Months[last.getMonth()]} ${last.getDate()}`;
-  const year = last.getFullYear() !== new Date(now).getFullYear() ? `, ${last.getFullYear()}` : '';
-  return `${from} – ${to}${year}`;
+export const weekLabel = (start: number, now: number, language: Language = 'en'): string => {
+  const end = addDays(start, 6);
+  const label = rangeLabel(start, end, language);
+  const year = new Date(end).getFullYear();
+  return year !== new Date(now).getFullYear() ? text(language, 'stats.date.withYear', { label, year }) : label;
 };
 
 // Seconds of focus per local day. A record that crosses midnight is shared by the time on each side.
@@ -101,9 +120,6 @@ export const currentStreak = (focusDays: string[], now: number): number => {
 
 export type Granularity = 'week' | 'month' | 'year';
 
-const MonthsFull = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const MonthLetters = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
-
 // First moment of the week, month or year that contains `ms`, moved by whole periods.
 export const periodStart = (ms: number, granularity: Granularity, offset = 0): number => {
   const d = new Date(ms);
@@ -128,11 +144,12 @@ const previousPeriodStart = (start: number, granularity: Granularity): number =>
 };
 
 // "Nov 2 – 8", "November", "November 2025", "2026" (year only when it is not the current one).
-export const periodLabel = (start: number, granularity: Granularity, now: number): string => {
-  if (granularity === 'week') return weekLabel(start, now);
+export const periodLabel = (start: number, granularity: Granularity, now: number, language: Language = 'en'): string => {
+  if (granularity === 'week') return weekLabel(start, now, language);
   const d = new Date(start);
   if (granularity === 'year') return `${d.getFullYear()}`;
-  return d.getFullYear() === new Date(now).getFullYear() ? MonthsFull[d.getMonth()] : `${MonthsFull[d.getMonth()]} ${d.getFullYear()}`;
+  const month = monthName(start, 'monthFull', language);
+  return d.getFullYear() === new Date(now).getFullYear() ? month : text(language, 'stats.date.monthYear', { month, year: d.getFullYear() });
 };
 
 // One bar of the chart: a day (week and month views) or a whole month (year view).
@@ -187,6 +204,8 @@ export type PeriodInput = {
   now: number;
   // Daily goal in seconds; only week and month views use it.
   goalSec: number | null;
+  // Language of the period label; English when left out.
+  language?: Language;
 };
 
 const sumDays = (perDay: Map<string, number>, from: number, to: number): number => {
@@ -252,7 +271,7 @@ export const periodStats = (input: PeriodInput): PeriodStats => {
     granularity,
     start,
     end,
-    label: periodLabel(start, granularity, now),
+    label: periodLabel(start, granularity, now, input.language),
     isCurrent: today >= start && today < end,
     buckets,
     focusSec,
@@ -271,8 +290,10 @@ export const periodStats = (input: PeriodInput): PeriodStats => {
   };
 };
 
-export const weekdayName = (ms: number): string => Weekdays[new Date(ms).getDay()];
-export const dayLetter = (ms: number): string => DayLetters[new Date(ms).getDay()];
-export const monthShort = (ms: number): string => Months[new Date(ms).getMonth()];
-export const monthLetter = (ms: number): string => MonthLetters[new Date(ms).getMonth()];
+// "Tue", "T", "Tuesday", "Nov", "N" (Polish "Wt", "W", "wtorek", "lis", "L").
+export const weekdayName = (ms: number, language: Language = 'en'): string => weekdayText(ms, 'weekdayShort', language);
+export const dayLetter = (ms: number, language: Language = 'en'): string => weekdayText(ms, 'dayLetter', language);
+export const weekdayLong = (ms: number, language: Language = 'en'): string => weekdayText(ms, 'weekdayLong', language);
+export const monthShort = (ms: number, language: Language = 'en'): string => monthName(ms, 'monthShort', language);
+export const monthLetter = (ms: number, language: Language = 'en'): string => monthName(ms, 'monthLetter', language);
 export const dayOfMonth = (ms: number): number => new Date(ms).getDate();

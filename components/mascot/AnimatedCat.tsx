@@ -12,6 +12,7 @@ import { useCatEventStore } from '../../state/CatEvents';
 import { reportError } from '../../services/crashReporting';
 import * as Haptics from 'expo-haptics';
 import { useSettingsStore } from '../../state/Settings';
+import { useT } from '../../common/i18n';
 
 type AnimatedCatProps = {
   width: number;
@@ -49,6 +50,7 @@ class CatBoundary extends React.Component<{ fallback: React.ReactNode; children:
 
 const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }: Omit<AnimatedCatProps, 'face'>) => {
   const rig = useCatRig(rigMood[mood]);
+  const { t } = useT();
   const { controller, running } = rig;
 
   // The director picks the clips; the rig plays them (#102).
@@ -108,7 +110,7 @@ const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }
     <Pressable
       onPress={pet}
       accessibilityRole="button"
-      accessibilityLabel="Pet the cat"
+      accessibilityLabel={t('cat.pet')}
       style={{ width, height: boxHeight(width) }}
     >
       <AnimatedMascot width={width} rig={rig} progress={progress} progressColor={progressColor} />

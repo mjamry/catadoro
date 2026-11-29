@@ -1,7 +1,11 @@
 import React from 'react';
 import { Pressable, View } from 'react-native';
-import Icon, { IconName, iconLabels } from './ui/Icon';
+import Icon, { IconName } from './ui/Icon';
 import { useTheme } from '../theme/useTheme';
+import { TextKey, useT } from '../common/i18n';
+
+// The icon's own name for screen readers when the button has no label (#129); a missing icon.* key is a type error.
+const iconLabelKey = (name: IconName): TextKey => `icon.${name}` as const;
 
 type Size = 'small' | 'medium' | 'large';
 
@@ -27,6 +31,7 @@ const dimensions: Record<Size, { button: number; icon: number }> = {
 // Round button with a line icon. Plain views instead of Skia drawing (lighter, no contour artefacts).
 const IconButton = (props: IconProps) => {
   const { colors, elevation } = useTheme();
+  const { t } = useT();
   const { button, icon } = dimensions[props.size];
   const isPrimary = props.variant === 'primary';
 
@@ -40,7 +45,7 @@ const IconButton = (props: IconProps) => {
       onPress={props.onPress}
       disabled={props.disabled}
       accessibilityRole="button"
-      accessibilityLabel={props.accessibilityLabel ?? iconLabels[props.type]}
+      accessibilityLabel={props.accessibilityLabel ?? t(iconLabelKey(props.type))}
       accessibilityState={{ disabled: !!props.disabled }}
       hitSlop={Math.max(0, (48 - button) / 2)}
       style={({ pressed }) => ({

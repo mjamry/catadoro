@@ -10,6 +10,7 @@ import { useEnvironmentStore } from '../state/Environment';
 import useUseShareLogs from '../common/ShareLogsButton';
 import { NavigationProps } from './RootScreenParams';
 import Mascot from '../components/mascot/Mascot';
+import { useT } from '../common/i18n';
 
 type Props = {
   error?: string;
@@ -20,6 +21,7 @@ const ErrorScreen = (props: Props) => {
   const buildType = useEnvironmentStore(s => s.buildType);
   const nav = useNavigation<NavigationProps>();
   const share = useUseShareLogs();
+  const { t } = useT();
 
   return (
     <View
@@ -33,12 +35,12 @@ const ErrorScreen = (props: Props) => {
       }}
     >
       <Mascot width={140} face="angry" progress={0} progressColor={colors.brand} />
-      <AppText variant="title" align="center" style={{ marginTop: spacing.l }}>Oops…</AppText>
+      <AppText variant="title" align="center" style={{ marginTop: spacing.l }}>{t('timer.error.title')}</AppText>
       <AppText variant="body" tone="muted" align="center" style={{ marginTop: spacing.xs }}>
-        Something went wrong. Sharing the logs helps fix it.
+        {t('timer.error.body')}
       </AppText>
       <View style={{ flexDirection: 'row', marginTop: spacing.l }}>
-        <IconButton size="medium" type="clock" onPress={() => nav.navigate(Routes.home)} accessibilityLabel="Back to the timer" />
+        <IconButton size="medium" type="clock" onPress={() => nav.navigate(Routes.home)} accessibilityLabel={t('timer.error.back')} />
         <IconButton size="medium" type="share" onPress={() => share()} />
         {buildType !== 'PROD' && <IconButton size="medium" type="bug" onPress={() => nav.navigate(Routes.debug)} />}
       </View>

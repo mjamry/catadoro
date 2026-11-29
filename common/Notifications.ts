@@ -1,6 +1,8 @@
 import { AppState } from "../state/AppState";
 import { useAppSettingsStore } from "../state/AppSettings";
 import { cleanCatName } from "./mood";
+import { t, TextKey } from "./i18n";
+import { NapLineKeys, PlayLineKeys } from "./i18n/en/timer";
 
 type NotificationDto = {
   title: string;
@@ -9,50 +11,33 @@ type NotificationDto = {
 }
 
 // The cat speaks in first person (#98): after a focus it wants to play, after a break it goes to nap.
-const playtimeMessages = [
-  "Time's up! Put the work down and play with me.",
-  "I've waited long enough. Toy. Now.",
-  "Break time! I'm by the door, bring the string.",
-  "You've stared at that screen long enough. Look at me instead.",
-  "Meow. That means break. Come play.",
-  "Stretch with me, then chase the laser. Deal?",
-];
-
-const backToWorkMessages = [
-  "That was fun. Go on, I'll nap.",
-  "Okay, okay, back to work. Wake me up later.",
-  "I'm tired now. Your turn to work.",
-  "Good play. I'll be on the keyboard if you need me.",
-  "Back to work, human. I'll be judging from the sofa.",
-];
-
-const pick = (messages: string[]) => messages[Math.floor(Math.random() * messages.length)];
+// Texts are in the language set when the alert is scheduled (#129); a language change reschedules it (StateMachine).
+const pick = (keys: readonly TextKey[]) => t(keys[Math.floor(Math.random() * keys.length)]);
 
 type INotificationProvider = {
   provide: (type: AppState) => NotificationDto;
 }
 
 const useNotificationProvider = (): INotificationProvider => {
-  const catName = useAppSettingsStore(s => s.catName);
-
   const provide = (type: AppState): NotificationDto => {
-    const name = cleanCatName(catName);
+    // Read now, so an alert scheduled later (or again) has the current name.
+    const name = cleanCatName(useAppSettingsStore.getState().catName);
     switch (type) {
       case 'work':
         return {
-          title: name ? `${name} wants to play` : 'Your cat wants to play',
-          body: pick(playtimeMessages),
+          title: name ? t('notify.play.titleNamed', { name }) : t('notify.play.title'),
+          body: pick(PlayLineKeys),
         };
       case 'shortBreak':
       case 'longBreak':
         return {
-          title: name ? `${name} is done playing` : 'Play time is over',
-          body: pick(backToWorkMessages),
+          title: name ? t('notify.nap.titleNamed', { name }) : t('notify.nap.title'),
+          body: pick(NapLineKeys),
         };
       case 'idle':
       default:
         return {
-          title: 'It looks like there were some errors',
+          title: t('notify.error.title'),
           body: '',
         };
     }

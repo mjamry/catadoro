@@ -48,3 +48,31 @@ test('the line is signed with the trimmed cat name when set', () => {
 test('no mood shows the angry face', () => {
   assert.ok(Object.values(moodFace).every(face => face !== 'angry'));
 });
+
+test('the cat speaks Polish when asked, English by default (#129)', () => {
+  assert.equal(getCatLine({ ...focus, progress: 0.5 }).line, "I'm bored…");
+  assert.equal(getCatLine({ ...focus, progress: 0.5 }, undefined, 'en').line, "I'm bored…");
+  assert.equal(getCatLine({ ...focus, progress: 0.5 }, undefined, 'pl').line, 'Nudzi mi się…');
+  assert.equal(getCatLine({ ...focus, isPaused: true, progress: 0.5 }, undefined, 'pl').line, 'Dalej tu czekam…');
+  assert.deepEqual(getCatLine({ ...focus, progress: 0.9 }, ' Mruczek ', 'pl'), { name: 'Mruczek', line: 'Proszę… pobawisz się ze mną?' });
+});
+
+test('every mood has its own short Polish line', () => {
+  const inputs = [
+    { ...focus, phase: 'idle', nextPhase: 'work' },
+    { ...focus, progress: 0.1 },
+    { ...focus, progress: 0.5 },
+    { ...focus, progress: 0.9 },
+    { ...focus, phase: 'idle', nextPhase: 'shortBreak', completedFocus: 1 },
+    { ...focus, phase: 'shortBreak', nextPhase: 'work' },
+    { ...focus, phase: 'shortBreak', nextPhase: 'work', isPaused: true },
+    { ...focus, phase: 'idle', nextPhase: 'work', completedFocus: 2 },
+    { ...focus, isPaused: true },
+  ];
+  const lines = inputs.map(input => getCatLine(input, undefined, 'pl').line);
+  assert.equal(new Set(lines).size, inputs.length);
+  lines.forEach((line, i) => {
+    assert.ok(line.length > 0 && line.length <= 40, `too long for one or two lines: ${line}`);
+    assert.notEqual(line, getCatLine(inputs[i]).line);
+  });
+});

@@ -4,6 +4,7 @@ import AppText from '../ui/AppText';
 import Icon from '../ui/Icon';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
+import { useT } from '../../common/i18n';
 
 type PeriodNavProps = {
   label: string;
@@ -17,6 +18,7 @@ type PeriodNavProps = {
 // "‹ Nov 2 – 8 ›" (UI-09.2).
 const PeriodNav = ({ label, onPrevious, onNext, nextDisabled, previousDisabled }: PeriodNavProps) => {
   const { colors } = useTheme();
+  const { t } = useT();
   const arrow = (direction: 'back' | 'chevron', onPress: () => void, disabled: boolean | undefined, name: string) => (
     <Pressable
       onPress={onPress}
@@ -33,9 +35,9 @@ const PeriodNav = ({ label, onPrevious, onNext, nextDisabled, previousDisabled }
 
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-      {arrow('back', onPrevious, previousDisabled, 'Previous period')}
+      {arrow('back', onPrevious, previousDisabled, t('stats.nav.previous'))}
       <AppText variant="statStrong" accessibilityLiveRegion="polite" style={{ fontFamily: fonts.bodySemiBold }}>{label}</AppText>
-      {arrow('chevron', onNext, nextDisabled, 'Next period')}
+      {arrow('chevron', onNext, nextDisabled, t('stats.nav.next'))}
     </View>
   );
 };

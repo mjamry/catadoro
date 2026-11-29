@@ -7,6 +7,7 @@ import { useTheme } from '../../theme/useTheme';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { getUpdateInfo } from '../../common/updateInfo';
 import { shouldShowUpdatedToast } from '../../common/updatePrompt';
+import { useT } from '../../common/i18n';
 
 const VisibleMs = 6000;
 
@@ -16,6 +17,7 @@ const UpdatedToast = ({ phase }: { phase: string | undefined }) => {
   const { colors, radius, spacing, tileTones } = useTheme();
   const { loaded, lastSeenUpdateId, setLastSeenUpdateId } = useUpdatePromptsStore();
   const [visible, setVisible] = useState(false);
+  const { t } = useT();
 
   useEffect(() => {
     if (!loaded || phase === 'work') return;
@@ -57,12 +59,12 @@ const UpdatedToast = ({ phase }: { phase: string | undefined }) => {
         <Icon name="check" size={16} color={colors.surface} strokeWidth={3} />
       </View>
       <AppText variant="bodyStrong" style={{ flex: 1, color: colors.background, marginLeft: spacing.m }}>
-        App updated
+        {t('update.toast.updated')}
       </AppText>
       <Pressable
         onPress={() => setVisible(false)}
         accessibilityRole="button"
-        accessibilityLabel="Dismiss"
+        accessibilityLabel={t('update.toast.dismiss')}
         style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
       >
         <Icon name="close" size={20} color={colors.background} />

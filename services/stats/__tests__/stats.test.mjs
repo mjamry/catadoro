@@ -5,6 +5,7 @@ process.env.TZ = 'Europe/Warsaw';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { addDays, currentStreak, dayKey, dayKeysOf, deltaPercent, focusSecondsByDay, nextPeriodStart, periodLabel, periodStart, periodStats, startOfDay, weekLabel, weekStart } from '../stats.ts';
+import { periodViewModel } from '../viewModel.ts';
 
 const at = (y, m, d, h = 0, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 const rec = (type, startedAt, minutes, outcome, actualSec) => ({
@@ -260,4 +261,41 @@ test('a past year is averaged over all its days', () => {
   assert.equal(year.elapsedDays, 366);
   assert.equal(year.isCurrent, false);
   assert.equal(year.isEmpty, true);
+});
+
+test('Polish week and period labels', () => {
+  const now = at(2026, 11, 13, 12);
+  assert.equal(weekLabel(at(2026, 11, 2), now, 'pl'), '2–8 lis');
+  assert.equal(weekLabel(at(2026, 10, 26), now, 'pl'), '26 paź – 1 lis');
+  assert.equal(weekLabel(at(2026, 12, 28), now, 'pl'), '28 gru – 3 sty 2027');
+  assert.equal(periodLabel(at(2026, 11, 1), 'month', now, 'pl'), 'Listopad');
+  assert.equal(periodLabel(at(2025, 11, 1), 'month', now, 'pl'), 'Listopad 2025');
+  assert.equal(periodLabel(at(2026, 1, 1), 'year', now, 'pl'), '2026');
+});
+
+test('view model in English and Polish', () => {
+  const now = at(2026, 11, 13, 12); // Friday
+  const records = [
+    rec('work', at(2026, 11, 10, 9), 25, 'completed'),
+    rec('work', at(2026, 11, 10, 10), 25, 'completed'),
+    rec('work', at(2026, 11, 11, 9), 25, 'completed'),
+  ];
+  const input = { granularity: 'week', records, focusDays: [], start: at(2026, 11, 9), now, goalSec: 3000 };
+  const en = periodViewModel(periodStats(input), 3000);
+  assert.equal(en.comparedTo, 'focused vs. last week');
+  assert.equal(en.chartTitle, 'Focus per day');
+  assert.equal(en.bars[1].tooltipTitle, 'Tue · 50m');
+  assert.equal(en.bars[1].tooltipDetail, '2 sessions · goal met');
+  assert.equal(en.bars[2].tooltipDetail, '1 session');
+  assert.equal(en.bars[6].tooltipDetail, 'not yet');
+
+  const pl = periodViewModel(periodStats({ ...input, language: 'pl' }), 3000, 'pl');
+  assert.equal(pl.label, '9–15 lis');
+  assert.equal(pl.comparedTo, 'względem zeszłego tygodnia');
+  assert.equal(pl.bars[1].label, 'W');
+  assert.equal(pl.bars[1].tooltipTitle, 'Wt · 50 min');
+  assert.equal(pl.bars[1].tooltipDetail, '2 sesje · cel osiągnięty');
+  assert.equal(pl.bars[2].tooltipDetail, '1 sesja');
+  assert.equal(pl.bars[0].tooltipDetail, 'brak sesji');
+  assert.equal(pl.chartSubtitle, 'Średnio 15 min dziennie · cel: 1 z 5 dni');
 });
