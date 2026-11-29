@@ -1,6 +1,6 @@
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Constants from 'expo-constants';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, ReduceMotion, interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -28,6 +28,7 @@ import UpdatedToast from '../components/updates/UpdatedToast';
 import { useAppUpdateStore } from '../state/AppUpdate';
 import { askForExactAlarmOnce } from '../services/alarmPermission';
 import { shouldShowUpdateDot } from '../common/updatePrompt';
+import { measureAnimation } from '../services/crashReporting';
 
 const minutesLabel = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))} min`;
 const phaseName = (phase: string) => (phase === 'longBreak' ? 'long break' : phase === 'shortBreak' ? 'break' : 'focus');
@@ -53,7 +54,11 @@ const TimerScreen = () => {
 
   // Cream ↔ mint background fades over ~400 ms when a break starts or ends (UI-05.2).
   const breakMix = useSharedValue(isBreak ? 1 : 0);
+  const fadeShown = useRef(isBreak);
   useEffect(() => {
+    // Frames of the fade itself, not of the first render (#113).
+    if (fadeShown.current !== isBreak) measureAnimation('Break fade', 400);
+    fadeShown.current = isBreak;
     breakMix.value = withTiming(isBreak ? 1 : 0, {
       duration: 400,
       easing: Easing.inOut(Easing.quad),
