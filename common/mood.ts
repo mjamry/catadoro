@@ -2,8 +2,7 @@ import type { FaceName } from '../components/mascot/mascotPaths';
 import type { Phase } from './cycle';
 import type { RigMood } from './catRig';
 import type { Language } from './i18n/language';
-import { dictionaries, type TextKey } from './i18n/dictionaries.ts';
-import { translate } from './i18n/translate.ts';
+import { lineAt, lineMoodOf } from './catLines.ts';
 
 // The cat's mood shows how long it has been ignored (#98):
 // fine at the start of a focus, bored in the middle, sad by the end, happy on a break.
@@ -61,29 +60,16 @@ export const rigMood: Record<Mood, RigMood> = {
   satisfied: 'drowsy',
 };
 
-// What the cat says under the time (first person); the texts are in common/i18n/*/timer.ts (#129).
-const lineKeys: Record<Mood, TextKey> = {
-  napping: 'cat.line.napping',
-  content: 'cat.line.content',
-  bored: 'cat.line.bored',
-  fedUp: 'cat.line.fedUp',
-  waiting: 'cat.line.waiting',
-  playing: 'cat.line.playing',
-  playPaused: 'cat.line.playPaused',
-  satisfied: 'cat.line.satisfied',
-};
-
-const pausedFocusKey: TextKey = 'cat.line.pausedFocus';
+// What the cat says under the time (first person): a pool per mood in common/i18n/*/catLines.ts (#128, #129).
 
 export type CatLine = { name?: string; line: string };
 
 export const CatNameMaxLength = 20;
 export const cleanCatName = (name: string | null | undefined): string => (name ?? '').trim().slice(0, CatNameMaxLength);
 
-export const getCatLine = (input: MoodInput, catName?: string, language: Language = 'en'): CatLine => {
-  const mood = getMood(input);
-  const key = input.phase === 'work' && input.isPaused ? pausedFocusKey : lineKeys[mood];
-  const line = translate(dictionaries[language][key], language);
+// `index` is the line picked for this mood (useCatLineIndex); 0 is each pool's original line.
+export const getCatLine = (input: MoodInput, catName?: string, language: Language = 'en', index = 0): CatLine => {
+  const line = lineAt(language, lineMoodOf(input, getMood(input)), index);
   const name = cleanCatName(catName);
   return name ? { name, line } : { line };
 };
