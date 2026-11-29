@@ -5,6 +5,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from './AppText';
 import { useTheme } from '../../theme/useTheme';
+import { measureAnimation } from '../../services/crashReporting';
 
 type BottomSheetProps = {
   visible: boolean;
@@ -30,6 +31,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
     const options = { duration: visible ? 260 : 200, easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System };
     if (visible) {
       setMounted(true);
+      measureAnimation('Bottom sheet open', options.duration);
       shown.value = withTiming(1, options);
     } else {
       shown.value = withTiming(0, options, finished => {

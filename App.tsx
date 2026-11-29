@@ -5,7 +5,7 @@ import TimerScreen from './screens/TimerScreen';
 import 'react-native-gesture-handler';
 
 import { createStackNavigator } from '@react-navigation/stack';
-import { DefaultTheme, NavigationContainer } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, useNavigationContainerRef } from '@react-navigation/native';
 import SystemBars from './components/ui/SystemBars';
 import { useTheme } from './theme/useTheme';
 import { Routes } from './common/Routes';
@@ -23,7 +23,7 @@ import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
 import StatsScreen from './screens/StatsScreen';
 import useLoggerService from './services/logger/LoggerService';
-import { initCrashReporting, reportError, wrapRoot } from './services/crashReporting';
+import { initCrashReporting, registerNavigation, reportError, wrapRoot } from './services/crashReporting';
 import { initAnalytics, track } from './services/analytics/analytics';
 import ConsentSheet from './components/analytics/ConsentSheet';
 import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
@@ -154,6 +154,7 @@ function App(): React.JSX.Element {
   // Settings load synchronously; only the one-time move from the old storage takes a moment (#75).
   const settingsReady = useSettingsStore(s => s.ready);
   const { colors, isNight } = useTheme();
+  const navigationRef = useNavigationContainerRef();
   // Navigation's own backgrounds follow the theme too.
   const navigationTheme = {
     ...DefaultTheme,
@@ -168,7 +169,7 @@ function App(): React.JSX.Element {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer ref={navigationRef} theme={navigationTheme} onReady={() => registerNavigation(navigationRef)}>
         <SystemBars />
         <AppContent />
       </NavigationContainer>
