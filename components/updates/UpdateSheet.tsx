@@ -11,6 +11,7 @@ import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { cancelDownload } from '../../services/updates/apkInstaller';
 import { SheetStep, installDownloaded, nextStepFor, openPermissionAndDownload, startDownload } from './updateFlow';
 import { track } from '../../services/analytics/analytics';
+import { runningVersion } from '../../services/updates/versionCheck';
 
 const Tile = ({ icon }: { icon: IconName }) => {
   const { radius, spacing, tileTones } = useTheme();
@@ -54,7 +55,7 @@ const UpdateSheet = () => {
   const { colors, radius, spacing, tileTones } = useTheme();
   const visible = useUpdatePromptsStore(s => s.sheetVisible);
   const hideSheet = useUpdatePromptsStore(s => s.hideSheet);
-  const { file, installedVersion, download, status } = useAppUpdateStore();
+  const { file, download, status } = useAppUpdateStore();
   const [step, setStep] = useState<SheetStep>('whatsNew');
   // Downloads only start on a tap, so instead of a Wi-Fi-only setting the sheet says when it would use mobile data.
   const onMobileData = useNetworkState().type === NetworkStateType.CELLULAR;
@@ -190,7 +191,7 @@ const UpdateSheet = () => {
     >
       <Tile icon="gift" />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.s, marginBottom: spacing.m }}>
-        <Tag text={`You have ${installedVersion}`} />
+        <Tag text={`You have ${runningVersion()}`} />
         <Tag text={`New ${file.latestVersion}`} highlight />
       </View>
       {file.notes.length > 0 && (
