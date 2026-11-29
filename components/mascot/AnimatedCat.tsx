@@ -10,6 +10,8 @@ import { CatDirector } from '../../common/catDirector';
 import type { Phase } from '../../common/cycle';
 import { useCatEventStore } from '../../state/CatEvents';
 import { reportError } from '../../services/crashReporting';
+import * as Haptics from 'expo-haptics';
+import { useSettingsStore } from '../../state/Settings';
 
 type AnimatedCatProps = {
   width: number;
@@ -94,8 +96,12 @@ const Live = ({ width, mood, phase, isPaused, elapsed, progress, progressColor }
 
   // Tapping the cat pets it (#103). It only reacts: the timer is not touched.
   const pet = () => {
-    director.pet(nowMs());
+    const reaction = director.pet(nowMs());
     director.tick(nowMs());
+    // A light tap back when the cat reacts (FT-15.3); off together with vibration in Settings.
+    if (reaction && useSettingsStore.getState().vibrate) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined);
+    }
   };
 
   return (
