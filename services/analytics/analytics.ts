@@ -1,6 +1,7 @@
 import { Observe } from 'expo-observe';
 import { AnalyticsEvent } from '../../common/analyticsEvents';
 import { useAnalyticsStore } from '../../state/Analytics';
+import { recordUsageEvent } from '../crashReporting';
 
 // Anonymous usage stats through Expo Observe (#109).
 // Sending stays off until the user says yes; Observe drops (marks as sent) anything recorded while off.
@@ -22,7 +23,10 @@ const configure = (enabled: boolean) => {
 let pending: AnalyticsEvent[] = [];
 
 const send = (event: AnalyticsEvent) => {
-  Observe.logEvent(event.name, 'attributes' in event ? { attributes: event.attributes } : undefined);
+  const attributes = 'attributes' in event ? event.attributes : undefined;
+  Observe.logEvent(event.name, attributes ? { attributes } : undefined);
+  // Readable copy in Sentry metrics (PL-06.5): Observe custom events need a paid plan to view.
+  recordUsageEvent(event.name, attributes);
 };
 
 export const initAnalytics = () => {
