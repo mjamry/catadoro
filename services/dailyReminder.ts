@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { useSettingsStore } from '../state/Settings';
 import { cleanCatName } from '../common/mood';
 import { t } from '../common/i18n';
-import useLoggerService from './logger/LoggerService';
+import { reportError } from './crashReporting';
 
 // Daily reminder (#58): off by default, the app never nags on its own. When switched on, the cat asks
 // for a focus every morning at 8:00. One repeating notification with a fixed id, so scheduling again
@@ -13,8 +13,6 @@ export const ReminderChannelId = 'daily-reminder';
 export const ReminderKind = 'dailyReminder';
 export const ReminderHour = 8;
 const ReminderId = 'catadoro-daily-reminder';
-
-const log = useLoggerService('Reminder');
 
 // One sync at a time, so quick changes (typing the cat name) can't leave two reminders behind.
 let queue: Promise<void> = Promise.resolve();
@@ -41,7 +39,8 @@ const sync = async () => {
 };
 
 export const syncDailyReminder = () => {
-  queue = queue.then(sync).catch(error => log.warning('Daily reminder not scheduled', error?.message));
+  // No logger here: useLoggerService is a React hook and must not run at module level (#131).
+  queue = queue.then(sync).catch(error => reportError(error, { where: 'dailyReminder' }));
   return queue;
 };
 
