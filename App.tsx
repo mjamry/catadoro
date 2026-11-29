@@ -31,6 +31,7 @@ import UpdateSheet from './components/updates/UpdateSheet';
 import ForcedUpdate from './components/updates/ForcedUpdate';
 import { UpdateChannelId } from './components/updates/updateFlow';
 import { alertChannelId, soundName } from './common/settings';
+import { initDailyReminder, ReminderChannelId } from './services/dailyReminder';
 import { currentLanguage, t, useT } from './common/i18n';
 
 // First, so errors during start-up are reported too (#106).
@@ -61,6 +62,12 @@ function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
   // Quiet channel for "update ready" (#108).
   output.push(Notifications.setNotificationChannelAsync(UpdateChannelId, {
     name: t('notify.channel.updates'),
+    importance: Notifications.AndroidImportance.DEFAULT,
+  }));
+
+  // Daily reminder (#58): a normal notification, not an alarm.
+  output.push(Notifications.setNotificationChannelAsync(ReminderChannelId, {
+    name: t('notify.channel.reminder'),
     importance: Notifications.AndroidImportance.DEFAULT,
   }));
 
@@ -104,7 +111,8 @@ function AppContent() {
   useNewVersionCheck();
   React.useEffect(() => {
     log.debug(`Build Type: ${buildType}`, buildType, process.env);
-    prepareNotificationsAsync();
+    // The daily reminder (#58) needs its channel first.
+    prepareNotificationsAsync().finally(initDailyReminder);
     track({ name: 'app.open' });
   }, []);
 
