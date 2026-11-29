@@ -158,5 +158,13 @@ export const measureAnimation = (name: string, durationMs: number) => {
   Sentry.startIdleSpan({ name, op: 'ui.animation' }, { idleTimeout: durationMs + 300, finalTimeout: durationMs + 3000 });
 };
 
+// Timer reliability (#112), only with the user's yes to anonymous stats: Sentry metrics can be
+// charted per Android version and maker, which Observe's custom events can't on the current plan.
+export const recordTimerAlert = (attributes: Record<string, string | number>, gapSec: number | null) => {
+  if (!crashReportingEnabled) return;
+  Sentry.metrics.count('timer.alert', 1, { attributes });
+  if (gapSec !== null) Sentry.metrics.distribution('timer.alert_gap', gapSec, { unit: 'second', attributes });
+};
+
 export const wrapRoot = <P extends Record<string, unknown>>(component: React.ComponentType<P>) =>
   crashReportingEnabled ? Sentry.wrap(component) : component;

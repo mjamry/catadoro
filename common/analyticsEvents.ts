@@ -1,6 +1,8 @@
 // Anonymous usage events (#109). A fixed list, so nothing personal or free-form can slip in.
 // Pure, so the shaping rules are unit tested.
 
+import type { AlertSource, GapBucket } from './timerReliability';
+
 export type Phase = 'work' | 'shortBreak' | 'longBreak';
 
 export type AnalyticsEvent =
@@ -18,7 +20,23 @@ export type AnalyticsEvent =
   | { name: 'update.card_dismissed'; attributes: { version: string; count: number } }
   | { name: 'update.whats_new_opened'; attributes: { version: string; source: 'card' | 'settings' | 'forced' } }
   | { name: 'update.download_started'; attributes: { version: string; mobileData: boolean } }
-  | { name: 'update.install_started'; attributes: { version: string } };
+  | { name: 'update.install_started'; attributes: { version: string } }
+  // Timer reliability (#112): how late the end-of-phase alert came, with what may explain it.
+  | { name: 'timer.alert'; attributes: TimerAlertAttributes };
+
+export type OnOff = 'on' | 'off' | 'unknown';
+
+export type TimerAlertAttributes = {
+  phase: Phase;
+  bucket: GapBucket;
+  gapSec: number;
+  source: AlertSource;
+  android: number;
+  maker: string;
+  batterySaver: OnOff;
+  // Android's battery optimisation for this app (Doze may hold alarms back).
+  batteryOptimized: OnOff;
+};
 
 export type SettingKey =
   | 'work' | 'shortBreak' | 'longBreak' | 'sessionsPerCycle'
