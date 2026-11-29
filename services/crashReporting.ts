@@ -12,6 +12,11 @@ const buildType = process.env.EXPO_PUBLIC_BUILD_TYPE || 'unknown';
 
 export const crashReportingEnabled = !__DEV__ && !!dsn;
 
+// Performance (#113): a share of app starts and screen changes is traced, with slow and frozen frames.
+// Low on purpose: enough for a baseline per version without using up the Sentry quota.
+const TracesSampleRate = 0.2;
+const navigationIntegration = Sentry.reactNavigationIntegration({ enableTimeToInitialDisplay: true });
+
 // Release health per version and OTA update (#111): every OTA gets its own version, so the release is the
 // version and the update ID is the dist. Crash-free sessions and users are then shown per version in Sentry.
 // Source maps are matched by debug ID, so these names don't have to match the upload.
@@ -31,9 +36,14 @@ export const initCrashReporting = () => {
     dist: update.updateId ?? 'embedded',
     // One session per app start or return after 30 s in the background (the SDK default).
     enableAutoSessionTracking: true,
-    // No personal data, no session replay; performance tracing comes later (#113).
+    // No personal data, no session replay.
     sendDefaultPii: false,
-    tracesSampleRate: 0,
+    tracesSampleRate: TracesSampleRate,
+    // Cold and warm start, slow and frozen frames, and JS stalls (#113).
+    enableAppStartTracking: true,
+    enableNativeFramesTracking: true,
+    enableStallTracking: true,
+    integrations: [navigationIntegration],
     attachStacktrace: true,
     // The SDK's own console breadcrumbs are dropped: our log lines are added instead, without personal data (#114).
     beforeBreadcrumb: breadcrumb => (breadcrumb.category === 'console' ? null : breadcrumb),
@@ -133,6 +143,19 @@ export const nativeTestCrash = () => {
   if (!crashReportingEnabled) return false;
   Sentry.nativeCrash();
   return true;
+};
+
+// Screen changes become traces with time to first display (#113).
+export const registerNavigation = (container: unknown) => {
+  if (!crashReportingEnabled) return;
+  navigationIntegration.registerNavigationContainer(container);
+};
+
+// Slow and frozen frames during one animation, e.g. a bottom sheet sliding up or the break fade (#113).
+// An idle span: it ends shortly after the animation, and the SDK attaches the frame counts to it.
+export const measureAnimation = (name: string, durationMs: number) => {
+  if (!crashReportingEnabled) return;
+  Sentry.startIdleSpan({ name, op: 'ui.animation' }, { idleTimeout: durationMs + 300, finalTimeout: durationMs + 3000 });
 };
 
 export const wrapRoot = <P extends Record<string, unknown>>(component: React.ComponentType<P>) =>
