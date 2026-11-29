@@ -41,15 +41,6 @@ export const timerEn = {
   'timer.error.back': 'Back to the timer',
 
   // The cat's line under the time (first person) and the tap on the animated cat.
-  'cat.line.napping': "Go on, I'll nap.",
-  'cat.line.content': "I'm fine. Do your thing.",
-  'cat.line.bored': "I'm bored…",
-  'cat.line.fedUp': 'Please… play with me?',
-  'cat.line.waiting': "Time's up! Let's play!",
-  'cat.line.playing': 'Put the phone down, play with me!',
-  'cat.line.playPaused': 'Hey, we were playing…',
-  'cat.line.satisfied': "That was fun. I'll nap now.",
-  'cat.line.pausedFocus': 'Still waiting here…',
   'cat.quote': '“{line}”',
   'cat.pet': 'Pet the cat',
 

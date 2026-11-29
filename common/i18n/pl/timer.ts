@@ -54,15 +54,6 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'timer.error.back': 'Wróć do timera',
 
   // The cat speaks for itself: first person, no gendered past forms (the cat may be a she or a he).
-  'cat.line.napping': 'Działaj, ja się zdrzemnę.',
-  'cat.line.content': 'Jest okej. Rób swoje.',
-  'cat.line.bored': 'Nudzi mi się…',
-  'cat.line.fedUp': 'Proszę… pobawisz się ze mną?',
-  'cat.line.waiting': 'Koniec! Teraz zabawa!',
-  'cat.line.playing': 'Odłóż telefon, baw się ze mną!',
-  'cat.line.playPaused': 'Ej, a nasza zabawa?…',
-  'cat.line.satisfied': 'Ale było fajnie. Teraz drzemka.',
-  'cat.line.pausedFocus': 'Dalej tu czekam…',
   'cat.quote': '„{line}”',
   'cat.pet': 'Pogłaszcz kota',
 
