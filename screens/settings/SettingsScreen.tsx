@@ -14,6 +14,7 @@ import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
 import LogsSentSheet from '../../components/settings/LogsSentSheet';
 import FeedbackSheet from '../../components/settings/FeedbackSheet';
+import CreditsSheet from '../../components/settings/CreditsSheet';
 import LanguageSheet, { languageName } from '../../components/settings/LanguageSheet';
 import { useT } from '../../common/i18n';
 import { SendLogsResult, sendLogs } from '../../services/crashReporting';
@@ -95,6 +96,7 @@ export const SettingsScreen = () => {
   const [coatSheet, setCoatSheet] = useState(false);
   const [logsResult, setLogsResult] = useState<SendLogsResult | null>(null);
   const [feedbackSheet, setFeedbackSheet] = useState(false);
+  const [creditsSheet, setCreditsSheet] = useState(false);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const exactAlarm = useExactAlarm();
@@ -301,6 +303,12 @@ export const SettingsScreen = () => {
               onPress={() => setLogsResult(sendLogs())}
               trailing={<ListValue value="" />}
             />
+            <ListRow
+              icon="info"
+              title={t('settings.credits')}
+              onPress={() => setCreditsSheet(true)}
+              trailing={<ListValue value="" />}
+            />
           </ListGroup>
           <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.l, marginHorizontal: spacing.l }}>
             {t('settings.about')}
@@ -311,6 +319,7 @@ export const SettingsScreen = () => {
       <CoatSheet visible={coatSheet} onClose={() => setCoatSheet(false)} />
       <LogsSentSheet result={logsResult} onClose={() => setLogsResult(null)} />
       <FeedbackSheet visible={feedbackSheet} onClose={() => setFeedbackSheet(false)} />
+      <CreditsSheet visible={creditsSheet} onClose={() => setCreditsSheet(false)} />
       <LanguageSheet visible={languageSheet} onClose={() => setLanguageSheet(false)} />
     </ErrorBoundary>
   );
