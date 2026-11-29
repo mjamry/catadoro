@@ -96,3 +96,10 @@ test('theme: Light by default, three choices, junk falls back to Light, maps to 
   assert.equal(colorSchemeOverride('night'), 'dark');
   assert.equal(colorSchemeOverride('system'), 'auto');
 });
+
+test('daily reminder is off unless switched on, also from old string values (#58)', () => {
+  assert.equal(sanitizeSettings({}).dailyReminder, false);
+  assert.equal(sanitizeSettings({ dailyReminder: true }).dailyReminder, true);
+  assert.equal(sanitizeSettings({ dailyReminder: 'true' }).dailyReminder, true);
+  assert.equal(sanitizeSettings({ dailyReminder: 'yes' }).dailyReminder, false);
+});

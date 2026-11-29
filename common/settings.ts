@@ -54,6 +54,8 @@ export type Settings = {
   // The animated cat (#100), switched on from the Debug screen until it has been seen on a phone.
   animatedCat: boolean;
   language: LanguageSettingId;
+  // A morning nudge from the cat at 8:00 (#58), off unless switched on.
+  dailyReminder: boolean;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -72,6 +74,7 @@ export const DefaultSettings: Settings = {
   coat: 'classic',
   animatedCat: false,
   language: 'system',
+  dailyReminder: false,
 };
 
 export const Limits = {
@@ -110,6 +113,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
     coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
     animatedCat: r.animatedCat === true || r.animatedCat === 'true',
+    dailyReminder: r.dailyReminder === true || r.dailyReminder === 'true',
     language: (LanguageSettings as readonly unknown[]).includes(r.language) ? (r.language as LanguageSettingId) : DefaultSettings.language,
   };
 };
@@ -132,6 +136,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   animatedCat: 'catadoro_animated_cat',
   // Never stored before #129, so nothing is migrated.
   language: 'catadoro_language',
+  dailyReminder: 'catadoro_daily_reminder',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).

@@ -72,6 +72,9 @@ export const settingsEn = {
   'settings.sound.default': 'Default',
   'settings.vibrate': 'Vibrate',
   'settings.vibrate.subtitle': 'With the alert sound',
+  // Daily reminder (#58).
+  'settings.dailyReminder': 'Daily reminder',
+  'settings.dailyReminder.subtitle': 'Your cat asks for a focus every day at {time}',
   'settings.ringOnTime': 'Ring on time',
   'settings.ringOnTime.checking': 'checking',
   'settings.ringOnTime.hint': 'Opens the Android setting Alarms and reminders',

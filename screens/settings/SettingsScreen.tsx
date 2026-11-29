@@ -47,6 +47,7 @@ const settingsSnapshot = () => ({
   theme: useAppSettingsStore.getState().theme,
   coat: useAppSettingsStore.getState().coat,
   language: useAppSettingsStore.getState().language,
+  dailyReminder: useAppSettingsStore.getState().dailyReminder,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -80,6 +81,8 @@ export const SettingsScreen = () => {
   const sound = useNotificationChannelIdStore(s => s.notificationChannelId);
   const vibrate = useAppSettingsStore(s => s.vibrate);
   const setVibrate = useAppSettingsStore(s => s.setVibrate);
+  const dailyReminder = useAppSettingsStore(s => s.dailyReminder);
+  const setDailyReminder = useAppSettingsStore(s => s.setDailyReminder);
   const autoStart = useAppSettingsStore(s => s.autoStart);
   const setAutoStart = useAppSettingsStore(s => s.setAutoStart);
   const dailyGoalMin = useAppSettingsStore(s => s.dailyGoalMin);
@@ -237,6 +240,12 @@ export const SettingsScreen = () => {
               title={t('settings.vibrate')}
               subtitle={t('settings.vibrate.subtitle')}
               trailing={<Toggle label={t('settings.vibrate')} value={vibrate} onChange={setVibrate} />}
+            />
+            <ListRow
+              icon="sun"
+              title={t('settings.dailyReminder')}
+              subtitle={t('settings.dailyReminder.subtitle', { time: '8:00' })}
+              trailing={<Toggle label={t('settings.dailyReminder')} value={dailyReminder} onChange={setDailyReminder} />}
             />
             {Platform.OS === 'android' ? (
               <ListRow
