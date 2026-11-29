@@ -48,6 +48,15 @@ export default {
     }
   },
   "plugins": [
+    // App language (#129): English and Polish, also listed in Android's per-app language settings.
+    // Native config (locales_config.xml, configChanges), so it ships in the 1.6.0 APK ahead of the translations.
+    [
+      "expo-localization",
+      {
+        "supportsRTL": false,
+        "supportedLocales": { "android": ["en", "pl"], "ios": ["en", "pl"] }
+      }
+    ],
     [
       "expo-notifications",
       {
