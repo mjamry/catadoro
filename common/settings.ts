@@ -27,6 +27,10 @@ export type CoatId = typeof CoatIds[number];
 export const ThemeIds = ['light', 'night', 'system'] as const;
 export type ThemeId = typeof ThemeIds[number];
 
+// App language (#129): System follows the phone (Polish on a Polish phone, English otherwise).
+export const LanguageSettings = ['system', 'pl', 'en'] as const;
+export type LanguageSettingId = typeof LanguageSettings[number];
+
 export type Settings = {
   work: number;
   shortBreak: number;
@@ -45,6 +49,7 @@ export type Settings = {
   coat: CoatId;
   // The animated cat (#100), switched on from the Debug screen until it has been seen on a phone.
   animatedCat: boolean;
+  language: LanguageSettingId;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -62,6 +67,7 @@ export const DefaultSettings: Settings = {
   theme: 'light',
   coat: 'classic',
   animatedCat: false,
+  language: 'system',
 };
 
 export const Limits = {
@@ -100,6 +106,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
     coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
     animatedCat: r.animatedCat === true || r.animatedCat === 'true',
+    language: (LanguageSettings as readonly unknown[]).includes(r.language) ? (r.language as LanguageSettingId) : DefaultSettings.language,
   };
 };
 
@@ -119,6 +126,8 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   theme: 'catadoro_theme',
   coat: 'catadoro_coat',
   animatedCat: 'catadoro_animated_cat',
+  // Never stored before #129, so nothing is migrated.
+  language: 'catadoro_language',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
