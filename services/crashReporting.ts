@@ -12,12 +12,25 @@ const buildType = process.env.EXPO_PUBLIC_BUILD_TYPE || 'unknown';
 
 export const crashReportingEnabled = !__DEV__ && !!dsn;
 
+// Release health per version and OTA update (#111): every OTA gets its own version, so the release is the
+// version and the update ID is the dist. Crash-free sessions and users are then shown per version in Sentry.
+// Source maps are matched by debug ID, so these names don't have to match the upload.
+const releaseName = () => {
+  const appId = Constants.expoConfig?.android?.package ?? 'catadoro';
+  return `${appId}@${Constants.expoConfig?.version ?? 'unknown'}`;
+};
+
 export const initCrashReporting = () => {
   if (!crashReportingEnabled) return;
 
+  const update = getUpdateInfo();
   Sentry.init({
     dsn,
     environment: buildType,
+    release: releaseName(),
+    dist: update.updateId ?? 'embedded',
+    // One session per app start or return after 30 s in the background (the SDK default).
+    enableAutoSessionTracking: true,
     // No personal data, no session replay; performance tracing comes later (#113).
     sendDefaultPii: false,
     tracesSampleRate: 0,
@@ -27,7 +40,6 @@ export const initCrashReporting = () => {
   });
 
   // Which bundle crashed: the one in the APK or an OTA update on top of it.
-  const update = getUpdateInfo();
   Sentry.setTags({
     appVersion: Constants.expoConfig?.version ?? 'unknown',
     buildType,
