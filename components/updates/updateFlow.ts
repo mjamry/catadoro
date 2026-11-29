@@ -19,7 +19,7 @@ export type SheetStep = 'whatsNew' | 'primer' | 'downloading' | 'failed';
 const notifyReady = async (version: string) => {
   if (RNAppState.currentState === 'active') return;
   await Notifications.scheduleNotificationAsync({
-    content: { title: t('update.notify.readyTitle', { version }), body: t('update.notify.readyBody') },
+    content: { title: t('update.notify.readyTitle', { version }), body: t('update.notify.readyBody'), data: { kind: 'updateReady' } },
     trigger: { channelId: UpdateChannelId },
   });
 };

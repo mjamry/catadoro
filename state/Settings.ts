@@ -26,6 +26,7 @@ type SettingsStore = Settings & {
   setCoat: (value: CoatId) => void;
   setAnimatedCat: (value: boolean) => void;
   setLanguage: (value: LanguageSettingId) => void;
+  setDailyReminder: (value: boolean) => void;
 };
 
 const syncStorage = {
@@ -63,13 +64,14 @@ export const useSettingsStore = create<SettingsStore>()(
       setCoat: (value) => set({ coat: value }),
       setAnimatedCat: (value) => set({ animatedCat: value }),
       setLanguage: (value) => set({ language: value }),
+      setDailyReminder: (value) => set({ dailyReminder: value }),
     }),
     {
       name: StorageKey,
       version: 1,
       storage: createJSONStorage(() => syncStorage),
-      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language }) =>
-        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language }),
+      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder }) =>
+        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder }),
       // Whatever is stored is cleaned on the way in (ranges, unknown sounds, long names).
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted as Partial<Settings>) }),
     },
