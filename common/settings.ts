@@ -1,6 +1,10 @@
 // All user settings in one place (#75): defaults, limits and how stored values are cleaned.
-// Pure, so it is unit tested; the store lives in state/Settings.ts.
-// Same limit as CatNameMaxLength in mood.ts (checked by a test); no value imports, so node can run the tests.
+// Pure (only pure imports, with .ts), so it is unit tested; the store lives in state/Settings.ts.
+import type { Language } from './i18n/language';
+import { dictionaries } from './i18n/dictionaries.ts';
+import { translate } from './i18n/translate.ts';
+
+// Same limit as CatNameMaxLength in mood.ts (checked by a test).
 export const CatNameMax = 20;
 
 export const SoundIds = [
@@ -147,8 +151,12 @@ export const NoVibrationSuffix = '_novibrate';
 export const alertChannelId = (sound: SoundId, vibrate: boolean): string =>
   vibrate ? sound : `${sound}${NoVibrationSuffix}`;
 
-// Display name in the sound picker: "Sound 1" … "Sound 7".
-export const soundName = (sound: SoundId): string => `Sound ${SoundIds.indexOf(sound) + 1}`;
+// Number of the sound in the picker: 1 … 7.
+export const soundNumber = (sound: SoundId): number => SoundIds.indexOf(sound) + 1;
+
+// Display name: "Sound 1" … "Sound 7" ("Dźwięk 1" … in Polish, #129). English by default.
+export const soundName = (sound: SoundId, language: Language = 'en'): string =>
+  translate(dictionaries[language]['settings.sound.name'], language, { number: soundNumber(sound) });
 
 // What to tell Android's colour scheme for each theme choice: 'auto' = follow the phone.
 // Never null: the native setColorScheme takes a non-null String and a null crashes the app (#118).

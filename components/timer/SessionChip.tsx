@@ -3,27 +3,29 @@ import { View } from 'react-native';
 import AppText from '../ui/AppText';
 import { useTheme } from '../../theme/useTheme';
 import { SessionInfo } from '../../state/selectors';
+import { Translate, useT } from '../../common/i18n';
 
 const DotSize = 10;
 
 // "● ◐ ○ ○  Focus · 2 of 4": finished sessions filled, the running one half filled, upcoming as rings.
-export const getChipLabel = (info: SessionInfo): string => {
+export const getChipLabel = (info: SessionInfo, t: Translate): string => {
   const { phase, focusNumber, sessionsPerCycle, nextPhase } = info;
-  const of = `${focusNumber} of ${sessionsPerCycle}`;
+  const of = { number: focusNumber, total: sessionsPerCycle };
   switch (phase) {
     case 'work':
-      return `Focus · ${of}`;
+      return t('timer.chip.focus', of);
     case 'shortBreak':
-      return `Break · ${of} done`;
+      return t('timer.chip.shortBreak', of);
     case 'longBreak':
-      return `Long break · ${of} done`;
+      return t('timer.chip.longBreak', of);
     default:
-      return nextPhase === 'work' ? `Session ${of}` : `Focus · ${of} done`;
+      return nextPhase === 'work' ? t('timer.chip.session', of) : t('timer.chip.focusDone', of);
   }
 };
 
 const SessionChip = ({ info }: { info: SessionInfo }) => {
   const { colors, radius, spacing, elevation } = useTheme();
+  const { t } = useT();
   const running = info.phase === 'work' ? info.completedFocus + 1 : -1;
 
   const dots = Array.from({ length: info.sessionsPerCycle }, (_, index) => {
@@ -49,7 +51,7 @@ const SessionChip = ({ info }: { info: SessionInfo }) => {
     );
   });
 
-  const label = getChipLabel(info);
+  const label = getChipLabel(info, t);
 
   return (
     <View

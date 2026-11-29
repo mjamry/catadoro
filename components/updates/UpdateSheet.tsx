@@ -12,6 +12,7 @@ import { cancelDownload } from '../../services/updates/apkInstaller';
 import { SheetStep, installDownloaded, nextStepFor, openPermissionAndDownload, startDownload } from './updateFlow';
 import { track } from '../../services/analytics/analytics';
 import { runningVersion } from '../../services/updates/versionCheck';
+import { useT } from '../../common/i18n';
 
 const Tile = ({ icon }: { icon: IconName }) => {
   const { radius, spacing, tileTones } = useTheme();
@@ -55,6 +56,7 @@ const UpdateSheet = () => {
   const { colors, radius, spacing, tileTones } = useTheme();
   const visible = useUpdatePromptsStore(s => s.sheetVisible);
   const hideSheet = useUpdatePromptsStore(s => s.hideSheet);
+  const { t } = useT();
   const { file, download, status } = useAppUpdateStore();
   const [step, setStep] = useState<SheetStep>('whatsNew');
   // Downloads only start on a tap, so instead of a Wi-Fi-only setting the sheet says when it would use mobile data.
@@ -111,23 +113,23 @@ const UpdateSheet = () => {
   };
 
   const required = status === 'required';
-  const later = required ? 'Later' : 'Not now';
+  const later = required ? t('update.later') : t('update.notNow');
 
   if (step === 'primer') {
     return (
       <BottomSheet
         visible={visible}
         onClose={hideSheet}
-        title="One quick step, only once"
-        subtitle="Catadoro isn't on Google Play yet, so Android asks you to allow updates from this app."
+        title={t('update.primer.title')}
+        subtitle={t('update.primer.subtitle')}
         footer={<>
-          <PrimaryButton title="Open settings" onPress={onOpenSettings} />
+          <PrimaryButton title={t('update.primer.openSettings')} onPress={onOpenSettings} />
           <GhostButton title={later} onPress={hideSheet} />
         </>}
       >
         <Tile icon="shield" />
         <View style={{ backgroundColor: colors.background, borderRadius: radius.l, paddingHorizontal: spacing.m }}>
-          {['Tap Open settings', 'Turn on "Allow from this source"', 'Come back here. The install starts.'].map((text, i) => (
+          {[t('update.primer.step1'), t('update.primer.step2'), t('update.primer.step3')].map((text, i) => (
             <View key={text} style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.m, borderTopWidth: i ? 1 : 0, borderTopColor: colors.line }}>
               <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.text, alignItems: 'center', justifyContent: 'center', marginRight: spacing.m }}>
                 <AppText variant="label" style={{ color: colors.surface }}>{i + 1}</AppText>
@@ -148,16 +150,16 @@ const UpdateSheet = () => {
       <BottomSheet
         visible={visible}
         onClose={hideSheet}
-        title={failed ? "Download didn't finish" : `Downloading ${file.latestVersion}`}
-        subtitle={failed ? 'Check your connection and try again.' : "Keep using the app. We'll tell you when it's ready."}
+        title={failed ? t('update.download.failedTitle') : t('update.download.title', { version: file.latestVersion })}
+        subtitle={failed ? t('update.download.failedSubtitle') : t('update.download.subtitle')}
         footer={failed
           ? <>
-              <PrimaryButton title="Try again" onPress={runDownload} />
+              <PrimaryButton title={t('update.download.tryAgain')} onPress={runDownload} />
               <GhostButton title={later} onPress={hideSheet} />
             </>
           : <>
-              <PrimaryButton title="Hide" onPress={hideSheet} accessibilityHint="The download continues in the background" />
-              <GhostButton title="Cancel download" onPress={onCancel} />
+              <PrimaryButton title={t('update.download.hide')} onPress={hideSheet} accessibilityHint={t('update.download.hideHint')} />
+              <GhostButton title={t('update.download.cancel')} onPress={onCancel} />
             </>}
       >
         <Tile icon={failed ? 'refresh' : 'download'} />
@@ -169,7 +171,7 @@ const UpdateSheet = () => {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.s }}>
               <AppText variant="caption" tone="muted">
                 <AppText variant="bodyStrong">{percent}%</AppText>
-                {doneMb ? `  ${doneMb} of ${file.sizeMb} MB` : ''}
+                {doneMb ? `  ${t('update.download.progress', { done: doneMb, size: file.sizeMb })}` : ''}
               </AppText>
             </View>
           </View>
@@ -183,16 +185,16 @@ const UpdateSheet = () => {
     <BottomSheet
       visible={visible}
       onClose={hideSheet}
-      title={`Catadoro ${file.latestVersion} is here`}
+      title={t('update.sheet.title', { version: file.latestVersion })}
       footer={<>
-        <PrimaryButton title={downloaded ? 'Install' : onMobileData ? 'Download anyway' : 'Download update'} onPress={onMain} />
+        <PrimaryButton title={downloaded ? t('update.install') : onMobileData ? t('update.sheet.downloadAnyway') : t('update.sheet.download')} onPress={onMain} />
         <GhostButton title={later} onPress={hideSheet} />
       </>}
     >
       <Tile icon="gift" />
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: spacing.s, marginBottom: spacing.m }}>
-        <Tag text={`You have ${runningVersion()}`} />
-        <Tag text={`New ${file.latestVersion}`} highlight />
+        <Tag text={t('update.youHave', { version: runningVersion() })} />
+        <Tag text={t('update.sheet.newTag', { version: file.latestVersion })} highlight />
       </View>
       {file.notes.length > 0 && (
         <View style={{ backgroundColor: colors.background, borderRadius: radius.l, paddingHorizontal: spacing.m }}>
@@ -207,11 +209,11 @@ const UpdateSheet = () => {
         </View>
       )}
       <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
-        {`${file.sizeMb ? `${file.sizeMb} MB · ` : ''}your settings and stats stay`}
+        {file.sizeMb ? t('update.sheet.keepsWithSize', { size: file.sizeMb }) : t('update.sheet.keeps')}
       </AppText>
       {onMobileData && !downloaded && (
         <AppText variant="caption" tone="accent" align="center" style={{ marginTop: spacing.xs }}>
-          {`You're on mobile data${file.sizeMb ? `: this uses about ${file.sizeMb} MB` : ''}. Wi-Fi is cheaper.`}
+          {file.sizeMb ? t('update.sheet.mobileDataWithSize', { size: file.sizeMb }) : t('update.sheet.mobileData')}
         </AppText>
       )}
     </BottomSheet>

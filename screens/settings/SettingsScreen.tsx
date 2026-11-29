@@ -14,6 +14,8 @@ import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
 import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
 import LogsSentSheet from '../../components/settings/LogsSentSheet';
 import FeedbackSheet from '../../components/settings/FeedbackSheet';
+import LanguageSheet, { languageName } from '../../components/settings/LanguageSheet';
+import { useT } from '../../common/i18n';
 import { SendLogsResult, sendLogs } from '../../services/crashReporting';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
@@ -44,6 +46,7 @@ const settingsSnapshot = () => ({
   dailyGoalMin: useAppSettingsStore.getState().dailyGoalMin,
   theme: useAppSettingsStore.getState().theme,
   coat: useAppSettingsStore.getState().coat,
+  language: useAppSettingsStore.getState().language,
 });
 import { NavigationProps } from '../RootScreenParams';
 
@@ -54,14 +57,13 @@ export const TimerLimits = Limits;
 const DebugTaps = 7;
 const DebugTapWindowMs = 3000;
 
-const About = 'Made so that while you work for the kitty grub, you still make time to play and rest. A happy cat means a happier you.';
-
 // One scrollable, grouped settings list (UI-06). Rows for features that are not built yet
 // (daily goal, auto-start, vibrate, appearance) are added with those features.
 export const SettingsScreen = () => {
   const { colors, radius, spacing } = useTheme();
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
+  const { t, language } = useT();
 
   const work = useTimersStore(s => s.work);
   const shortBreak = useTimersStore(s => s.shortBreak);
@@ -85,13 +87,15 @@ export const SettingsScreen = () => {
   const theme = useAppSettingsStore(s => s.theme);
   const setTheme = useAppSettingsStore(s => s.setTheme);
   const coat = useAppSettingsStore(s => s.coat);
+  const languageSetting = useAppSettingsStore(s => s.language);
+  const [languageSheet, setLanguageSheet] = useState(false);
   const [coatSheet, setCoatSheet] = useState(false);
   const [logsResult, setLogsResult] = useState<SendLogsResult | null>(null);
   const [feedbackSheet, setFeedbackSheet] = useState(false);
 
   const [soundSheet, setSoundSheet] = useState(false);
   const exactAlarm = useExactAlarm();
-  const exactAlarmText = exactAlarmRow(exactAlarm.state);
+  const exactAlarmText = exactAlarmRow(exactAlarm.state, language);
   const consent = useAnalyticsStore(s => s.consent);
   const setConsent = useAnalyticsStore(s => s.setConsent);
 
@@ -105,7 +109,7 @@ export const SettingsScreen = () => {
   const taps = useRef<number[]>([]);
   const onVersionTap = () => {
     const now = Date.now();
-    taps.current = [...taps.current.filter(t => now - t < DebugTapWindowMs), now];
+    taps.current = [...taps.current.filter(tap => now - tap < DebugTapWindowMs), now];
     if (taps.current.length >= DebugTaps) {
       taps.current = [];
       nav.navigate(Routes.debug);
@@ -116,63 +120,63 @@ export const SettingsScreen = () => {
     <ErrorBoundary>
       <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: Constants.statusBarHeight + spacing.s }}>
         <View style={{ paddingHorizontal: spacing.s }}>
-          <ScreenHeader title="Settings" onBack={() => nav.goBack()} />
+          <ScreenHeader title={t('settings.title')} onBack={() => nav.goBack()} />
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: spacing.l, paddingBottom: spacing.xxl + insets.bottom }}>
-          <SectionHeader title="Timer" />
+          <SectionHeader title={t('settings.section.timer')} />
           <ListGroup>
             <ListRow
               icon="clock"
-              title="Focus"
-              subtitle="Classic is 25"
-              trailing={<Stepper label="Focus" unit="min" value={work} onChange={setWork} {...TimerLimits.work} />}
+              title={t('settings.focus')}
+              subtitle={t('settings.focus.subtitle')}
+              trailing={<Stepper label={t('settings.focus')} unit={t('settings.unit.min')} value={work} onChange={setWork} {...TimerLimits.work} />}
             />
             <ListRow
               icon="coffee"
               tone="break"
-              title="Short break"
-              subtitle="After each focus"
-              trailing={<Stepper label="Short break" unit="min" value={shortBreak} onChange={setShortBreak} {...TimerLimits.shortBreak} />}
+              title={t('settings.shortBreak')}
+              subtitle={t('settings.shortBreak.subtitle')}
+              trailing={<Stepper label={t('settings.shortBreak')} unit={t('settings.unit.min')} value={shortBreak} onChange={setShortBreak} {...TimerLimits.shortBreak} />}
             />
             <ListRow
               icon="sofa"
               tone="break"
-              title="Long break"
-              subtitle={`After ${sessionsPerCycle} sessions`}
-              trailing={<Stepper label="Long break" unit="min" value={longBreak} onChange={setLongBreak} {...TimerLimits.longBreak} />}
+              title={t('settings.longBreak')}
+              subtitle={t('settings.longBreak.subtitle', { count: sessionsPerCycle })}
+              trailing={<Stepper label={t('settings.longBreak')} unit={t('settings.unit.min')} value={longBreak} onChange={setLongBreak} {...TimerLimits.longBreak} />}
             />
             <ListRow
               icon="repeat"
-              title="Sessions"
-              subtitle="Before a long break"
-              trailing={<Stepper label="Sessions before a long break" value={sessionsPerCycle} onChange={setSessionsPerCycle} {...TimerLimits.sessionsPerCycle} />}
+              title={t('settings.sessions')}
+              subtitle={t('settings.sessions.subtitle')}
+              trailing={<Stepper label={t('settings.sessions.label')} value={sessionsPerCycle} onChange={setSessionsPerCycle} {...TimerLimits.sessionsPerCycle} />}
             />
             <ListRow
               icon="target"
-              title="Daily goal"
-              subtitle="Focus time per day"
-              trailing={<Stepper label="Daily goal" unit="min" value={dailyGoalMin} onChange={setDailyGoalMin} {...TimerLimits.dailyGoalMin} />}
+              title={t('settings.dailyGoal')}
+              subtitle={t('settings.dailyGoal.subtitle')}
+              trailing={<Stepper label={t('settings.dailyGoal')} unit={t('settings.unit.min')} value={dailyGoalMin} onChange={setDailyGoalMin} {...TimerLimits.dailyGoalMin} />}
             />
           </ListGroup>
 
-          <SectionHeader title="Your cat" />
+          <SectionHeader title={t('settings.section.cat')} />
           <ListGroup>
             <ListRow
               icon="cat"
-              title="Name"
-              subtitle="Signs its lines"
+              title={t('settings.name')}
+              subtitle={t('settings.name.subtitle')}
               trailing={
                 <TextInput
                   value={catName}
                   onChangeText={setCatName}
                   onEndEditing={() => setCatName(catName.trim())}
-                  placeholder="e.g. Mochi"
+                  placeholder={t('settings.name.placeholder')}
                   placeholderTextColor={colors.textDisabled}
                   maxLength={CatNameMaxLength}
                   autoCapitalize="words"
                   autoCorrect={false}
                   returnKeyType="done"
-                  accessibilityLabel="Your cat's name"
+                  accessibilityLabel={t('settings.name.label')}
                   style={{
                     width: 120,
                     minHeight: 44,
@@ -189,96 +193,108 @@ export const SettingsScreen = () => {
             />
             <ListRow
               icon="color"
-              title="Coat"
-              subtitle="Make it your cat"
+              title={t('settings.coat')}
+              subtitle={t('settings.coat.subtitle')}
               onPress={() => setCoatSheet(true)}
-              accessibilityLabel={`Coat, ${coatName(coat)}`}
-              trailing={<ListValue value={coatName(coat)} />}
+              accessibilityLabel={t('common.labelValue', { label: t('settings.coat'), value: coatName(t, coat) })}
+              trailing={<ListValue value={coatName(t, coat)} />}
             />
           </ListGroup>
 
-          <SectionHeader title="Appearance" />
+          <SectionHeader title={t('settings.section.appearance')} />
           <ListGroup>
             <ThemeSwatches value={theme} onChange={setTheme} />
           </ListGroup>
 
-          <SectionHeader title="Behaviour" />
+          <SectionHeader title={t('settings.section.behaviour')} />
           <ListGroup>
             <ListRow
               icon="repeat"
-              title="Auto-start next session"
-              subtitle="Breaks and focus follow each other without a tap"
-              trailing={<Toggle label="Auto-start next session" value={autoStart} onChange={setAutoStart} />}
+              title={t('settings.autoStart')}
+              subtitle={t('settings.autoStart.subtitle')}
+              trailing={<Toggle label={t('settings.autoStart')} value={autoStart} onChange={setAutoStart} />}
             />
             <ListRow
               icon="sun"
-              title="Keep screen on"
-              subtitle="While the timer runs"
-              trailing={<Toggle label="Keep screen on" value={keepScreenOn} onChange={setKeepScreenOn} />}
+              title={t('settings.keepScreenOn')}
+              subtitle={t('settings.keepScreenOn.subtitle')}
+              trailing={<Toggle label={t('settings.keepScreenOn')} value={keepScreenOn} onChange={setKeepScreenOn} />}
             />
           </ListGroup>
 
-          <SectionHeader title="Alerts" />
+          <SectionHeader title={t('settings.section.alerts')} />
           <ListGroup>
             <ListRow
               icon="bell"
-              title="Sound"
+              title={t('settings.sound')}
               onPress={() => setSoundSheet(true)}
-              accessibilityLabel={`Sound, ${soundName(sound)}`}
-              accessibilityHint="Opens the sound picker"
-              trailing={<ListValue value={soundName(sound)} />}
+              accessibilityLabel={t('common.labelValue', { label: t('settings.sound'), value: soundName(t, sound) })}
+              accessibilityHint={t('settings.sound.hint')}
+              trailing={<ListValue value={soundName(t, sound)} />}
             />
             <ListRow
               icon="vibrate"
-              title="Vibrate"
-              subtitle="With the alert sound"
-              trailing={<Toggle label="Vibrate" value={vibrate} onChange={setVibrate} />}
+              title={t('settings.vibrate')}
+              subtitle={t('settings.vibrate.subtitle')}
+              trailing={<Toggle label={t('settings.vibrate')} value={vibrate} onChange={setVibrate} />}
             />
             {Platform.OS === 'android' ? (
               <ListRow
                 icon="clock"
-                title="Ring on time"
+                title={t('settings.ringOnTime')}
                 subtitle={exactAlarmText.subtitle}
                 onPress={exactAlarmText.needsAction ? exactAlarm.open : undefined}
-                accessibilityLabel={`Ring on time, ${exactAlarmText.value || 'checking'}`}
-                accessibilityHint={exactAlarmText.needsAction ? 'Opens the Android setting Alarms and reminders' : undefined}
+                accessibilityLabel={t('common.labelValue', { label: t('settings.ringOnTime'), value: exactAlarmText.value || t('settings.ringOnTime.checking') })}
+                accessibilityHint={exactAlarmText.needsAction ? t('settings.ringOnTime.hint') : undefined}
                 trailing={exactAlarmText.value ? (exactAlarmText.needsAction ? <ListValue value={exactAlarmText.value} /> : <AppText variant="body" tone="muted">{exactAlarmText.value}</AppText>) : undefined}
               />
             ) : null}
           </ListGroup>
 
-          <SectionHeader title="Privacy" />
+          <SectionHeader title={t('settings.section.app')} />
+          <ListGroup>
+            <ListRow
+              icon="languages"
+              title={t('settings.language')}
+              onPress={() => setLanguageSheet(true)}
+              accessibilityLabel={t('common.labelValue', { label: t('settings.language'), value: languageName(t, languageSetting) })}
+              accessibilityHint={t('settings.language.hint')}
+              trailing={<ListValue value={languageName(t, languageSetting)} />}
+            />
+          </ListGroup>
+
+          <SectionHeader title={t('settings.section.privacy')} />
           <ListGroup>
             <ListRow
               icon="stats"
               tone="break"
-              title="Share anonymous usage stats"
-              subtitle="Helps decide what to build next. No personal data."
-              trailing={<Toggle label="Share anonymous usage stats" value={consent === 'granted'} onChange={value => setConsent(value ? 'granted' : 'denied')} />}
+              title={t('settings.shareStats')}
+              subtitle={t('settings.shareStats.subtitle')}
+              trailing={<Toggle label={t('settings.shareStats')} value={consent === 'granted'} onChange={value => setConsent(value ? 'granted' : 'denied')} />}
             />
           </ListGroup>
 
-          <SectionHeader title="About" />
+          <SectionHeader title={t('settings.section.about')} />
           <ListGroup>
             {/* Version and updates in one row; tapping it 7 times also opens the debug screen. */}
             <AppVersionRow onTap={onVersionTap} />
             <ListRow
               icon="message"
-              title="Send feedback"
-              subtitle="Tell the developer what to fix or add"
+              title={t('settings.feedback')}
+              subtitle={t('settings.feedback.subtitle')}
               onPress={() => setFeedbackSheet(true)}
               trailing={<ListValue value="" />}
             />
             <ListRow
               icon="share"
-              title="Send logs to the developer"
-              subtitle="Gives you a short code to quote"
+              title={t('settings.sendLogs')}
+              subtitle={t('settings.sendLogs.subtitle')}
               onPress={() => setLogsResult(sendLogs())}
               trailing={<ListValue value="" />}
             />
           </ListGroup>
           <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.l, marginHorizontal: spacing.l }}>
-            {About}
+            {t('settings.about')}
           </AppText>
         </ScrollView>
       </View>
@@ -286,6 +302,7 @@ export const SettingsScreen = () => {
       <CoatSheet visible={coatSheet} onClose={() => setCoatSheet(false)} />
       <LogsSentSheet result={logsResult} onClose={() => setLogsResult(null)} />
       <FeedbackSheet visible={feedbackSheet} onClose={() => setFeedbackSheet(false)} />
+      <LanguageSheet visible={languageSheet} onClose={() => setLanguageSheet(false)} />
     </ErrorBoundary>
   );
 };

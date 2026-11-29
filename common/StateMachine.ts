@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from "react";
+import { AppState as ReactAppState } from "react-native";
+import { useSettingsStore } from "../state/Settings";
+import { currentLanguage, Language } from "./i18n";
 import { AppState, useAppStateStore } from "../state/AppState";
 import { useTimersStore } from "../state/AppTimers";
 import * as Notifications from 'expo-notifications';
@@ -71,6 +74,8 @@ export const useStateMachine = (): IStateMachine => {
   const lastCompleted = useRef<{ run: PhaseRun; id: Promise<number | null> } | null>(null);
   // Timer reliability (#112): the alert already measured, so one phase end is reported once.
   const measuredAlertId = useRef('');
+  // The language the scheduled alerts were written in (#129); a change reschedules them.
+  const scheduledLanguage = useRef<Language | null>(null);
 
   const notificationProvider = useNotificationProvider();
   const backgroundStateMonitor = useBackFromBackgroundMonitor();
@@ -216,7 +221,17 @@ export const useStateMachine = (): IStateMachine => {
       handleStateChange
     );
 
+    // Language setting changed, or the phone's language (per-app language in Android settings) while away (#129).
+    const languageSub = useSettingsStore.subscribe((s, prev) => {
+      if (s.language !== prev.language) rescheduleForLanguage.current();
+    });
+    const foregroundSub = ReactAppState.addEventListener('change', next => {
+      if (next === 'active') rescheduleForLanguage.current();
+    });
+
     return () => {
+      languageSub();
+      foregroundSub.remove();
       stateSub.current();
       notificationListener.current?.remove();
       responseListener.current?.remove();
@@ -255,7 +270,13 @@ export const useStateMachine = (): IStateMachine => {
   const scheduleNotification = async (time: number, state: AppState) => {
     Notifications.dismissAllNotificationsAsync();
     countdownInterval.current = setInterval(decreaseCountdown, OneSecond);
+    await scheduleAlarms(time, state);
+  }
+
+  // The running phase's alarm and, with auto-start, the chained one; texts in the language of this moment (#129).
+  const scheduleAlarms = async (time: number, state: AppState) => {
     await cancelChained();
+    scheduledLanguage.current = currentLanguage();
     scheduledNotificationId.current = await alarm(state, time);
     // With auto-start the next phase follows by itself, so its end gets an alarm too (#83).
     if (useAppSettingsStore.getState().autoStart && isPhase(state)) {
@@ -423,6 +444,24 @@ export const useStateMachine = (): IStateMachine => {
     countdownInterval.current = undefined;
     backgroundStateMonitor.stop();
   }
+
+  // The app language changed while a phase runs (#129, FT-18.5): the scheduled alerts (and the chained auto-start one)
+  // are scheduled again for the time left, so they come in the new language. Paused or idle: nothing is scheduled.
+  const rescheduleRunning = async () => {
+    const { currentState, countdownEndTime, isPaused } = useAppStateStore.getState();
+    const running = !!scheduledNotificationId.current && countdownInterval.current !== undefined && !isPaused && isPhase(currentState);
+    if (!running || scheduledLanguage.current === currentLanguage()) return;
+    const remaining = Math.round((countdownEndTime - Date.now()) / OneSecond);
+    // Too close to the end (or already past it): the alert in the old language is left to ring.
+    if (!countdownEndTime || remaining < 2) return;
+    await cancelAlarms();
+    // Paused, reset or ended meanwhile: those paths handle the alarms themselves.
+    if (countdownInterval.current === undefined || useAppStateStore.getState().isPaused || useAppStateStore.getState().currentState !== currentState) return;
+    await scheduleAlarms(remaining, currentState);
+    log.info(`Alert rescheduled for language ${scheduledLanguage.current}`, remaining, scheduledNotificationId.current);
+  }
+  const rescheduleForLanguage = useRef(rescheduleRunning);
+  rescheduleForLanguage.current = rescheduleRunning;
 
   // Auto-start (#83): after a phase ran out, start the next one from the moment it ended.
   const autoStart = async () => {

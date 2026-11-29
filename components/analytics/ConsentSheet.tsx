@@ -6,6 +6,7 @@ import Icon from '../ui/Icon';
 import { GhostButton, PrimaryButton } from '../ui/Buttons';
 import { useTheme } from '../../theme/useTheme';
 import { useAnalyticsStore } from '../../state/Analytics';
+import { useT } from '../../common/i18n';
 
 const Line = ({ ok, text }: { ok: boolean; text: string }) => {
   const { colors, spacing, tileTones } = useTheme();
@@ -26,26 +27,27 @@ const ConsentSheet = () => {
   const visible = useAnalyticsStore(s => s.askVisible);
   const setConsent = useAnalyticsStore(s => s.setConsent);
   const hideAsk = useAnalyticsStore(s => s.hideAsk);
+  const { t } = useT();
 
   return (
     <BottomSheet
       visible={visible}
       onClose={hideAsk}
-      title="Help improve Catadoro?"
-      subtitle="Share anonymous usage stats, so I know which features help and which updates work."
+      title={t('settings.consent.title')}
+      subtitle={t('settings.consent.subtitle')}
       footer={<>
-        <PrimaryButton title="Share anonymous stats" onPress={() => setConsent('granted')} />
-        <GhostButton title="No thanks" onPress={() => setConsent('denied')} />
+        <PrimaryButton title={t('settings.consent.yes')} onPress={() => setConsent('granted')} />
+        <GhostButton title={t('settings.consent.no')} onPress={() => setConsent('denied')} />
       </>}
     >
       <View style={{ backgroundColor: colors.background, borderRadius: radius.l, padding: spacing.m }}>
-        <Line ok text="Sessions started, paused and finished, and their length" />
-        <Line ok text="Which settings change, and the app version" />
-        <Line ok={false} text="No name, account, location or cat name" />
-        <Line ok={false} text="Nothing about you or your phone that identifies you" />
+        <Line ok text={t('settings.consent.sessions')} />
+        <Line ok text={t('settings.consent.settings')} />
+        <Line ok={false} text={t('settings.consent.noName')} />
+        <Line ok={false} text={t('settings.consent.noIdentity')} />
       </View>
       <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
-        You can change this any time in Settings › Privacy.
+        {t('settings.consent.change')}
       </AppText>
     </BottomSheet>
   );

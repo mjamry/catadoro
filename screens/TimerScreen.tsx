@@ -29,9 +29,10 @@ import { useAppUpdateStore } from '../state/AppUpdate';
 import { askForExactAlarmOnce } from '../services/alarmPermission';
 import { shouldShowUpdateDot } from '../common/updatePrompt';
 import { measureAnimation } from '../services/crashReporting';
+import { useT } from '../common/i18n';
 
-const minutesLabel = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))} min`;
-const phaseName = (phase: string) => (phase === 'longBreak' ? 'long break' : phase === 'shortBreak' ? 'break' : 'focus');
+const minutesOf = (seconds: number) => Math.max(1, Math.round(seconds / 60));
+// 24 h clock in both languages.
 const clock = (timestamp: number) => {
   const date = new Date(timestamp);
   return `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
@@ -43,6 +44,7 @@ const TimerScreen = () => {
   const nav = useNavigation<NavigationProps>();
   const insets = useSafeAreaInsets();
   const stateMachine = useStateMachine();
+  const { t, language } = useT();
   const info = useSessionInfo();
   const countdown = useAppStateStore(s => s.countdown);
   const totalCountdown = useAppStateStore(s => s.totalCountdown);
@@ -92,7 +94,7 @@ const TimerScreen = () => {
   const moodInput = { phase, nextPhase, isPaused, progress, completedFocus: info.completedFocus };
   const mood = getMood(moodInput);
   const face = moodFace[mood];
-  const catLine = getCatLine(moodInput, catName);
+  const catLine = getCatLine(moodInput, catName, language);
   // Right after a phase ran out on its own, "+5 min" continues it (#80); Reset and Skip clear this.
   const canExtend = phase === 'idle' && phaseEnded;
 
@@ -106,18 +108,16 @@ const TimerScreen = () => {
 
   const footer = (() => {
     if (inPhase && info.endsAt) {
-      const next = info.nextPhase === 'work'
-        ? `focus ${upcomingFocus} of ${info.sessionsPerCycle} · ${minutesLabel(info.nextPhaseSeconds)}`
-        : `${minutesLabel(info.nextPhaseSeconds)} ${phaseName(nextPhase)}`;
-      return isPaused ? `Next: ${next}` : `Next: ${next} · ends ${clock(info.endsAt)}`;
+      const params = { number: upcomingFocus, total: info.sessionsPerCycle, minutes: minutesOf(info.nextPhaseSeconds), time: clock(info.endsAt) };
+      const key = nextPhase === 'longBreak' ? 'longBreak' : nextPhase === 'shortBreak' ? 'shortBreak' : 'focus';
+      return isPaused ? t(`timer.next.${key}`, params) : t(`timer.next.${key}Ends`, params);
     }
     if (nextPhase === 'work') {
-      const breakAfter = info.focusNumber >= info.sessionsPerCycle
-        ? `${timers.longBreak} min long break`
-        : `${timers.shortBreak} min break`;
-      return `Then: ${breakAfter}`;
+      return info.focusNumber >= info.sessionsPerCycle
+        ? t('timer.then.longBreak', { minutes: timers.longBreak })
+        : t('timer.then.shortBreak', { minutes: timers.shortBreak });
     }
-    return `Then: focus ${upcomingFocus} of ${info.sessionsPerCycle} · ${timers.work} min`;
+    return t('timer.then.focus', { number: upcomingFocus, total: info.sessionsPerCycle, minutes: timers.work });
   })();
 
   return (
@@ -138,12 +138,12 @@ const TimerScreen = () => {
             <Wordmark size={28} />
           </View>
           <View style={{ flexDirection: 'row' }}>
-            <IconButton size="small" type="stats" onPress={() => nav.navigate(Routes.stats)} accessibilityLabel="Statistics" />
+            <IconButton size="small" type="stats" onPress={() => nav.navigate(Routes.stats)} accessibilityLabel={t('timer.a11y.stats')} />
             <IconButton
               size="small"
               type="settings"
               badge={updateDot}
-              accessibilityLabel={updateDot ? 'Settings, update available' : 'Settings'}
+              accessibilityLabel={updateDot ? t('timer.a11y.settingsUpdate') : t('timer.a11y.settings')}
               onPress={() => nav.navigate(Routes.settings)}
             />
           </View>
@@ -160,7 +160,7 @@ const TimerScreen = () => {
           </View>
           <AppText variant="body" tone="muted" align="center" style={{ marginTop: spacing.xs }}>
             {catLine.name && <AppText variant="bodyStrong">{catLine.name}: </AppText>}
-            {'“' + catLine.line + '”'}
+            {t('cat.quote', { line: catLine.line })}
           </AppText>
         </View>
 
