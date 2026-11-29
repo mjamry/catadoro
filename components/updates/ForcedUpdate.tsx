@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/useTheme';
 import { useAppUpdateStore } from '../../state/AppUpdate';
 import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { track } from '../../services/analytics/analytics';
+import { runningVersion } from '../../services/updates/versionCheck';
 
 // Full screen when the installed APK is below `minVersion` in the version file (#108).
 // Rare by design: only when old versions really can't work any more.
@@ -15,7 +16,7 @@ const ForcedUpdate = () => {
   const { colors, spacing, radius, tileTones, mascot } = useTheme();
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-  const { status, file, installedVersion, isFake, reset } = useAppUpdateStore();
+  const { status, file, isFake, reset } = useAppUpdateStore();
   const openSheet = useUpdatePromptsStore(s => s.showSheet);
   const showSheet = () => {
     if (file) track({ name: 'update.whats_new_opened', attributes: { version: file.latestVersion, source: 'forced' } });
@@ -49,7 +50,7 @@ const ForcedUpdate = () => {
       </AppText>
       <View style={{ flexDirection: 'row', gap: spacing.s, marginTop: spacing.l }}>
         <View style={{ paddingHorizontal: spacing.m, minHeight: 28, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: colors.surfaceMuted }}>
-          <AppText variant="label" tone="muted">{`You have ${installedVersion}`}</AppText>
+          <AppText variant="label" tone="muted">{`You have ${runningVersion()}`}</AppText>
         </View>
         <View style={{ paddingHorizontal: spacing.m, minHeight: 28, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: tileTones.break.background }}>
           <AppText variant="label" style={{ color: tileTones.break.icon }}>{`Needs ${file.minVersion}+`}</AppText>
