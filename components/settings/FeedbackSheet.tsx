@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
 import { feedbackReady, validEmail } from '../../common/logs';
 import { FeedbackResult, sendFeedback } from '../../services/crashReporting';
+import { useT } from '../../common/i18n';
 
 type FeedbackSheetProps = {
   visible: boolean;
@@ -35,6 +36,7 @@ const useKeyboardHeight = () => {
 const FeedbackSheet = ({ visible, onClose }: FeedbackSheetProps) => {
   const { colors, radius, spacing } = useTheme();
   const keyboard = useKeyboardHeight();
+  const { t } = useT();
   const [message, setMessage] = useState('');
   const [email, setEmail] = useState('');
   const [withLogs, setWithLogs] = useState(true);
@@ -75,15 +77,15 @@ const FeedbackSheet = ({ visible, onClose }: FeedbackSheetProps) => {
       <BottomSheet
         visible={visible}
         onClose={onClose}
-        title={sent ? 'Thank you!' : 'Not available in this build'}
+        title={sent ? t('settings.feedback.thanks') : t('settings.reports.unavailable')}
         subtitle={
           sent
-            ? 'Your feedback is on its way. If you are offline it is sent when the phone is back online.'
-            : 'This build does not send reports (a development build, or reporting is not set up).'
+            ? t('settings.feedback.sentSubtitle')
+            : t('settings.reports.unavailableSubtitle')
         }
       >
         {result.ok && result.code && (
-          <AppText tone="muted">{`The log went with it. Reference code: ${result.code}`}</AppText>
+          <AppText tone="muted">{t('settings.feedback.logCode', { code: result.code })}</AppText>
         )}
       </BottomSheet>
     );
@@ -93,12 +95,12 @@ const FeedbackSheet = ({ visible, onClose }: FeedbackSheetProps) => {
     <BottomSheet
       visible={visible}
       onClose={onClose}
-      title="Send feedback"
-      subtitle="Something broken, confusing or missing? Tell the developer."
+      title={t('settings.feedback')}
+      subtitle={t('settings.feedback.sheetSubtitle')}
       footer={
         <View style={{ marginTop: spacing.l }}>
-          <PrimaryButton title="Send" tone="accent" disabled={!canSend} onPress={send} />
-          <GhostButton title="Not now" onPress={onClose} />
+          <PrimaryButton title={t('settings.feedback.send')} tone="accent" disabled={!canSend} onPress={send} />
+          <GhostButton title={t('common.notNow')} onPress={onClose} />
         </View>
       }
     >
@@ -106,31 +108,31 @@ const FeedbackSheet = ({ visible, onClose }: FeedbackSheetProps) => {
         <TextInput
           value={message}
           onChangeText={setMessage}
-          placeholder="What happened, or what would you like?"
+          placeholder={t('settings.feedback.placeholder')}
           placeholderTextColor={colors.textDisabled}
           multiline
           maxLength={MessageMax}
-          accessibilityLabel="Your feedback"
+          accessibilityLabel={t('settings.feedback.label')}
           style={{ ...input, minHeight: 104, maxHeight: 160, paddingTop: spacing.m, textAlignVertical: 'top' }}
         />
         <TextInput
           value={email}
           onChangeText={setEmail}
-          placeholder="Email (optional, only to reply)"
+          placeholder={t('settings.feedback.emailPlaceholder')}
           placeholderTextColor={colors.textDisabled}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
-          accessibilityLabel="Your email, optional"
+          accessibilityLabel={t('settings.feedback.emailLabel')}
           style={{ ...input, marginTop: spacing.s, borderWidth: emailOk ? 0 : 2, borderColor: colors.accent }}
         />
-        {!emailOk && <AppText variant="caption" style={{ marginTop: spacing.xs, color: colors.negative }}>That does not look like an email address.</AppText>}
+        {!emailOk && <AppText variant="caption" style={{ marginTop: spacing.xs, color: colors.negative }}>{t('settings.feedback.emailInvalid')}</AppText>}
         <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: spacing.m }}>
           <View style={{ flex: 1, marginRight: spacing.m }}>
-            <AppText variant="bodyStrong" style={{ fontFamily: fonts.bodyBold }}>Attach recent logs</AppText>
-            <AppText variant="caption" tone="muted">Helps find the cause. Your cat's name is removed.</AppText>
+            <AppText variant="bodyStrong" style={{ fontFamily: fonts.bodyBold }}>{t('settings.feedback.attachLogs')}</AppText>
+            <AppText variant="caption" tone="muted">{t('settings.feedback.attachLogs.subtitle')}</AppText>
           </View>
-          <Toggle label="Attach recent logs" value={withLogs} onChange={setWithLogs} />
+          <Toggle label={t('settings.feedback.attachLogs')} value={withLogs} onChange={setWithLogs} />
         </View>
       </View>
     </BottomSheet>

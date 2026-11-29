@@ -10,11 +10,12 @@ import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { checkForNewVersion } from '../../services/updates/versionCheck';
 import { getUpdateInfo } from '../../common/updateInfo';
 import { track } from '../../services/analytics/analytics';
+import { Language, dateLocale, useT } from '../../common/i18n';
 
 type CheckState = 'idle' | 'checking' | 'upToDate' | 'restartReady' | 'failed';
 
-const dateTime = (date: Date) => {
-  const day = date.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+const dateTime = (date: Date, language: Language) => {
+  const day = date.toLocaleDateString(dateLocale(language), { day: 'numeric', month: 'short' });
   return `${day}, ${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 };
 
@@ -33,6 +34,7 @@ const fetchOtaUpdate = async (): Promise<boolean> => {
 // APK version, channel and runtime are on the Debug screen only.
 const AppVersionRow = ({ onTap }: { onTap?: () => void }) => {
   const { colors } = useTheme();
+  const { t, language } = useT();
   const { status, file } = useAppUpdateStore();
   const showSheet = useUpdatePromptsStore(s => s.showSheet);
   const [state, setState] = useState<CheckState>('idle');
@@ -67,20 +69,24 @@ const AppVersionRow = ({ onTap }: { onTap?: () => void }) => {
   let subtitle: string;
   let trailing: React.ReactNode = null;
   if (newApk) {
-    subtitle = `Version ${newApk.latestVersion} is available${newApk.sizeMb ? ` · ${newApk.sizeMb} MB` : ''}`;
-    trailing = <PillButton title="Update" onPress={openSheet} />;
+    subtitle = newApk.sizeMb
+      ? t('settings.version.availableSize', { version: newApk.latestVersion, size: newApk.sizeMb })
+      : t('settings.version.available', { version: newApk.latestVersion });
+    trailing = <PillButton title={t('settings.version.update')} onPress={openSheet} />;
   } else if (state === 'restartReady') {
-    subtitle = 'Update downloaded · restart to use it';
-    trailing = <PillButton title="Restart" tone="mint" onPress={() => Updates.reloadAsync()} />;
+    subtitle = t('settings.version.downloaded');
+    trailing = <PillButton title={t('settings.version.restart')} tone="mint" onPress={() => Updates.reloadAsync()} />;
   } else if (state === 'checking') {
-    subtitle = 'Checking for updates…';
+    subtitle = t('settings.version.checking');
     trailing = <ActivityIndicator color={colors.textMuted} />;
   } else if (state === 'failed') {
-    subtitle = "Couldn't check right now · tap to try again";
+    subtitle = t('settings.version.failed');
   } else if (state === 'upToDate') {
-    subtitle = 'Up to date';
+    subtitle = t('settings.version.upToDate');
   } else {
-    subtitle = update.createdAt ? `Updated ${dateTime(update.createdAt)} · tap to check` : 'Tap to check for updates';
+    subtitle = update.createdAt
+      ? t('settings.version.updated', { date: dateTime(update.createdAt, language) })
+      : t('settings.version.tapToCheck');
   }
 
   return (
@@ -90,8 +96,8 @@ const AppVersionRow = ({ onTap }: { onTap?: () => void }) => {
       title={`Catadoro ${version}`}
       subtitle={subtitle}
       onPress={check}
-      accessibilityLabel={`Catadoro version ${version}. ${subtitle}`}
-      accessibilityHint="Checks for updates"
+      accessibilityLabel={t('settings.version.label', { version, status: subtitle })}
+      accessibilityHint={t('settings.version.hint')}
       trailing={trailing}
     />
   );

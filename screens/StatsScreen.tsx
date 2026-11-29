@@ -9,6 +9,7 @@ import { periodViewModel } from '../services/stats/viewModel';
 import { track } from '../services/analytics/analytics';
 import { useSettingsStore } from '../state/Settings';
 import { HabitsStats, habitsStats } from '../services/stats/habits';
+import { useT } from '../common/i18n';
 
 // Streaks look this far back; a longer one is shown as this many days.
 const StreakLookbackDays = 400;
@@ -24,6 +25,7 @@ export const StatsScreen = () => {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [habits, setHabits] = useState<HabitsStats | null>(null);
   const dailyGoalMin = useSettingsStore(s => s.dailyGoalMin);
+  const { language } = useT();
 
   useEffect(() => { track({ name: 'stats.viewed', attributes: { period } }); }, [period]);
 
@@ -43,11 +45,11 @@ export const StatsScreen = () => {
       ]);
       if (cancelled) return;
       const goalSec = dailyGoalMin * 60;
-      const stats = periodStats({ records, focusDays: dayKeysOf(focusStarts), granularity: period, start, now, goalSec });
-      setLoaded({ model: periodViewModel(stats, goalSec), hasHistory: total > 0 });
+      const stats = periodStats({ records, focusDays: dayKeysOf(focusStarts), granularity: period, start, now, goalSec, language });
+      setLoaded({ model: periodViewModel(stats, goalSec, language), hasHistory: total > 0 });
     })();
     return () => { cancelled = true; };
-  }, [period, offset, dailyGoalMin]));
+  }, [period, offset, dailyGoalMin, language]));
 
   // Habits and records look at the last 12 weeks and at all time, whatever period is shown.
   useFocusEffect(useCallback(() => {
@@ -59,10 +61,10 @@ export const StatsScreen = () => {
         completedFocusStarts(0),
       ]);
       if (cancelled) return;
-      setHabits(habitsStats({ records, focusDays: dayKeysOf(focusStarts), now }));
+      setHabits(habitsStats({ records, focusDays: dayKeysOf(focusStarts), now, language }));
     })();
     return () => { cancelled = true; };
-  }, []));
+  }, [language]));
 
   const changePeriod = (next: StatsPeriod) => {
     if (next === period) return;

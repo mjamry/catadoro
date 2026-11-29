@@ -1,6 +1,10 @@
 // All user settings in one place (#75): defaults, limits and how stored values are cleaned.
-// Pure, so it is unit tested; the store lives in state/Settings.ts.
-// Same limit as CatNameMaxLength in mood.ts (checked by a test); no value imports, so node can run the tests.
+// Pure (only pure imports, with .ts), so it is unit tested; the store lives in state/Settings.ts.
+import type { Language } from './i18n/language';
+import { dictionaries } from './i18n/dictionaries.ts';
+import { translate } from './i18n/translate.ts';
+
+// Same limit as CatNameMaxLength in mood.ts (checked by a test).
 export const CatNameMax = 20;
 
 export const SoundIds = [
@@ -27,6 +31,10 @@ export type CoatId = typeof CoatIds[number];
 export const ThemeIds = ['light', 'night', 'system'] as const;
 export type ThemeId = typeof ThemeIds[number];
 
+// App language (#129): System follows the phone (Polish on a Polish phone, English otherwise).
+export const LanguageSettings = ['system', 'pl', 'en'] as const;
+export type LanguageSettingId = typeof LanguageSettings[number];
+
 export type Settings = {
   work: number;
   shortBreak: number;
@@ -45,6 +53,7 @@ export type Settings = {
   coat: CoatId;
   // The animated cat (#100), switched on from the Debug screen until it has been seen on a phone.
   animatedCat: boolean;
+  language: LanguageSettingId;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -62,6 +71,7 @@ export const DefaultSettings: Settings = {
   theme: 'light',
   coat: 'classic',
   animatedCat: false,
+  language: 'system',
 };
 
 export const Limits = {
@@ -100,6 +110,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
     coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
     animatedCat: r.animatedCat === true || r.animatedCat === 'true',
+    language: (LanguageSettings as readonly unknown[]).includes(r.language) ? (r.language as LanguageSettingId) : DefaultSettings.language,
   };
 };
 
@@ -119,6 +130,8 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   theme: 'catadoro_theme',
   coat: 'catadoro_coat',
   animatedCat: 'catadoro_animated_cat',
+  // Never stored before #129, so nothing is migrated.
+  language: 'catadoro_language',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).
@@ -138,8 +151,12 @@ export const NoVibrationSuffix = '_novibrate';
 export const alertChannelId = (sound: SoundId, vibrate: boolean): string =>
   vibrate ? sound : `${sound}${NoVibrationSuffix}`;
 
-// Display name in the sound picker: "Sound 1" … "Sound 7".
-export const soundName = (sound: SoundId): string => `Sound ${SoundIds.indexOf(sound) + 1}`;
+// Number of the sound in the picker: 1 … 7.
+export const soundNumber = (sound: SoundId): number => SoundIds.indexOf(sound) + 1;
+
+// Display name: "Sound 1" … "Sound 7" ("Dźwięk 1" … in Polish, #129). English by default.
+export const soundName = (sound: SoundId, language: Language = 'en'): string =>
+  translate(dictionaries[language]['settings.sound.name'], language, { number: soundNumber(sound) });
 
 // What to tell Android's colour scheme for each theme choice: 'auto' = follow the phone.
 // Never null: the native setColorScheme takes a non-null String and a null crashes the app (#118).

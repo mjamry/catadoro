@@ -4,6 +4,7 @@ import AppText from './AppText';
 import Icon from './Icon';
 import { useTheme } from '../../theme/useTheme';
 import { fonts } from '../../theme/fonts';
+import { useT } from '../../common/i18n';
 
 type StepperProps = {
   value: number;
@@ -25,6 +26,7 @@ export const clampStep = (value: number, delta: number, min: number, max: number
 // − value unit + (UI-06.3). Holding a button keeps stepping. Replaces the old sliders.
 const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperProps) => {
   const { colors, radius, spacing } = useTheme();
+  const { t } = useT();
   // The latest value is kept in a ref so a held button keeps counting from where it is.
   const current = useRef(value);
   current.current = value;
@@ -66,7 +68,7 @@ const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperPr
         onPressOut={stop}
         disabled={disabled}
         accessibilityRole="button"
-        accessibilityLabel={`${delta < 0 ? 'Decrease' : 'Increase'} ${label}`}
+        accessibilityLabel={t(delta < 0 ? 'common.decrease' : 'common.increase', { label })}
         accessibilityState={{ disabled }}
         hitSlop={4}
         style={({ pressed }) => ({

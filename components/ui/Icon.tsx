@@ -23,6 +23,7 @@ import {
   Clock,
   Coffee,
   Info,
+  Languages,
   LucideIcon,
   Minus,
   Palette,
@@ -83,54 +84,13 @@ const icons = {
   trendDown: ArrowDownRight,
   trophy: Trophy,
   message: MessageSquare,
+  languages: Languages,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
 
 // Icons that read better filled (solid play/pause glyphs as in the mockups).
 const filled: Partial<Record<IconName, boolean>> = { play: true, pause: true };
-
-export const iconLabels: Record<IconName, string> = {
-  back: 'Back',
-  bell: 'Sound',
-  bug: 'Debug',
-  check: 'Done',
-  close: 'Close',
-  download: 'Download',
-  gift: 'New version',
-  refresh: 'Check for updates',
-  shield: 'Permission',
-  wrench: 'Fix',
-  cat: 'Cat',
-  chevron: 'Open',
-  checkbox: 'Not selected',
-  checkbox_check: 'Selected',
-  clock: 'Timer',
-  coffee: 'Short break',
-  color: 'Colours',
-  info: 'About',
-  minus: 'Decrease',
-  pause: 'Pause',
-  play: 'Start',
-  plus: 'Increase',
-  repeat: 'Sessions',
-  reset: 'Reset',
-  settings: 'Settings',
-  share: 'Share logs',
-  skip: 'Skip',
-  sofa: 'Long break',
-  sound: 'Sound',
-  sun: 'Screen',
-  vibrate: 'Vibrate',
-  stats: 'Statistics',
-  flame: 'Streak',
-  target: 'Sessions',
-  circleCheck: 'Completed',
-  trendUp: 'Up',
-  trendDown: 'Down',
-  trophy: 'Record',
-  message: 'Message',
-};
 
 type IconProps = {
   name: IconName;

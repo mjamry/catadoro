@@ -1,6 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import ControlButton from './ControlButton';
+import { useT } from '../../common/i18n';
 
 export const ExtendMinutes = 5;
 
@@ -24,26 +25,27 @@ type ControlBarProps = {
 const ControlBar = ({ phase, running, canExtend, onPlay, onPause, onExtend, onReset, onSkip }: ControlBarProps) => {
   const isBreak = phase === 'shortBreak' || phase === 'longBreak';
   const isFocus = phase === 'work';
-  const extendLabel = `+${ExtendMinutes} min`;
+  const { t } = useT();
+  const extendLabel = t('timer.control.extend', { minutes: ExtendMinutes });
 
   const left = isFocus
-    ? <ControlButton icon="reset" label="Reset" onPress={onReset} accessibilityLabel="Reset this focus session" />
-    : <ControlButton icon="skip" label="Skip" onPress={onSkip} accessibilityLabel={isBreak ? 'Skip the break' : 'Skip to the next phase'} />;
+    ? <ControlButton icon="reset" label={t('timer.control.reset')} onPress={onReset} accessibilityLabel={t('timer.a11y.resetFocus')} />
+    : <ControlButton icon="skip" label={t('timer.control.skip')} onPress={onSkip} accessibilityLabel={isBreak ? t('timer.a11y.skipBreak') : t('timer.a11y.skipNext')} />;
 
   const extendable = isFocus || isBreak || canExtend;
   const extendDescription = isFocus
-    ? `Add ${ExtendMinutes} minutes to the focus session`
+    ? t('timer.a11y.extendFocus', { count: ExtendMinutes })
     : isBreak
-      ? `Add ${ExtendMinutes} minutes to the break`
-      : `Add ${ExtendMinutes} more minutes`;
+      ? t('timer.a11y.extendBreak', { count: ExtendMinutes })
+      : t('timer.a11y.extendMore', { count: ExtendMinutes });
   const right = <ControlButton icon="plus" label={extendLabel} onPress={onExtend} disabled={!extendable} accessibilityLabel={extendDescription} />;
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'center', alignItems: 'flex-start' }}>
       {left}
       {running
-        ? <ControlButton icon="pause" primary onPress={onPause} accessibilityLabel="Pause" />
-        : <ControlButton icon="play" primary onPress={onPlay} accessibilityLabel="Start" />}
+        ? <ControlButton icon="pause" primary onPress={onPause} accessibilityLabel={t('timer.control.pause')} />
+        : <ControlButton icon="play" primary onPress={onPlay} accessibilityLabel={t('timer.control.start')} />}
       {right}
     </View>
   );

@@ -1,0 +1,152 @@
+// English texts: settings (#129). Keys are '<area>.<thing>'; {name} is filled in, plural entries take {count}.
+export const settingsEn = {
+  'settings.title': 'Settings',
+  'settings.unit.min': 'min',
+
+  // Timer
+  'settings.section.timer': 'Timer',
+  'settings.focus': 'Focus',
+  'settings.focus.subtitle': 'Classic is 25',
+  'settings.shortBreak': 'Short break',
+  'settings.shortBreak.subtitle': 'After each focus',
+  'settings.longBreak': 'Long break',
+  'settings.longBreak.subtitle': { one: 'After {count} session', other: 'After {count} sessions' },
+  'settings.sessions': 'Sessions',
+  'settings.sessions.subtitle': 'Before a long break',
+  'settings.sessions.label': 'Sessions before a long break',
+  'settings.dailyGoal': 'Daily goal',
+  'settings.dailyGoal.subtitle': 'Focus time per day',
+
+  // Your cat
+  'settings.section.cat': 'Your cat',
+  'settings.name': 'Name',
+  'settings.name.subtitle': 'Signs its lines',
+  'settings.name.placeholder': 'e.g. Mochi',
+  'settings.name.label': "Your cat's name",
+  'settings.coat': 'Coat',
+  'settings.coat.subtitle': 'Make it your cat',
+  'settings.coat.title': "Your cat's coat",
+  'settings.coat.sheetSubtitle': 'Tap a coat to try it. The cat on the timer changes too.',
+  'settings.coat.classic': 'Classic',
+  'settings.coat.cream_tabby': 'Cream tabby',
+  'settings.coat.orange_tabby': 'Orange tabby',
+  'settings.coat.grey_tabby': 'Grey tabby',
+  'settings.coat.brown_tabby': 'Brown tabby',
+  'settings.coat.black': 'Black',
+  'settings.coat.white': 'White',
+  'settings.coat.blue': 'Russian blue',
+  'settings.coat.tuxedo': 'Tuxedo',
+  'settings.coat.grey_white': 'Grey & white',
+  'settings.coat.ginger_white': 'Ginger & white',
+  'settings.coat.calico': 'Calico',
+  'settings.coat.tortoiseshell': 'Tortoiseshell',
+  'settings.coat.siamese': 'Siamese',
+  'settings.coat.van': 'Van',
+  'settings.coat.mask_mantle': 'Mask & mantle',
+
+  // Appearance
+  'settings.section.appearance': 'Appearance',
+  'settings.theme.light': 'Light',
+  'settings.theme.light.hint': 'Cream, always',
+  'settings.theme.night': 'Night',
+  'settings.theme.night.hint': 'Dark browns, always',
+  'settings.theme.system': 'System',
+  'settings.theme.system.hint': 'Follows your phone',
+  'settings.theme.label': '{label}. {hint}',
+
+  // Behaviour
+  'settings.section.behaviour': 'Behaviour',
+  'settings.autoStart': 'Auto-start next session',
+  'settings.autoStart.subtitle': 'Breaks and focus follow each other without a tap',
+  'settings.keepScreenOn': 'Keep screen on',
+  'settings.keepScreenOn.subtitle': 'While the timer runs',
+
+  // Alerts
+  'settings.section.alerts': 'Alerts',
+  'settings.sound': 'Sound',
+  'settings.sound.hint': 'Opens the sound picker',
+  'settings.sound.name': 'Sound {number}',
+  'settings.sound.title': 'Alert sound',
+  'settings.sound.sheetSubtitle': 'Tap a sound to hear it. It plays when a session ends.',
+  'settings.sound.optionHint': 'Selects and plays this sound',
+  'settings.sound.default': 'Default',
+  'settings.vibrate': 'Vibrate',
+  'settings.vibrate.subtitle': 'With the alert sound',
+  'settings.ringOnTime': 'Ring on time',
+  'settings.ringOnTime.checking': 'checking',
+  'settings.ringOnTime.hint': 'Opens the Android setting Alarms and reminders',
+
+  // App
+  'settings.section.app': 'App',
+  'settings.language': 'Language',
+  'settings.language.hint': 'Opens the language picker',
+  'settings.language.title': 'App language',
+  'settings.language.sheetSubtitle': 'Changes at once. System uses your phone language.',
+  'settings.language.system': 'System',
+  'settings.language.system.hint': 'Follows your phone',
+  'settings.language.pl': 'Polski',
+  'settings.language.en': 'English',
+
+  // Privacy
+  'settings.section.privacy': 'Privacy',
+  'settings.shareStats': 'Share anonymous usage stats',
+  'settings.shareStats.subtitle': 'Helps decide what to build next. No personal data.',
+
+  // About
+  'settings.section.about': 'About',
+  'settings.feedback': 'Send feedback',
+  'settings.feedback.subtitle': 'Tell the developer what to fix or add',
+  'settings.sendLogs': 'Send logs to the developer',
+  'settings.sendLogs.subtitle': 'Gives you a short code to quote',
+  'settings.about': 'Made so that while you work for the kitty grub, you still make time to play and rest. A happy cat means a happier you.',
+
+  // Version row (components/updates/AppVersionRow.tsx)
+  'settings.version.available': 'Version {version} is available',
+  'settings.version.availableSize': 'Version {version} is available · {size} MB',
+  'settings.version.update': 'Update',
+  'settings.version.downloaded': 'Update downloaded · restart to use it',
+  'settings.version.restart': 'Restart',
+  'settings.version.checking': 'Checking for updates…',
+  'settings.version.failed': "Couldn't check right now · tap to try again",
+  'settings.version.upToDate': 'Up to date',
+  'settings.version.updated': 'Updated {date} · tap to check',
+  'settings.version.tapToCheck': 'Tap to check for updates',
+  'settings.version.label': 'Catadoro version {version}. {status}',
+  'settings.version.hint': 'Checks for updates',
+
+  // Reports (feedback and logs sheets)
+  'settings.reports.unavailable': 'Not available in this build',
+  'settings.reports.unavailableSubtitle': 'This build does not send reports (a development build, or reporting is not set up).',
+
+  // Feedback sheet
+  'settings.feedback.sheetSubtitle': 'Something broken, confusing or missing? Tell the developer.',
+  'settings.feedback.send': 'Send',
+  'settings.feedback.placeholder': 'What happened, or what would you like?',
+  'settings.feedback.label': 'Your feedback',
+  'settings.feedback.emailPlaceholder': 'Email (optional, only to reply)',
+  'settings.feedback.emailLabel': 'Your email, optional',
+  'settings.feedback.emailInvalid': 'That does not look like an email address.',
+  'settings.feedback.attachLogs': 'Attach recent logs',
+  'settings.feedback.attachLogs.subtitle': "Helps find the cause. Your cat's name is removed.",
+  'settings.feedback.thanks': 'Thank you!',
+  'settings.feedback.sentSubtitle': 'Your feedback is on its way. If you are offline it is sent when the phone is back online.',
+  'settings.feedback.logCode': 'The log went with it. Reference code: {code}',
+
+  // Logs sent sheet
+  'settings.logs.sent': 'Logs sent',
+  'settings.logs.sentSubtitle': 'Quote this code when you report a problem, so it can be found.',
+  'settings.logs.codeLabel': 'Reference code {code}',
+  'settings.logs.sentNote': "The log has the last few hundred lines of what the app did. Your cat's name and anything that looks like an email are removed first. Offline? It is sent when the phone is back online.",
+  'settings.logs.unavailableNote': 'To look at the logs yourself, open Debug and tap share.',
+
+  // Usage stats question (components/analytics/ConsentSheet.tsx)
+  'settings.consent.title': 'Help improve Catadoro?',
+  'settings.consent.subtitle': 'Share anonymous usage stats, so I know which features help and which updates work.',
+  'settings.consent.yes': 'Share anonymous stats',
+  'settings.consent.no': 'No thanks',
+  'settings.consent.sessions': 'Sessions started, paused and finished, and their length',
+  'settings.consent.settings': 'Which settings change, and the app version',
+  'settings.consent.noName': 'No name, account, location or cat name',
+  'settings.consent.noIdentity': 'Nothing about you or your phone that identifies you',
+  'settings.consent.change': 'You can change this any time in Settings › Privacy.',
+} as const;

@@ -12,6 +12,7 @@ import StatsEmpty from './StatsEmpty';
 import HabitsSections from './HabitsSections';
 import type { HabitsStats } from '../../services/stats/habits';
 import { useTheme } from '../../theme/useTheme';
+import { useT } from '../../common/i18n';
 
 export type StatsPeriod = 'week' | 'month' | 'year';
 
@@ -22,8 +23,10 @@ export type StatsViewModel = {
   isCurrent: boolean;
   focusSeconds: number;
   deltaPercent: number | null;
-  // "last week"
+  // "focused vs. last week", shown with the change
   comparedTo: string;
+  // "focused · nothing to compare with last week", shown without it
+  nothingToCompare: string;
   streakDays: number;
   sessionsCompleted: number;
   sessionsStarted: number;
@@ -50,17 +53,17 @@ type StatsViewProps = {
   onNext: () => void;
 };
 
-const periods: SegmentedOption<StatsPeriod>[] = [
-  { key: 'week', label: 'Week' },
-  { key: 'month', label: 'Month' },
-  { key: 'year', label: 'Year' },
-];
-
 // The stats screen body: switcher, period, total, tiles and chart (UI-09).
 const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, onPrevious, onNext }: StatsViewProps) => {
   const { colors, spacing, tileTones } = useTheme();
   const insets = useSafeAreaInsets();
   const [selected, setSelected] = useState<number | null>(null);
+  const { t } = useT();
+  const periods: SegmentedOption<StatsPeriod>[] = [
+    { key: 'week', label: t('stats.period.week') },
+    { key: 'month', label: t('stats.period.month') },
+    { key: 'year', label: t('stats.period.year') },
+  ];
 
   // A bar selected in one week means nothing in the next.
   useEffect(() => setSelected(null), [model?.label]);
@@ -68,7 +71,7 @@ const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, 
   return (
     <View style={{ flex: 1, backgroundColor: colors.background, paddingTop: Constants.statusBarHeight + spacing.s }}>
       <View style={{ paddingHorizontal: spacing.s }}>
-        <ScreenHeader title="Your stats" onBack={onBack} />
+        <ScreenHeader title={t('stats.title')} onBack={onBack} />
       </View>
       {!hasHistory ? (
         <StatsEmpty />
@@ -81,14 +84,14 @@ const StatsView = ({ period, model, habits, hasHistory, onBack, onPeriodChange, 
                 <PeriodNav label={model.label} onPrevious={onPrevious} onNext={onNext} nextDisabled={model.isCurrent} />
               </View>
               <View style={{ marginTop: spacing.s }}>
-                <HeroTotal focusSeconds={model.focusSeconds} deltaPercent={model.deltaPercent} comparedTo={model.comparedTo} />
+                <HeroTotal focusSeconds={model.focusSeconds} deltaPercent={model.deltaPercent} comparedTo={model.comparedTo} nothingToCompare={model.nothingToCompare} />
               </View>
               <View style={{ marginTop: spacing.xl }}>
                 <StatTiles>
-                  <StatTile icon="flame" iconColor={colors.accent} label="Streak" value={String(model.streakDays)} suffix={model.streakDays === 1 ? 'day' : 'days'} />
-                  <StatTile icon="target" iconColor={colors.accent} label="Sessions" value={String(model.sessionsCompleted)} suffix={`/ ${model.sessionsStarted} started`} />
-                  <StatTile icon="circleCheck" iconColor={colors.accent} label="Completed" value={model.completedPercent === null ? '–' : String(model.completedPercent)} suffix={model.completedPercent === null ? undefined : '%'} />
-                  <StatTile icon="coffee" iconColor={tileTones.break.icon} label="Breaks taken" value={String(model.breaksTaken)} suffix={`of ${model.breaksOffered}`} />
+                  <StatTile icon="flame" iconColor={colors.accent} label={t('stats.tile.streak')} value={String(model.streakDays)} suffix={t('stats.tile.streakUnit', { count: model.streakDays })} />
+                  <StatTile icon="target" iconColor={colors.accent} label={t('stats.tile.sessions')} value={String(model.sessionsCompleted)} suffix={t('stats.tile.sessionsOf', { count: model.sessionsStarted })} />
+                  <StatTile icon="circleCheck" iconColor={colors.accent} label={t('stats.tile.completed')} value={model.completedPercent === null ? '–' : String(model.completedPercent)} suffix={model.completedPercent === null ? undefined : '%'} />
+                  <StatTile icon="coffee" iconColor={tileTones.break.icon} label={t('stats.tile.breaks')} value={String(model.breaksTaken)} suffix={t('stats.tile.breaksOf', { count: model.breaksOffered })} />
                 </StatTiles>
               </View>
               <View style={{ marginTop: spacing.l }}>

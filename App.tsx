@@ -31,6 +31,7 @@ import UpdateSheet from './components/updates/UpdateSheet';
 import ForcedUpdate from './components/updates/ForcedUpdate';
 import { UpdateChannelId } from './components/updates/updateFlow';
 import { alertChannelId, soundName } from './common/settings';
+import { currentLanguage, t, useT } from './common/i18n';
 
 // First, so errors during start-up are reported too (#106).
 initCrashReporting();
@@ -42,14 +43,14 @@ function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
   // Two channels per sound (#84): the original id vibrates, the _novibrate variant doesn't.
   ChannelIds.forEach((channelId) => {
     output.push(Notifications.setNotificationChannelAsync(channelId, {
-      name: soundName(channelId),
+      name: soundName(channelId, currentLanguage()),
       importance: Notifications.AndroidImportance.HIGH,
       sound: `${channelId}.wav`,
       vibrationPattern: [0, 255, 255, 255, 0, 250],
       lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
     }));
     output.push(Notifications.setNotificationChannelAsync(alertChannelId(channelId, false), {
-      name: `${soundName(channelId)} (no vibration)`,
+      name: t('notify.channel.noVibration', { sound: soundName(channelId, currentLanguage()) }),
       importance: Notifications.AndroidImportance.HIGH,
       sound: `${channelId}.wav`,
       enableVibrate: false,
@@ -59,7 +60,7 @@ function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
 
   // Quiet channel for "update ready" (#108).
   output.push(Notifications.setNotificationChannelAsync(UpdateChannelId, {
-    name: 'App updates',
+    name: t('notify.channel.updates'),
     importance: Notifications.AndroidImportance.DEFAULT,
   }));
 
@@ -106,6 +107,15 @@ function AppContent() {
     prepareNotificationsAsync();
     track({ name: 'app.open' });
   }, []);
+
+  // Channel names show in Android's notification settings: renamed when the app language changes (#129).
+  const { language } = useT();
+  const channelsLanguage = React.useRef(language);
+  React.useEffect(() => {
+    if (channelsLanguage.current === language || Platform.OS !== 'android') return;
+    channelsLanguage.current = language;
+    Promise.all(PrepareNotificationChannels()).catch(err => log.warning('Notification channels not renamed', err?.message));
+  }, [language]);
 
   return (
     <>

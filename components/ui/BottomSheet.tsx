@@ -5,6 +5,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AppText from './AppText';
 import { useTheme } from '../../theme/useTheme';
+import { useT } from '../../common/i18n';
 import { measureAnimation } from '../../services/crashReporting';
 
 type BottomSheetProps = {
@@ -19,8 +20,9 @@ type BottomSheetProps = {
 };
 
 // Slide-up sheet over a dimmed screen (UI-07.1). Closes on Done, a tap on the scrim, or the back button.
-const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 'Done', footer }: BottomSheetProps) => {
+const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel, footer }: BottomSheetProps) => {
   const { colors, radius, spacing } = useTheme();
+  const { t } = useT();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   // Stays mounted until the closing slide has finished.
@@ -50,7 +52,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
   return (
     <Modal transparent visible statusBarTranslucent navigationBarTranslucent animationType="none" onRequestClose={onClose}>
       <Animated.View style={[{ flex: 1, backgroundColor: 'rgba(43,30,22,0.45)' }, scrimStyle]}>
-        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" accessibilityRole="button" />
+        <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel={t('common.close')} accessibilityRole="button" />
       </Animated.View>
       <Animated.View
         accessibilityViewIsModal
@@ -90,7 +92,7 @@ const BottomSheet = ({ visible, onClose, title, subtitle, children, doneLabel = 
             opacity: pressed ? 0.85 : 1,
           })}
         >
-          <AppText variant="bodyStrong" style={{ color: colors.surface, fontSize: 18 }}>{doneLabel}</AppText>
+          <AppText variant="bodyStrong" style={{ color: colors.surface, fontSize: 18 }}>{doneLabel ?? t('common.done')}</AppText>
         </Pressable>}
       </Animated.View>
     </Modal>
