@@ -23,6 +23,8 @@ import { breakColors, lightColors, nightBreakColors, nightColors } from '../them
 import { NavigationProps } from './RootScreenParams';
 import ErrorBoundary from '../ErrorBoundary';
 import { getCatLine, getMood, moodFace } from '../common/mood';
+import { lineMoodOf } from '../common/catLines';
+import { useCatLineIndex } from '../state/CatLines';
 import UpdateCard from '../components/updates/UpdateCard';
 import UpdatedToast from '../components/updates/UpdatedToast';
 import { useAppUpdateStore } from '../state/AppUpdate';
@@ -94,7 +96,9 @@ const TimerScreen = () => {
   const moodInput = { phase, nextPhase, isPaused, progress, completedFocus: info.completedFocus };
   const mood = getMood(moodInput);
   const face = moodFace[mood];
-  const catLine = getCatLine(moodInput, catName, language);
+  // A new line from the mood's pool each time the mood changes (#128).
+  const lineIndex = useCatLineIndex(lineMoodOf(moodInput, mood));
+  const catLine = getCatLine(moodInput, catName, language, lineIndex);
   // Right after a phase ran out on its own, "+5 min" continues it (#80); Reset and Skip clear this.
   const canExtend = phase === 'idle' && phaseEnded;
 
