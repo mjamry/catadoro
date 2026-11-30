@@ -25,8 +25,12 @@ const releaseName = () => {
   return `${appId}@${Constants.expoConfig?.version ?? 'unknown'}`;
 };
 
+let started = false;
+
 export const initCrashReporting = () => {
-  if (!crashReportingEnabled) return;
+  // Started from index.js before the app code loads (#133); once is enough.
+  if (!crashReportingEnabled || started) return;
+  started = true;
 
   const update = getUpdateInfo();
   Sentry.init({
@@ -125,6 +129,17 @@ export const sendFeedback = ({ message, email, withLogs }: FeedbackInput): Feedb
     code ? { attachments: [logAttachment(code)] } : undefined,
   );
   return { ok: true, code };
+};
+
+// An OTA update that failed to start, or another expo-updates error (#133).
+export const reportUpdateProblem = (message: string, extra: Record<string, string>) => {
+  if (!crashReportingEnabled) return;
+  Sentry.withScope(scope => {
+    scope.setLevel('warning');
+    scope.setTag('area', 'updates');
+    scope.setExtras(extra);
+    Sentry.captureMessage(message);
+  });
 };
 
 export const reportError = (error: unknown, context?: Record<string, unknown>) => {
