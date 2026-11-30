@@ -3,8 +3,8 @@ import { colorSchemeOverride } from '../common/settings';
 import { useSettingsStore } from '../state/Settings';
 
 // Keeps Android's own light/dark mode in step with the theme setting (#91).
-// The app config pins Android to light (changing it would need a new APK), so System would never
-// see a dark phone; setColorScheme overrides that from JS, and null hands the choice back to the phone.
+// Android starts in the phone's own mode (userInterfaceStyle "automatic", #94); setColorScheme then
+// forces Light or Night from JS, and 'auto' hands the choice back to the phone.
 export const syncColorScheme = () => {
   const apply = (theme: Parameters<typeof colorSchemeOverride>[0]) => {
     try {
