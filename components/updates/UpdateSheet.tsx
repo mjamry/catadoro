@@ -12,7 +12,7 @@ import { cancelDownload } from '../../services/updates/apkInstaller';
 import { SheetStep, installDownloaded, nextStepFor, openPermissionAndDownload, startDownload } from './updateFlow';
 import { track } from '../../services/analytics/analytics';
 import { runningVersion } from '../../services/updates/versionCheck';
-import { useT } from '../../common/i18n';
+import { useT, formatNumber } from '../../common/i18n';
 
 const Tile = ({ icon }: { icon: IconName }) => {
   const { radius, spacing, tileTones } = useTheme();
@@ -56,7 +56,7 @@ const UpdateSheet = () => {
   const { colors, radius, spacing, tileTones } = useTheme();
   const visible = useUpdatePromptsStore(s => s.sheetVisible);
   const hideSheet = useUpdatePromptsStore(s => s.hideSheet);
-  const { t } = useT();
+  const { t, language } = useT();
   const { file, download, status } = useAppUpdateStore();
   const [step, setStep] = useState<SheetStep>('whatsNew');
   // Downloads only start on a tap, so instead of a Wi-Fi-only setting the sheet says when it would use mobile data.
@@ -145,7 +145,7 @@ const UpdateSheet = () => {
   if (step === 'downloading' || step === 'failed') {
     const failed = step === 'failed';
     const percent = Math.round(download.progress * 100);
-    const doneMb = file.sizeMb ? (file.sizeMb * download.progress).toFixed(1) : null;
+    const doneMb = file.sizeMb ? formatNumber(file.sizeMb * download.progress, language, 1, true) : null;
     return (
       <BottomSheet
         visible={visible}
@@ -171,7 +171,7 @@ const UpdateSheet = () => {
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: spacing.s }}>
               <AppText variant="caption" tone="muted">
                 <AppText variant="bodyStrong">{percent}%</AppText>
-                {doneMb ? `  ${t('update.download.progress', { done: doneMb, size: file.sizeMb })}` : ''}
+                {doneMb ? `  ${t('update.download.progress', { done: doneMb, size: formatNumber(file.sizeMb, language) })}` : ''}
               </AppText>
             </View>
           </View>
@@ -209,11 +209,11 @@ const UpdateSheet = () => {
         </View>
       )}
       <AppText variant="caption" tone="muted" align="center" style={{ marginTop: spacing.m }}>
-        {file.sizeMb ? t('update.sheet.keepsWithSize', { size: file.sizeMb }) : t('update.sheet.keeps')}
+        {file.sizeMb ? t('update.sheet.keepsWithSize', { size: formatNumber(file.sizeMb, language) }) : t('update.sheet.keeps')}
       </AppText>
       {onMobileData && !downloaded && (
         <AppText variant="caption" tone="accent" align="center" style={{ marginTop: spacing.xs }}>
-          {file.sizeMb ? t('update.sheet.mobileDataWithSize', { size: file.sizeMb }) : t('update.sheet.mobileData')}
+          {file.sizeMb ? t('update.sheet.mobileDataWithSize', { size: formatNumber(file.sizeMb, language) }) : t('update.sheet.mobileData')}
         </AppText>
       )}
     </BottomSheet>
