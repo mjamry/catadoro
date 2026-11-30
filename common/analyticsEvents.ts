@@ -40,7 +40,7 @@ export type TimerAlertAttributes = {
 
 export type SettingKey =
   | 'work' | 'shortBreak' | 'longBreak' | 'sessionsPerCycle'
-  | 'keepScreenOn' | 'sound' | 'catName' | 'vibrate' | 'autoStart' | 'dailyGoalMin' | 'theme' | 'coat' | 'language' | 'dailyReminder';
+  | 'keepScreenOn' | 'sound' | 'catName' | 'vibrate' | 'autoStart' | 'dailyGoalMin' | 'theme' | 'coat' | 'language' | 'dailyReminder' | 'reminderMin';
 
 export const isPhase = (state: string | undefined): state is Phase =>
   state === 'work' || state === 'shortBreak' || state === 'longBreak';
