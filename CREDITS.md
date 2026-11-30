@@ -11,4 +11,4 @@ The app shows the required notice in Settings › About › Open-source licences
 
 All artwork (the cat, icons, splash) is our own.
 
-Still to confirm: where the 7 alert sounds (`assets/sounds`, added in #7) come from.
+The 7 alert sounds (`assets/sounds`) were found online with no known licence; they are being replaced with CC0 or own sounds (#132).
