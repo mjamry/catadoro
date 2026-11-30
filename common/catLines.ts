@@ -4,6 +4,8 @@ import type { Mood, MoodInput } from './mood.ts';
 import type { Language } from './i18n/language';
 import { catLinesEn } from './i18n/en/catLines.ts';
 import { catLinesPl } from './i18n/pl/catLines.ts';
+import { situationLinesEn } from './i18n/en/situationLines.ts';
+import { situationLinesPl } from './i18n/pl/situationLines.ts';
 
 // "Focus paused" has its own pool; it replaces the mood line while a focus is paused.
 export type LineMood = Mood | 'pausedFocus';
@@ -36,4 +38,76 @@ export const rememberLine = (recent: readonly number[], index: number, size: num
 export const lineAt = (language: Language, mood: LineMood, index: number): string => {
   const pool = catLines[language][mood];
   return pool[((index % pool.length) + pool.length) % pool.length];
+};
+
+// Situational lines (#136, FT-17.6): now and then a line that fits the moment replaces the mood line.
+export type Situation = 'morning' | 'evening' | 'firstFocus' | 'afterExtend' | 'streak';
+export const Situations: Situation[] = ['morning', 'evening', 'firstFocus', 'afterExtend', 'streak'];
+
+export type LineContext = {
+  // Local hour, 0–23.
+  hour: number;
+  // Completed focus sessions today (from the history).
+  focusToday: number;
+  // "+5 min" was the last thing that happened in the session.
+  extended: boolean;
+  // Days in a row with a completed focus.
+  streakDays: number;
+};
+
+// Which moods a situation's lines suit: morning lines don't fit a sad cat, "+5 min" lines need a running phase.
+const SituationMoods: Record<Situation, LineMood[]> = {
+  morning: ['napping', 'content', 'satisfied'],
+  evening: ['napping', 'content', 'satisfied', 'playing'],
+  firstFocus: ['content'],
+  afterExtend: ['content', 'bored', 'fedUp', 'playing'],
+  streak: ['napping', 'satisfied', 'waiting'],
+};
+
+export const StreakFrom = 3;
+// How often a fitting situation takes over the line.
+export const SituationChance = 0.35;
+
+const holds = (situation: Situation, context: LineContext): boolean => {
+  switch (situation) {
+    case 'morning': return context.hour >= 5 && context.hour < 10;
+    case 'evening': return context.hour >= 21 || context.hour < 4;
+    case 'firstFocus': return context.focusToday === 0;
+    case 'afterExtend': return context.extended;
+    case 'streak': return context.streakDays >= StreakFrom;
+  }
+};
+
+export const situationsFor = (context: LineContext, mood: LineMood): Situation[] =>
+  Situations.filter(situation => SituationMoods[situation].includes(mood) && holds(situation, context));
+
+const situationLines: Record<Language, Record<Situation, readonly string[]>> = { en: situationLinesEn, pl: situationLinesPl };
+
+export const situationPoolSize = (situation: Situation) => situationLinesEn[situation].length;
+
+// What was picked: a line from the mood's pool, or from a situation's pool.
+export type LinePick = { situation?: Situation; index: number };
+export type LinePoolKey = LineMood | Situation;
+
+export const pickLine = (
+  mood: LineMood,
+  context: LineContext,
+  recentFor: (key: LinePoolKey) => readonly number[],
+  random: () => number = Math.random,
+): LinePick => {
+  const situations = situationsFor(context, mood);
+  if (situations.length > 0 && random() < SituationChance) {
+    const situation = situations[Math.min(situations.length - 1, Math.floor(random() * situations.length))];
+    return { situation, index: pickLineIndex(situationPoolSize(situation), recentFor(situation), random) };
+  }
+  return { index: pickLineIndex(poolSize(mood), recentFor(mood), random) };
+};
+
+export const pickPoolKey = (mood: LineMood, pick: LinePick): LinePoolKey => pick.situation ?? mood;
+export const pickPoolSize = (mood: LineMood, pick: LinePick) => (pick.situation ? situationPoolSize(pick.situation) : poolSize(mood));
+
+export const lineForPick = (language: Language, mood: LineMood, pick: LinePick): string => {
+  if (!pick.situation) return lineAt(language, mood, pick.index);
+  const pool = situationLines[language][pick.situation];
+  return pool[((pick.index % pool.length) + pool.length) % pool.length];
 };
