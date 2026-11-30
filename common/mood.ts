@@ -2,7 +2,7 @@ import type { FaceName } from '../components/mascot/mascotPaths';
 import type { Phase } from './cycle';
 import type { RigMood } from './catRig';
 import type { Language } from './i18n/language';
-import { lineAt, lineMoodOf } from './catLines.ts';
+import { lineForPick, lineMoodOf, type LinePick } from './catLines.ts';
 
 // The cat's mood shows how long it has been ignored (#98):
 // fine at the start of a focus, bored in the middle, sad by the end, happy on a break.
@@ -67,9 +67,10 @@ export type CatLine = { name?: string; line: string };
 export const CatNameMaxLength = 20;
 export const cleanCatName = (name: string | null | undefined): string => (name ?? '').trim().slice(0, CatNameMaxLength);
 
-// `index` is the line picked for this mood (useCatLineIndex); 0 is each pool's original line.
-export const getCatLine = (input: MoodInput, catName?: string, language: Language = 'en', index = 0): CatLine => {
-  const line = lineAt(language, lineMoodOf(input, getMood(input)), index);
+// `pick` is the line picked for this mood (useCatLinePick): an index in the mood's pool (0 = its original line)
+// or a situational line (#136).
+export const getCatLine = (input: MoodInput, catName?: string, language: Language = 'en', pick: number | LinePick = 0): CatLine => {
+  const line = lineForPick(language, lineMoodOf(input, getMood(input)), typeof pick === 'number' ? { index: pick } : pick);
   const name = cleanCatName(catName);
   return name ? { name, line } : { line };
 };

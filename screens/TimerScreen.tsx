@@ -24,7 +24,9 @@ import { NavigationProps } from './RootScreenParams';
 import ErrorBoundary from '../ErrorBoundary';
 import { getCatLine, getMood, moodFace } from '../common/mood';
 import { lineMoodOf } from '../common/catLines';
-import { useCatLineIndex } from '../state/CatLines';
+import { useCatLinePick } from '../state/CatLines';
+import { useFocusDays } from '../state/FocusDays';
+import { useCatEventStore } from '../state/CatEvents';
 import UpdateCard from '../components/updates/UpdateCard';
 import UpdatedToast from '../components/updates/UpdatedToast';
 import { useAppUpdateStore } from '../state/AppUpdate';
@@ -89,6 +91,8 @@ const TimerScreen = () => {
     }
   });
 
+  const focusDays = useFocusDays();
+  const lastCatEvent = useCatEventStore(s => s.event?.type);
   const { phase, isPaused, nextPhase } = info;
   const inPhase = phase === 'work' || phase === 'shortBreak' || phase === 'longBreak';
   const running = inPhase && !isPaused;
@@ -96,9 +100,10 @@ const TimerScreen = () => {
   const moodInput = { phase, nextPhase, isPaused, progress, completedFocus: info.completedFocus };
   const mood = getMood(moodInput);
   const face = moodFace[mood];
-  // A new line from the mood's pool each time the mood changes (#128).
-  const lineIndex = useCatLineIndex(lineMoodOf(moodInput, mood));
-  const catLine = getCatLine(moodInput, catName, language, lineIndex);
+  // A new line each time the mood changes (#128), now and then one that fits the moment (#136).
+  const lineContext = { hour: new Date().getHours(), focusToday: focusDays.focusToday, extended: lastCatEvent === 'extend', streakDays: focusDays.streakDays };
+  const linePick = useCatLinePick(lineMoodOf(moodInput, mood), lineContext);
+  const catLine = getCatLine(moodInput, catName, language, linePick);
   // Right after a phase ran out on its own, "+5 min" continues it (#80); Reset and Skip clear this.
   const canExtend = phase === 'idle' && phaseEnded;
 
