@@ -25,6 +25,7 @@ import StatsScreen from './screens/StatsScreen';
 import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, registerNavigation, reportError, wrapRoot } from './services/crashReporting';
 import { initAnalytics, track } from './services/analytics/analytics';
+import { reportUpdateHealth } from './services/updateHealth';
 import ConsentSheet from './components/analytics/ConsentSheet';
 import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 import UpdateSheet from './components/updates/UpdateSheet';
@@ -34,7 +35,7 @@ import { alertChannelId, soundName } from './common/settings';
 import { initDailyReminder, ReminderChannelId } from './services/dailyReminder';
 import { currentLanguage, t, useT } from './common/i18n';
 
-// First, so errors during start-up are reported too (#106).
+// Already started in index.js before the app code loaded (#133); kept for safety, it runs once.
 initCrashReporting();
 // Anonymous usage stats, off until the user agrees (#109).
 initAnalytics();
@@ -114,6 +115,8 @@ function AppContent() {
     // The daily reminder (#58) needs its channel first.
     prepareNotificationsAsync().finally(initDailyReminder);
     track({ name: 'app.open' });
+    // A rolled-back OTA update or other expo-updates errors go to Sentry once (#133).
+    reportUpdateHealth().catch(() => undefined);
   }, []);
 
   // Channel names show in Android's notification settings: renamed when the app language changes (#129).
