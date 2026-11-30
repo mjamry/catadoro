@@ -11,12 +11,9 @@ export default {
   },
   "orientation": "portrait",
   "icon": "./assets/catadoro_icon.png",
-  "userInterfaceStyle": "light",
-  "splash": {
-    "image": "./assets/catadoro_loading_screen.png",
-    "resizeMode": "contain",
-    "backgroundColor": "#ffffff"
-  },
+  // Android follows the phone's light/dark mode until JS applies the theme setting (theme/colorScheme.ts),
+  // so the splash can use its dark version (#94).
+  "userInterfaceStyle": "automatic",
   "assetBundlePatterns": [
     "**/*"
   ],
@@ -73,6 +70,22 @@ export default {
       }
     ],
     "expo-secure-store",
+    // Splash (UI-11.3, #94): the cat on Cream, or the Night cat when Android is in dark mode.
+    // Android 12+ cuts the image to a circle of 2/3 its width, so the cat sits inside it; the images are
+    // transparent, the colour comes from backgroundColor. Native config: ships with the next APK.
+    [
+      "expo-splash-screen",
+      {
+        "image": "./assets/splash.png",
+        "imageWidth": 240,
+        "resizeMode": "contain",
+        "backgroundColor": "#FFF4E6",
+        "dark": {
+          "image": "./assets/splash-dark.png",
+          "backgroundColor": "#1E1714"
+        }
+      }
+    ],
     // Org and project come from SENTRY_ORG / SENTRY_PROJECT, so the runtime fingerprint doesn't depend on them (#106).
     "@sentry/react-native"
   ],
