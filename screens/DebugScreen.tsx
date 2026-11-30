@@ -20,6 +20,9 @@ import { useNavigation } from '@react-navigation/native';
 import { NavigationProps } from './RootScreenParams';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { applyLatestUpdate, getUpdateInfo } from '../common/updateInfo';
+import * as Updates from 'expo-updates';
+import { readUpdateLog } from '../services/updateHealth';
+import { describeEntry } from '../common/updateHealth';
 import Constants from 'expo-constants';
 import * as Application from 'expo-application';
 import { crashReportingEnabled, nativeTestCrash, sendTestError } from '../services/crashReporting';
@@ -187,6 +190,12 @@ const DebugScreen = () => {
   const [updateStatus, setUpdateStatus] = useState('');
 
   // Lets a tester pull a fresh OTA update without restarting the app twice (#105).
+  const [updateLog, setUpdateLog] = useState<string[]>([]);
+  const showUpdateLog = async () => {
+    const entries = await readUpdateLog();
+    setUpdateLog(entries.length ? entries.slice(-15).map(describeEntry) : ['No expo-updates log entries']);
+  };
+
   const checkForUpdate = async () => {
     setUpdateStatus('Checking…');
     try {
@@ -244,6 +253,10 @@ const DebugScreen = () => {
           <Text>{`Updates ${update.enabled ? 'on' : 'off (dev)'} · channel ${update.channel}`}</Text>
           <Text>{`Runtime ${update.runtime}`}</Text>
           <Text>{update.isEmbedded ? 'Running the bundle built into the APK' : `Update ${update.updateId} · ${update.createdAt?.toLocaleString()}`}</Text>
+          {/* A failed OTA falls back to the APK bundle quietly; this shows why (#133). */}
+          <Text>{Updates.isEmergencyLaunch ? `Emergency launch: ${Updates.emergencyLaunchReason ?? 'unknown reason'}` : 'Normal launch'}</Text>
+          {update.enabled && <Button title="Show expo-updates log (7 days)" onPress={showUpdateLog} />}
+          {updateLog.map((line, i) => <Text key={i} style={{ fontSize: 11 }}>{line}</Text>)}
           {update.enabled && <Button title="Check for update now" onPress={checkForUpdate} />}
           {updateStatus !== '' && <Text>{updateStatus}</Text>}
           <Text>{`Crash reports ${crashReportingEnabled ? 'on' : 'off (dev build or no DSN)'}`}</Text>
