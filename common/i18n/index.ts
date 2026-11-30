@@ -5,6 +5,7 @@ import { currentPhoneLanguage } from '../../services/phoneLanguage';
 import { appLanguage, Language } from './language';
 import { dictionaries, TextKey } from './dictionaries';
 import { Params, translate } from './translate';
+export { formatNumber } from './translate';
 
 // App language (#129). In components: `const { t, language } = useT()`, which re-renders when the
 // setting or the phone language changes. Outside React (notifications, alerts): `t()` and `currentLanguage()`.

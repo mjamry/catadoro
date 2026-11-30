@@ -33,3 +33,11 @@ export const translate = (entry: Entry | undefined, language: Language, params?:
   const form = entry[pluralCategory(language, count)] ?? entry.other;
   return fill(form, params);
 };
+
+// Numbers in the app language (#138): "42.5" in English, "42,5" in Polish. By hand, not Intl.NumberFormat,
+// so it is the same in Node tests and on every phone. `fixed` keeps the decimals ("12.0" while downloading).
+export const formatNumber = (value: number, language: Language, decimals = 1, fixed = false): string => {
+  if (!Number.isFinite(value)) return '';
+  const text = fixed ? value.toFixed(decimals) : String(Number(value.toFixed(decimals)));
+  return language === 'pl' ? text.replace('.', ',') : text;
+};

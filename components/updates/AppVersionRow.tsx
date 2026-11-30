@@ -10,7 +10,7 @@ import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { checkForNewVersion } from '../../services/updates/versionCheck';
 import { getUpdateInfo } from '../../common/updateInfo';
 import { track } from '../../services/analytics/analytics';
-import { Language, dateLocale, useT } from '../../common/i18n';
+import { Language, dateLocale, useT, formatNumber } from '../../common/i18n';
 
 type CheckState = 'idle' | 'checking' | 'upToDate' | 'restartReady' | 'failed';
 
@@ -70,7 +70,7 @@ const AppVersionRow = ({ onTap }: { onTap?: () => void }) => {
   let trailing: React.ReactNode = null;
   if (newApk) {
     subtitle = newApk.sizeMb
-      ? t('settings.version.availableSize', { version: newApk.latestVersion, size: newApk.sizeMb })
+      ? t('settings.version.availableSize', { version: newApk.latestVersion, size: formatNumber(newApk.sizeMb, language) })
       : t('settings.version.available', { version: newApk.latestVersion });
     trailing = <PillButton title={t('settings.version.update')} onPress={openSheet} />;
   } else if (state === 'restartReady') {
