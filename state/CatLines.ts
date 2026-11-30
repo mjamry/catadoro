@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import Storage from 'expo-sqlite/kv-store';
-import { LineMood, pickLineIndex, poolSize, rememberLine } from '../common/catLines';
+import { LineContext, LineMood, LinePick, LinePoolKey, pickLine, pickPoolKey, pickPoolSize, rememberLine } from '../common/catLines';
 
-// The last lines the cat said per mood (#128), kept on the phone so a restart doesn't repeat them.
+// The last lines the cat said per mood and per situation (#128, #136), kept on the phone so a restart
+// doesn't repeat them.
 type CatLinesStore = {
-  recent: Partial<Record<LineMood, number[]>>;
-  pick: (mood: LineMood) => number;
+  recent: Partial<Record<LinePoolKey, number[]>>;
+  pick: (mood: LineMood, context: LineContext) => LinePick;
 };
 
 const syncStorage = {
@@ -22,12 +23,12 @@ export const useCatLinesStore = create<CatLinesStore>()(
   persist(
     (set, get) => ({
       recent: {},
-      pick: (mood) => {
-        const size = poolSize(mood);
-        const recent = get().recent[mood] ?? [];
-        const index = pickLineIndex(size, recent);
-        set({ recent: { ...get().recent, [mood]: rememberLine(recent, index, size) } });
-        return index;
+      pick: (mood, context) => {
+        const recent = get().recent;
+        const picked = pickLine(mood, context, key => recent[key] ?? []);
+        const key = pickPoolKey(mood, picked);
+        set({ recent: { ...recent, [key]: rememberLine(recent[key] ?? [], picked.index, pickPoolSize(mood, picked)) } });
+        return picked;
       },
     }),
     {
@@ -39,11 +40,12 @@ export const useCatLinesStore = create<CatLinesStore>()(
   ),
 );
 
-// The line for the current mood: picked once when the mood changes, the same on every re-render.
-export const useCatLineIndex = (mood: LineMood): number => {
-  const picked = useRef<{ mood: LineMood; index: number } | null>(null);
+// The line for the current mood: picked once when the mood changes (with the situation of that moment),
+// the same on every re-render.
+export const useCatLinePick = (mood: LineMood, context: LineContext): LinePick => {
+  const picked = useRef<{ mood: LineMood; pick: LinePick } | null>(null);
   if (picked.current?.mood !== mood) {
-    picked.current = { mood, index: useCatLinesStore.getState().pick(mood) };
+    picked.current = { mood, pick: useCatLinesStore.getState().pick(mood, context) };
   }
-  return picked.current.index;
+  return picked.current.pick;
 };
