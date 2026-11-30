@@ -13,6 +13,8 @@ type StepperProps = {
   max: number;
   step?: number;
   unit?: string;
+  // Shown instead of the plain number, e.g. a time "8:15" (#137).
+  format?: (value: number) => string;
   // Spoken name, e.g. "Focus".
   label: string;
 };
@@ -24,7 +26,8 @@ export const clampStep = (value: number, delta: number, min: number, max: number
   Math.min(max, Math.max(min, value + delta));
 
 // − value unit + (UI-06.3). Holding a button keeps stepping. Replaces the old sliders.
-const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperProps) => {
+const Stepper = ({ value, onChange, min, max, step = 1, unit, format, label }: StepperProps) => {
+  const shown = format ? format(value) : String(value);
   const { colors, radius, spacing } = useTheme();
   const { t } = useT();
   // The latest value is kept in a ref so a held button keeps counting from where it is.
@@ -101,12 +104,12 @@ const Stepper = ({ value, onChange, min, max, step = 1, unit, label }: StepperPr
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={label}
-        accessibilityValue={{ text: `${value}${unit ? ' ' + unit : ''}` }}
+        accessibilityValue={{ text: `${shown}${unit ? ' ' + unit : ''}` }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={e => change(e.nativeEvent.actionName === 'increment' ? step : -step)}
         style={{ minWidth: 48, flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center' }}
       >
-        <AppText style={{ fontFamily: fonts.displayRegular, fontSize: 19, lineHeight: 26 }}>{value}</AppText>
+        <AppText style={{ fontFamily: fonts.displayRegular, fontSize: 19, lineHeight: 26 }}>{shown}</AppText>
         {unit && <AppText variant="caption" tone="muted" style={{ marginLeft: 3 }}>{unit}</AppText>}
       </View>
       {button(step)}

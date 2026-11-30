@@ -49,8 +49,10 @@ const settingsSnapshot = () => ({
   coat: useAppSettingsStore.getState().coat,
   language: useAppSettingsStore.getState().language,
   dailyReminder: useAppSettingsStore.getState().dailyReminder,
+  reminderMin: useAppSettingsStore.getState().reminderMin,
 });
 import { NavigationProps } from '../RootScreenParams';
+import { ReminderStepMin, reminderTimeLabel } from '../../common/reminder';
 
 // Step limits for the timer rows.
 // Ranges come from the settings rules (#75).
@@ -84,6 +86,8 @@ export const SettingsScreen = () => {
   const setVibrate = useAppSettingsStore(s => s.setVibrate);
   const dailyReminder = useAppSettingsStore(s => s.dailyReminder);
   const setDailyReminder = useAppSettingsStore(s => s.setDailyReminder);
+  const reminderMin = useAppSettingsStore(s => s.reminderMin);
+  const setReminderMin = useAppSettingsStore(s => s.setReminderMin);
   const autoStart = useAppSettingsStore(s => s.autoStart);
   const setAutoStart = useAppSettingsStore(s => s.setAutoStart);
   const dailyGoalMin = useAppSettingsStore(s => s.dailyGoalMin);
@@ -246,9 +250,16 @@ export const SettingsScreen = () => {
             <ListRow
               icon="sun"
               title={t('settings.dailyReminder')}
-              subtitle={t('settings.dailyReminder.subtitle', { time: '8:00' })}
+              subtitle={t('settings.dailyReminder.subtitle')}
               trailing={<Toggle label={t('settings.dailyReminder')} value={dailyReminder} onChange={setDailyReminder} />}
             />
+            {dailyReminder ? (
+              <ListRow
+                icon="clock"
+                title={t('settings.reminderTime')}
+                trailing={<Stepper label={t('settings.reminderTime')} value={reminderMin} onChange={setReminderMin} min={0} max={24 * 60 - ReminderStepMin} step={ReminderStepMin} format={reminderTimeLabel} />}
+              />
+            ) : null}
             {Platform.OS === 'android' ? (
               <ListRow
                 icon="clock"

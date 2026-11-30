@@ -3,6 +3,7 @@
 import type { Language } from './i18n/language';
 import { dictionaries } from './i18n/dictionaries.ts';
 import { translate } from './i18n/translate.ts';
+import { clampReminderMin, DefaultReminderMin } from './reminder.ts';
 
 // Same limit as CatNameMaxLength in mood.ts (checked by a test).
 export const CatNameMax = 20;
@@ -56,6 +57,8 @@ export type Settings = {
   language: LanguageSettingId;
   // A morning nudge from the cat at 8:00 (#58), off unless switched on.
   dailyReminder: boolean;
+  // When it comes, in minutes after midnight, on a 15-minute grid (#137).
+  reminderMin: number;
 };
 
 // Classic pomodoro: 25 / 5 / 15, long break after 4.
@@ -75,6 +78,7 @@ export const DefaultSettings: Settings = {
   animatedCat: false,
   language: 'system',
   dailyReminder: false,
+  reminderMin: DefaultReminderMin,
 };
 
 export const Limits = {
@@ -114,6 +118,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
     animatedCat: r.animatedCat === true || r.animatedCat === 'true',
     dailyReminder: r.dailyReminder === true || r.dailyReminder === 'true',
+    reminderMin: r.reminderMin === undefined ? DefaultReminderMin : clampReminderMin(r.reminderMin),
     language: (LanguageSettings as readonly unknown[]).includes(r.language) ? (r.language as LanguageSettingId) : DefaultSettings.language,
   };
 };
@@ -137,6 +142,7 @@ export const LegacyKeys: Record<keyof Settings, string> = {
   // Never stored before #129, so nothing is migrated.
   language: 'catadoro_language',
   dailyReminder: 'catadoro_daily_reminder',
+  reminderMin: 'catadoro_reminder_min',
 };
 
 // Settings from the old keys; only keys that were actually stored count (null = never set).

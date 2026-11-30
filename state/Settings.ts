@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import Storage from 'expo-sqlite/kv-store';
 import * as SecureStore from 'expo-secure-store';
 import { CatNameMax, DefaultSettings, LegacyKeys, Settings, SoundId, ThemeId, LanguageSettingId, CoatId, clampSetting, migrateLegacy, sanitizeSettings } from '../common/settings';
+import { clampReminderMin } from '../common/reminder';
 
 // All user settings in one persisted store (#75), in the app's SQLite key-value store.
 // Reads are synchronous, so settings are there before the first screen renders.
@@ -27,6 +28,7 @@ type SettingsStore = Settings & {
   setAnimatedCat: (value: boolean) => void;
   setLanguage: (value: LanguageSettingId) => void;
   setDailyReminder: (value: boolean) => void;
+  setReminderMin: (value: number) => void;
 };
 
 const syncStorage = {
@@ -65,13 +67,14 @@ export const useSettingsStore = create<SettingsStore>()(
       setAnimatedCat: (value) => set({ animatedCat: value }),
       setLanguage: (value) => set({ language: value }),
       setDailyReminder: (value) => set({ dailyReminder: value }),
+      setReminderMin: (value) => set({ reminderMin: clampReminderMin(value) }),
     }),
     {
       name: StorageKey,
       version: 1,
       storage: createJSONStorage(() => syncStorage),
-      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder }) =>
-        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder }),
+      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }) =>
+        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }),
       // Whatever is stored is cleaned on the way in (ranges, unknown sounds, long names).
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted as Partial<Settings>) }),
     },
