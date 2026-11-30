@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // One command to publish an OTA update (#135):
-//   yarn ota --message "1.6.4: what is in it" [--channel uat] [--rollout 20] [--end-rollout] [--dry-run]
+//   node scripts/publish-ota.mjs --message "1.6.4: what is in it" [--channel uat] [--rollout 20] [--end-rollout] [--dry-run]
 // Bump the version in its own commit first. The script then
 //   1. stashes local changes to tracked files (e.g. the DEV tweak in common/Hooks.ts) so they never ship,
 //   2. runs the type check, tests and lint,
@@ -8,6 +8,13 @@
 //   4. publishes the Android update (retrying once when the Windows bundler crashes),
 //   5. puts the stashed changes back, whatever happened.
 import { spawnSync } from 'node:child_process';
+
+// Not through `yarn`/`npm run`: under a package-manager script Expo's fingerprint leaves out the app config,
+// so the runtime comes out different from the APK's and the update could never reach phones (#135).
+if (process.env.npm_lifecycle_event) {
+  console.error('\n✖ Run this with node directly: node scripts/publish-ota.mjs --message "..."');
+  process.exit(1);
+}
 
 const BuildTypes = { uat: 'TEST', production: 'PROD', preview: 'DEV', development: 'DEV' };
 // Windows access violation in the bundler: worth one more try.
@@ -43,7 +50,10 @@ if (rollout !== undefined && !(Number(rollout) >= 1 && Number(rollout) <= 100)) 
   process.exit(1);
 }
 
-const env = { ...process.env, EXPO_PUBLIC_BUILD_TYPE: buildType };
+// Started through `yarn ota`, the process carries yarn's npm_* variables; they change the Expo config the
+// fingerprint is computed from, so the runtime would differ from the APK's. Expo commands get a clean env.
+const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !/^(npm_|YARN_|INIT_CWD$|PROJECT_CWD$|NODE_OPTIONS$)/i.test(key)));
+env.EXPO_PUBLIC_BUILD_TYPE = buildType;
 const run = (command, { capture = false } = {}) => {
   console.log(`\n› ${command}`);
   const result = spawnSync(command, { shell: true, env, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', maxBuffer: 64 * 1024 * 1024 });
@@ -79,7 +89,9 @@ const publish = () => {
   const builds = run(`npx eas build:list --channel ${channel} --platform android --status finished --limit 1 --json --non-interactive`, { capture: true });
   let apkRuntime;
   try {
-    const list = JSON.parse(builds.out.slice(builds.out.indexOf('[')));
+    // The JSON array starts on its own line; warnings before it can contain "[" too.
+    const start = builds.out.search(/^\[/m);
+    const list = JSON.parse(builds.out.slice(start));
     apkRuntime = list[0]?.runtime?.version ?? list[0]?.runtimeVersion;
     console.log(`APK ${list[0]?.appVersion ?? '?'} runtime ${apkRuntime}`);
   } catch {
