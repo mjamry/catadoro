@@ -58,3 +58,13 @@ test('no empty texts', () => {
     }
   }
 });
+
+test('numbers use the language decimal mark (#138)', async () => {
+  const { formatNumber } = await import('../i18n/translate.ts');
+  assert.equal(formatNumber(42.5, 'pl'), '42,5');
+  assert.equal(formatNumber(42.5, 'en'), '42.5');
+  assert.equal(formatNumber(56, 'pl'), '56');
+  assert.equal(formatNumber(56.04, 'en'), '56');
+  assert.equal(formatNumber(12, 'pl', 1, true), '12,0');
+  assert.equal(formatNumber(NaN, 'en'), '');
+});

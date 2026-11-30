@@ -9,7 +9,7 @@ import { useUpdatePromptsStore } from '../../state/UpdatePrompts';
 import { shouldShowUpdateCard } from '../../common/updatePrompt';
 import { installDownloaded } from './updateFlow';
 import { track } from '../../services/analytics/analytics';
-import { useT } from '../../common/i18n';
+import { useT, formatNumber } from '../../common/i18n';
 
 // Quiet card on the timer screen: a new version, or a finished download (#108).
 // Never during a focus session; ✕ follows the dismissal rules in common/updatePrompt.ts.
@@ -17,7 +17,7 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
   const { colors, radius, spacing, elevation, tileTones } = useTheme();
   const { status, file, download } = useAppUpdateStore();
   const { dismissal, loaded, dismissCard, showSheet } = useUpdatePromptsStore();
-  const { t } = useT();
+  const { t, language } = useT();
 
   const visible = loaded && !!file &&
     shouldShowUpdateCard({ status, latestVersion: file.latestVersion, phase, dismissal, now: Date.now() });
@@ -31,7 +31,7 @@ const UpdateCard = ({ phase }: { phase: string | undefined }) => {
   const title = ready ? t('update.card.ready') : t('update.card.title', { version: file.latestVersion });
   const subtitle = ready
     ? t('update.card.readySubtitle')
-    : file.sizeMb ? t('update.card.size', { size: file.sizeMb }) : t('update.card.newVersion');
+    : file.sizeMb ? t('update.card.size', { size: formatNumber(file.sizeMb, language) }) : t('update.card.newVersion');
 
   return (
     <View
