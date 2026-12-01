@@ -10,7 +10,8 @@ export default {
     "policy": "fingerprint"
   },
   "orientation": "portrait",
-  "icon": "./assets/catadoro_icon.png",
+  // App icon (#94): the happy cat face on white, drawn from the mascot paths by .dev/icon/build-icons.mjs.
+  "icon": "./assets/icon.png",
   // Android follows the phone's light/dark mode until JS applies the theme setting (theme/colorScheme.ts),
   // so the splash can use its dark version (#94).
   "userInterfaceStyle": "automatic",
@@ -25,7 +26,10 @@ export default {
   "backgroundColor": "#FFF4E6",
   "android": {
     "adaptiveIcon": {
-      "foregroundImage": "./assets/app_icon.png",
+      // The cat sits inside the 66 dp safe circle, so every launcher mask keeps the ears.
+      "foregroundImage": "./assets/adaptive-icon.png",
+      // Android 13+ themed icons.
+      "monochromeImage": "./assets/adaptive-icon-monochrome.png",
       "backgroundColor": "#ffffff"
     },
     "package": appIdentifier,
@@ -37,7 +41,7 @@ export default {
     ]
   },
   "web": {
-    "favicon": "./assets/app_icon.png"
+    "favicon": "./assets/favicon.png"
   },
   "extra": {
     "eas": {
