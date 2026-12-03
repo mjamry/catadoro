@@ -1,5 +1,7 @@
 import { AudioPlayer, createAudioPlayer } from 'expo-audio';
 import { NotificationChannelId } from '../state/AppNotifications';
+import { AlertSoundId, isCatSound } from '../common/settings';
+import { playPhoneSound, stopPhoneSound } from '../modules/alert-sound';
 
 // The same files the notification channels use (expo-notifications plugin in app.config.js).
 const sources: Record<NotificationChannelId, number> = {
@@ -18,11 +20,22 @@ let player: AudioPlayer | null = null;
 export const stopSoundPreview = () => {
   player?.remove();
   player = null;
+  stopPhoneSound();
 };
 
 // Plays an alert sound once (#84). A new preview stops the previous one.
-export const playSoundPreview = (channelId: NotificationChannelId) => {
+// Phone sounds (#140) play through Android; silent plays nothing.
+export const playSoundPreview = (sound: AlertSoundId, customSoundUri = '') => {
   stopSoundPreview();
+  if (sound === 'silent') return;
+  if (!isCatSound(sound)) {
+    playPhoneSound(sound === 'phone_custom' ? customSoundUri : null);
+    return;
+  }
+  playCatSound(sound);
+};
+
+const playCatSound = (channelId: NotificationChannelId) => {
   try {
     const current = createAudioPlayer(sources[channelId]);
     player = current;

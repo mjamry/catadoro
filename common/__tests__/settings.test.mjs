@@ -1,7 +1,7 @@
 // Run with: yarn test   (node --experimental-strip-types --test)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CatNameMax, DefaultSettings, alertChannelId, clampSetting, colorSchemeOverride, migrateLegacy, sanitizeSettings, soundName } from '../settings.ts';
+import { CatNameMax, DefaultSettings, alertChannelId, customChannelBase, clampSetting, colorSchemeOverride, migrateLegacy, sanitizeSettings, soundName } from '../settings.ts';
 import { CatNameMaxLength } from '../mood.ts';
 
 test('defaults are the classic 25 / 5 / 15, long break after 4', () => {
@@ -102,4 +102,34 @@ test('daily reminder is off unless switched on, also from old string values (#58
   assert.equal(sanitizeSettings({ dailyReminder: true }).dailyReminder, true);
   assert.equal(sanitizeSettings({ dailyReminder: 'true' }).dailyReminder, true);
   assert.equal(sanitizeSettings({ dailyReminder: 'yes' }).dailyReminder, false);
+});
+
+test('phone sounds (#140): default, silent and a picked sound are kept', () => {
+  assert.equal(sanitizeSettings({ notificationChannelId: 'phone_default' }).notificationChannelId, 'phone_default');
+  assert.equal(sanitizeSettings({ notificationChannelId: 'silent' }).notificationChannelId, 'silent');
+  const s = sanitizeSettings({ notificationChannelId: 'phone_custom', customSoundUri: 'content://media/internal/audio/media/42', customSoundTitle: 'Chime' });
+  assert.equal(s.notificationChannelId, 'phone_custom');
+  assert.equal(s.customSoundUri, 'content://media/internal/audio/media/42');
+  assert.equal(s.customSoundTitle, 'Chime');
+});
+
+test('a picked phone sound without its URI falls back to the phone default', () => {
+  const s = sanitizeSettings({ notificationChannelId: 'phone_custom', customSoundTitle: 'Chime' });
+  assert.equal(s.notificationChannelId, 'phone_default');
+  assert.equal(s.customSoundTitle, '');
+  assert.equal(sanitizeSettings({}).customSoundUri, '');
+});
+
+test('every alert sound has its own channel pair', () => {
+  assert.equal(alertChannelId('phone_default', true), 'catadoro_phone_default');
+  assert.equal(alertChannelId('phone_default', false), 'catadoro_phone_default_novibrate');
+  assert.equal(alertChannelId('silent', false), 'catadoro_silent_novibrate');
+  const a = alertChannelId('phone_custom', true, 'content://media/internal/audio/media/42');
+  const b = alertChannelId('phone_custom', true, 'content://media/internal/audio/media/43');
+  assert.match(a, /^catadoro_custom_[0-9a-z]+$/);
+  assert.notEqual(a, b);
+  assert.equal(a, customChannelBase('content://media/internal/audio/media/42'));
+  assert.equal(alertChannelId('phone_custom', false, 'content://media/internal/audio/media/42'), `${a}_novibrate`);
+  // No URI: the phone's default sound.
+  assert.equal(alertChannelId('phone_custom', true, ''), 'catadoro_phone_default');
 });
