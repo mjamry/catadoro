@@ -4,7 +4,7 @@ const appIdentifier = isProdBuild ? "com.codejam.catadoro" : `com.codejam.catado
 export default {
   "name": isProdBuild ? "Catadoro" : `Catadoro_${process.env.EXPO_PUBLIC_BUILD_TYPE}`,
   "slug": "Catadoro",
-  "version": "1.6.4",
+  "version": "1.7.0",
   // The runtime changes only when native code changes, so OTA updates never reach an APK they can't run on (#105).
   "runtimeVersion": {
     "policy": "fingerprint"
