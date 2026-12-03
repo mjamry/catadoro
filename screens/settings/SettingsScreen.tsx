@@ -10,7 +10,7 @@ import Stepper from '../../components/ui/Stepper';
 import Toggle from '../../components/ui/Toggle';
 import ThemeSwatches from '../../components/ui/ThemeSwatches';
 import { ListGroup, ListRow, ListValue, SectionHeader } from '../../components/ui/List';
-import SoundSheet, { soundName } from '../../components/settings/SoundSheet';
+import SoundSheet, { alertSoundName } from '../../components/settings/SoundSheet';
 import CoatSheet, { coatName } from '../../components/settings/CoatSheet';
 import LogsSentSheet from '../../components/settings/LogsSentSheet';
 import FeedbackSheet from '../../components/settings/FeedbackSheet';
@@ -82,6 +82,7 @@ export const SettingsScreen = () => {
   const catName = useAppSettingsStore(s => s.catName);
   const setCatName = useAppSettingsStore(s => s.setCatName);
   const sound = useNotificationChannelIdStore(s => s.notificationChannelId);
+  const customSoundTitle = useNotificationChannelIdStore(s => s.customSoundTitle);
   const vibrate = useAppSettingsStore(s => s.vibrate);
   const setVibrate = useAppSettingsStore(s => s.setVibrate);
   const dailyReminder = useAppSettingsStore(s => s.dailyReminder);
@@ -237,9 +238,9 @@ export const SettingsScreen = () => {
               icon="bell"
               title={t('settings.sound')}
               onPress={() => setSoundSheet(true)}
-              accessibilityLabel={t('common.labelValue', { label: t('settings.sound'), value: soundName(t, sound) })}
+              accessibilityLabel={t('common.labelValue', { label: t('settings.sound'), value: alertSoundName(t, sound, customSoundTitle) })}
               accessibilityHint={t('settings.sound.hint')}
-              trailing={<ListValue value={soundName(t, sound)} />}
+              trailing={<ListValue value={alertSoundName(t, sound, customSoundTitle)} />}
             />
             <ListRow
               icon="vibrate"

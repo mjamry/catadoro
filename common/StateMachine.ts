@@ -15,7 +15,7 @@ import { useAnalyticsStore } from '../state/Analytics';
 import useLoggerService from "../services/logger/LoggerService";
 import { useAppSettingsStore } from "../state/AppSettings";
 import { Phase, autoStartPlan, completePhase, focusNumber, resetIfNewDay, skipPhase } from "./cycle";
-import { alertChannelId } from "./settings";
+import { resolveAlertChannel } from "../services/alertChannels";
 import { PhaseRun, extendRun, finishRun, startRun } from "./history";
 import { saveRecord, updateRecord } from "../services/history/HistoryRepository";
 import { emitCatEvent } from "../state/CatEvents";
@@ -245,14 +245,19 @@ export const useStateMachine = (): IStateMachine => {
 
   const lengths = (): Record<Phase, number> => ({ work: workTime, shortBreak: shortBreakTime, longBreak: longBreakTime });
 
-  const alarm = (state: AppState, seconds: number) => Notifications.scheduleNotificationAsync({
-    content: notificationProvider.provide(state),
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      channelId: alertChannelId(notificationChannelId, useAppSettingsStore.getState().vibrate),
-      seconds,
-    },
-  });
+  // A picked phone sound whose channel is gone falls back to the phone's default sound (#140).
+  const alarm = async (state: AppState, seconds: number) => {
+    const { vibrate, customSoundUri } = useAppSettingsStore.getState();
+    const channelId = await resolveAlertChannel(notificationChannelId, vibrate, customSoundUri);
+    return Notifications.scheduleNotificationAsync({
+      content: notificationProvider.provide(state),
+      trigger: {
+        type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+        channelId,
+        seconds,
+      },
+    });
+  };
 
   const cancelChained = async () => {
     if (!chainedNotificationId.current) return;
