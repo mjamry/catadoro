@@ -15,6 +15,18 @@
 - Never commit local-only tweaks, such as the DEV "minutes count as seconds" change in `common/Hooks.ts`, `local.env` or the generated `android/` folder.
 - Push and open pull requests only when asked.
 
+## Building and publishing: only through the scripts
+
+Run both with `node` directly, not through `yarn`/`npm run`, because under a package-manager script the runtime comes out different. Bump the version in its own commit first.
+- **OTA update:** `node scripts/publish-ota.mjs --message "1.7.1: what is in it"`. It checks that the runtime matches the newest APK.
+- **APK:** `node scripts/build-apk.mjs [--wait]`. Run it with `--dry-run` first when native code or build config changed.
+  - It stashes local tweaks and runs every check.
+  - It compiles `modules/*`.
+  - It checks that `.easignore` keeps every file the runtime comes from in the upload to EAS.
+- Never start `eas build` or `eas update` by hand.
+- If a build fails anyway, find out why. Then add a check to the script so it can't happen again.
+- `.easignore` is in git. Root folders in it need a leading slash (`/android/`), or local module code is left out.
+
 ## Plan and issues: keep them up to date while working
 
 - The plan lives in `docs/redesign/` (local, not in git): `plan.html` (phases and ticket status), `ui-plan.html`, `features-plan.html`, `platform-plan.html` (tasks per ticket), `issues.md` (issue drafts).
