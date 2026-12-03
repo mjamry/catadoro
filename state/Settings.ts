@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import Storage from 'expo-sqlite/kv-store';
 import * as SecureStore from 'expo-secure-store';
-import { CatNameMax, DefaultSettings, LegacyKeys, Settings, SoundId, ThemeId, LanguageSettingId, CoatId, clampSetting, migrateLegacy, sanitizeSettings } from '../common/settings';
+import { CatNameMax, DefaultSettings, LegacyKeys, Settings, AlertSoundId, SoundTitleMax, ThemeId, LanguageSettingId, CoatId, clampSetting, migrateLegacy, sanitizeSettings } from '../common/settings';
 import { clampReminderMin } from '../common/reminder';
 
 // All user settings in one persisted store (#75), in the app's SQLite key-value store.
@@ -19,7 +19,9 @@ type SettingsStore = Settings & {
   setKeepScreenOn: (value: boolean) => void;
   // Kept as typed while editing; trimmed when used and when restored.
   setCatName: (value: string) => void;
-  setNotificationChannelId: (value: SoundId) => void;
+  setNotificationChannelId: (value: AlertSoundId) => void;
+  // A sound picked from the phone (#140) becomes the alert sound.
+  setCustomSound: (uri: string, title: string) => void;
   setVibrate: (value: boolean) => void;
   setAutoStart: (value: boolean) => void;
   setDailyGoalMin: (value: number) => void;
@@ -59,6 +61,7 @@ export const useSettingsStore = create<SettingsStore>()(
       setKeepScreenOn: (value) => set({ keepScreenOn: value }),
       setCatName: (value) => set({ catName: value.slice(0, CatNameMax) }),
       setNotificationChannelId: (value) => set({ notificationChannelId: value }),
+      setCustomSound: (uri, title) => set({ notificationChannelId: 'phone_custom', customSoundUri: uri, customSoundTitle: title.trim().slice(0, SoundTitleMax) }),
       setVibrate: (value) => set({ vibrate: value }),
       setAutoStart: (value) => set({ autoStart: value }),
       setDailyGoalMin: (value) => set({ dailyGoalMin: clampSetting('dailyGoalMin', value) }),
@@ -73,8 +76,8 @@ export const useSettingsStore = create<SettingsStore>()(
       name: StorageKey,
       version: 1,
       storage: createJSONStorage(() => syncStorage),
-      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }) =>
-        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }),
+      partialize: ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, customSoundUri, customSoundTitle, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }) =>
+        ({ work, shortBreak, longBreak, sessionsPerCycle, keepScreenOn, catName, notificationChannelId, customSoundUri, customSoundTitle, vibrate, autoStart, dailyGoalMin, theme, coat, animatedCat, language, dailyReminder, reminderMin }),
       // Whatever is stored is cleaned on the way in (ranges, unknown sounds, long names).
       merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted as Partial<Settings>) }),
     },

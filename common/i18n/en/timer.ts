@@ -107,6 +107,8 @@ export const timerEn = {
   'notify.nap.5': "Back to work, human. I'll be judging from the sofa.",
   'notify.error.title': 'It looks like there were some errors',
   'notify.channel.noVibration': '{sound} (no vibration)',
+  'notify.channel.phoneDefault': "Phone's default sound",
+  'notify.channel.silent': 'Silent',
   'notify.channel.updates': 'App updates',
   'notify.channel.reminder': 'Daily reminder',
   // Daily reminder at 8:00 (#58).
