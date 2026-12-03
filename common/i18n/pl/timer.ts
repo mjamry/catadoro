@@ -118,6 +118,8 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'notify.nap.5': 'Do roboty, człowieku. Będę oceniać z kanapy.',
   'notify.error.title': 'Wygląda na to, że coś poszło nie tak',
   'notify.channel.noVibration': '{sound} (bez wibracji)',
+  'notify.channel.phoneDefault': 'Domyślny dźwięk telefonu',
+  'notify.channel.silent': 'Bez dźwięku',
   'notify.channel.updates': 'Aktualizacje aplikacji',
   'notify.channel.reminder': 'Codzienne przypomnienie',
   'notify.reminder.title': 'Twój kot czeka',

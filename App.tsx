@@ -16,8 +16,6 @@ import { SettingsScreen } from './screens/settings/SettingsScreen';
 import { useAppFonts } from './theme/fonts';
 import { useSettingsStore } from './state/Settings';
 import { syncColorScheme } from './theme/colorScheme';
-import { ChannelIds, useNotificationChannelIdStore } from './state/AppNotifications';
-import { NotificationChannel } from 'expo-notifications';
 import { useEnvironmentStore } from './state/Environment';
 import ErrorScreen from './screens/ErrorScreen';
 import DebugScreen from './screens/DebugScreen';
@@ -31,34 +29,19 @@ import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 import UpdateSheet from './components/updates/UpdateSheet';
 import ForcedUpdate from './components/updates/ForcedUpdate';
 import { UpdateChannelId } from './components/updates/updateFlow';
-import { alertChannelId, soundName } from './common/settings';
+import { prepareAlertChannels } from './services/alertChannels';
 import { initDailyReminder, ReminderChannelId } from './services/dailyReminder';
-import { currentLanguage, t, useT } from './common/i18n';
+import { t, useT } from './common/i18n';
 
 // Already started in index.js before the app code loaded (#133); kept for safety, it runs once.
 initCrashReporting();
 // Anonymous usage stats, off until the user agrees (#109).
 initAnalytics();
 
-function PrepareNotificationChannels(): Promise<NotificationChannel>[]{
-  let output: Promise<NotificationChannel>[] = [];
-  // Two channels per sound (#84): the original id vibrates, the _novibrate variant doesn't.
-  ChannelIds.forEach((channelId) => {
-    output.push(Notifications.setNotificationChannelAsync(channelId, {
-      name: soundName(channelId, currentLanguage()),
-      importance: Notifications.AndroidImportance.HIGH,
-      sound: `${channelId}.wav`,
-      vibrationPattern: [0, 255, 255, 255, 0, 250],
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-    }));
-    output.push(Notifications.setNotificationChannelAsync(alertChannelId(channelId, false), {
-      name: t('notify.channel.noVibration', { sound: soundName(channelId, currentLanguage()) }),
-      importance: Notifications.AndroidImportance.HIGH,
-      sound: `${channelId}.wav`,
-      enableVibrate: false,
-      lockscreenVisibility: Notifications.AndroidNotificationVisibility.PUBLIC,
-    }));
-  })
+function PrepareNotificationChannels(): Promise<unknown>[]{
+  // Two channels per alert sound (#84): the original id vibrates, the _novibrate variant doesn't (#140: phone sounds too).
+  const { customSoundUri, customSoundTitle } = useSettingsStore.getState();
+  const output: Promise<unknown>[] = prepareAlertChannels(customSoundUri, customSoundTitle);
 
   // Quiet channel for "update ready" (#108).
   output.push(Notifications.setNotificationChannelAsync(UpdateChannelId, {
