@@ -9,6 +9,19 @@ The app shows the required notice in Settings › About › Open-source licences
 | Icons: Lucide (`lucide-react-native`) | ISC | Keep the copyright and permission notice: shown in the licences sheet. |
 | Fonts: Nunito, Fredoka (`@expo-google-fonts/*`) | SIL Open Font License 1.1 | The licence travels inside the font files, which ship unchanged. Nothing to show in the app. |
 
-All artwork (the cat, icons, splash) is our own.
+All artwork (the cat, icons, splash) is our own. The alert sounds are CC0 (below).
 
-The 7 alert sounds (`assets/sounds`) were found online with no known licence; they are being replaced with CC0 or own sounds (#132).
+## Alert sounds
+
+The 7 cat sounds in `assets/sounds` come from [Freesound](https://freesound.org) under **Creative Commons 0** (public domain: no notice needed, listed here to keep track of where they came from, #132).
+Each was trimmed to the meow (at most 2 s), turned to mono 44.1 kHz WAV and set to the same loudness.
+
+| File | Sound | Author | Licence |
+|---|---|---|---|
+| `catadoro_notification_1.wav` | [cat meow](https://freesound.org/people/tuberatanka/sounds/110011/) | tuberatanka | CC0 1.0 |
+| `catadoro_notification_2.wav` | [Lucky Meowing.wav](https://freesound.org/people/konstati/sounds/478733/) | konstati | CC0 1.0 |
+| `catadoro_notification_3.wav` | [Cat Meow #1](https://freesound.org/people/FairhavenCollection/sounds/372900/) | FairhavenCollection | CC0 1.0 |
+| `catadoro_notification_4.wav` | [cat-meow-mp3](https://freesound.org/people/Eddy_86_/sounds/733767/) | Eddy_86_ | CC0 1.0 |
+| `catadoro_notification_5.wav` | [meow51252153 (2).ogg](https://freesound.org/people/suicdxsaturday/sounds/698633/) | suicdxsaturday | CC0 1.0 |
+| `catadoro_notification_6.wav` | [Cat meow 2](https://freesound.org/people/MBPL/sounds/668816/) | MBPL | CC0 1.0 |
+| `catadoro_notification_7.wav` | [Cat meow.wav](https://freesound.org/people/KaiAndersen/sounds/454805/) | KaiAndersen | CC0 1.0 |
