@@ -10,13 +10,11 @@ export default {
     "policy": "fingerprint"
   },
   "orientation": "portrait",
-  "icon": "./assets/catadoro_icon.png",
-  "userInterfaceStyle": "light",
-  "splash": {
-    "image": "./assets/catadoro_loading_screen.png",
-    "resizeMode": "contain",
-    "backgroundColor": "#ffffff"
-  },
+  // App icon (#94): the happy cat face on white, drawn from the mascot paths by .dev/icon/build-icons.mjs.
+  "icon": "./assets/icon.png",
+  // Android follows the phone's light/dark mode until JS applies the theme setting (theme/colorScheme.ts),
+  // so the splash can use its dark version (#94).
+  "userInterfaceStyle": "automatic",
   "assetBundlePatterns": [
     "**/*"
   ],
@@ -28,7 +26,10 @@ export default {
   "backgroundColor": "#FFF4E6",
   "android": {
     "adaptiveIcon": {
-      "foregroundImage": "./assets/app_icon.png",
+      // The cat sits inside the 66 dp safe circle, so every launcher mask keeps the ears.
+      "foregroundImage": "./assets/adaptive-icon.png",
+      // Android 13+ themed icons.
+      "monochromeImage": "./assets/adaptive-icon-monochrome.png",
       "backgroundColor": "#ffffff"
     },
     "package": appIdentifier,
@@ -40,7 +41,7 @@ export default {
     ]
   },
   "web": {
-    "favicon": "./assets/app_icon.png"
+    "favicon": "./assets/favicon.png"
   },
   "extra": {
     "eas": {
@@ -73,6 +74,22 @@ export default {
       }
     ],
     "expo-secure-store",
+    // Splash (UI-11.3, #94): the cat on Cream, or the Night cat when Android is in dark mode.
+    // Android 12+ cuts the image to a circle of 2/3 its width, so the cat sits inside it; the images are
+    // transparent, the colour comes from backgroundColor. Native config: ships with the next APK.
+    [
+      "expo-splash-screen",
+      {
+        "image": "./assets/splash.png",
+        "imageWidth": 240,
+        "resizeMode": "contain",
+        "backgroundColor": "#FFF4E6",
+        "dark": {
+          "image": "./assets/splash-dark.png",
+          "backgroundColor": "#1E1714"
+        }
+      }
+    ],
     // Org and project come from SENTRY_ORG / SENTRY_PROJECT, so the runtime fingerprint doesn't depend on them (#106).
     "@sentry/react-native"
   ],
