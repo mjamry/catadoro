@@ -17,10 +17,10 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'timer.then.longBreak': 'Potem: {minutes} min długiej przerwy',
 
   'timer.chip.focus': 'Skupienie · {number} z {total}',
-  'timer.chip.shortBreak': 'Przerwa · zrobione {number} z {total}',
-  'timer.chip.longBreak': 'Długa przerwa · zrobione {number} z {total}',
+  'timer.chip.shortBreak': 'Przerwa · {number} z {total} za tobą',
+  'timer.chip.longBreak': 'Długa przerwa · {number} z {total} za tobą',
   'timer.chip.session': 'Sesja {number} z {total}',
-  'timer.chip.focusDone': 'Skupienie · zrobione {number} z {total}',
+  'timer.chip.focusDone': 'Skupienie · {number} z {total} za tobą',
 
   'timer.control.reset': 'Od nowa',
   'timer.control.skip': 'Pomiń',
@@ -85,7 +85,7 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'update.download.subtitle': 'Korzystaj dalej z aplikacji. Damy znać, gdy będzie gotowe.',
   'update.download.tryAgain': 'Spróbuj ponownie',
   'update.download.hide': 'Ukryj',
-  'update.download.hideHint': 'Pobieranie trwa dalej w tle',
+  'update.download.hideHint': 'Pobieranie trwa w tle',
   'update.download.cancel': 'Anuluj pobieranie',
   'update.download.progress': '{done} z {size} MB',
   'update.sheet.title': 'Catadoro {version} już jest',
@@ -129,7 +129,7 @@ export const timerPl: Record<keyof typeof timerEn, Entry> = {
   'notify.exactAlarm.title': 'Alarm na czas',
   'notify.exactAlarm.message':
     'Żeby alarm zadzwonił na czas, gdy ekran jest wyłączony albo aplikacja działa w tle, Android musi zezwolić Catadoro '
-    + 'na „Alarmy i przypomnienia”. Bez tego alarm może się spóźnić albo odezwać dopiero, gdy otworzysz aplikację.',
+    + 'na „Alarmy i przypomnienia”. Bez tego alarm może się spóźnić albo odezwać, dopiero gdy otworzysz aplikację.',
   'notify.exactAlarm.allow': 'Otwórz ustawienia',
   'notify.exactAlarm.later': 'Nie teraz',
   'notify.exactAlarm.grantedSubtitle': 'Alarm dzwoni na czas, także przy wyłączonym ekranie',
