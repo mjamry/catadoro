@@ -24,6 +24,7 @@ import useLoggerService from './services/logger/LoggerService';
 import { initCrashReporting, registerNavigation, reportError, wrapRoot } from './services/crashReporting';
 import { initAnalytics, track } from './services/analytics/analytics';
 import { reportUpdateHealth } from './services/updateHealth';
+import { loadCustomCats } from './services/customCats';
 import ConsentSheet from './components/analytics/ConsentSheet';
 import { useNewVersionCheck } from './services/updates/useNewVersionCheck';
 import UpdateSheet from './components/updates/UpdateSheet';
@@ -100,6 +101,8 @@ function AppContent() {
     track({ name: 'app.open' });
     // A rolled-back OTA update or other expo-updates errors go to Sentry once (#133).
     reportUpdateHealth().catch(() => undefined);
+    // Custom cats saved on the phone (#142); a missing one falls back to Classic.
+    loadCustomCats();
   }, []);
 
   // Channel names show in Android's notification settings: renamed when the app language changes (#129).
