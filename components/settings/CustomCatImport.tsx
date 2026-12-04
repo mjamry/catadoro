@@ -106,7 +106,8 @@ const CustomCatImport = ({ onDone }: Props) => {
         onChangeText={setInput}
         placeholder={t('settings.customCat.placeholder')}
         placeholderTextColor={colors.textMuted}
-        autoCapitalize="characters"
+        // Not "characters": links are case-sensitive; codes are upper-cased when read (parseCatInput).
+        autoCapitalize="none"
         autoCorrect={false}
         onSubmitEditing={fetchCat}
         accessibilityLabel={t('settings.customCat.title')}
