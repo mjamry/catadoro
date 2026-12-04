@@ -4,6 +4,7 @@ import type { Language } from './i18n/language';
 import { dictionaries } from './i18n/dictionaries.ts';
 import { translate } from './i18n/translate.ts';
 import { clampReminderMin, DefaultReminderMin } from './reminder.ts';
+import { isCustomCoatId } from './customCat.ts';
 
 // Same limit as CatNameMaxLength in mood.ts (checked by a test).
 export const CatNameMax = 20;
@@ -37,6 +38,8 @@ export const CoatIds = [
   'tuxedo', 'grey_white', 'ginger_white', 'calico', 'tortoiseshell', 'siamese', 'van', 'mask_mantle',
 ] as const;
 export type CoatId = typeof CoatIds[number];
+// A coat setting is a catalogue coat or a custom cat saved on the phone (#142): custom:<code>.
+export type CoatSetting = CoatId | `custom:${string}`;
 
 // Light (Cream), Night, or whatever the phone uses (#91).
 export const ThemeIds = ['light', 'night', 'system'] as const;
@@ -65,7 +68,7 @@ export type Settings = {
   // Focus minutes per day that count as a good day; the goal line in the stats (#88).
   dailyGoalMin: number;
   theme: ThemeId;
-  coat: CoatId;
+  coat: CoatSetting;
   // The animated cat (#100), switched on from the Debug screen until it has been seen on a phone.
   animatedCat: boolean;
   language: LanguageSettingId;
@@ -143,7 +146,7 @@ export const sanitizeSettings = (raw: Partial<Record<keyof Settings, unknown>> |
     autoStart: r.autoStart === true || r.autoStart === 'true',
     dailyGoalMin: r.dailyGoalMin === undefined ? DefaultSettings.dailyGoalMin : clampSetting('dailyGoalMin', r.dailyGoalMin),
     theme: (ThemeIds as readonly unknown[]).includes(r.theme) ? (r.theme as ThemeId) : DefaultSettings.theme,
-    coat: (CoatIds as readonly unknown[]).includes(r.coat) ? (r.coat as CoatId) : DefaultSettings.coat,
+    coat: (CoatIds as readonly unknown[]).includes(r.coat) || isCustomCoatId(r.coat) ? (r.coat as CoatSetting) : DefaultSettings.coat,
     animatedCat: r.animatedCat === true || r.animatedCat === 'true',
     dailyReminder: r.dailyReminder === true || r.dailyReminder === 'true',
     reminderMin: r.reminderMin === undefined ? DefaultReminderMin : clampReminderMin(r.reminderMin),

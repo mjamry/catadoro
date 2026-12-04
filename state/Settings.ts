@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import Storage from 'expo-sqlite/kv-store';
 import * as SecureStore from 'expo-secure-store';
-import { CatNameMax, DefaultSettings, LegacyKeys, Settings, AlertSoundId, SoundTitleMax, ThemeId, LanguageSettingId, CoatId, clampSetting, migrateLegacy, sanitizeSettings } from '../common/settings';
+import { CatNameMax, DefaultSettings, LegacyKeys, Settings, AlertSoundId, SoundTitleMax, ThemeId, LanguageSettingId, CoatSetting, clampSetting, migrateLegacy, sanitizeSettings } from '../common/settings';
 import { clampReminderMin } from '../common/reminder';
 
 // All user settings in one persisted store (#75), in the app's SQLite key-value store.
@@ -26,7 +26,7 @@ type SettingsStore = Settings & {
   setAutoStart: (value: boolean) => void;
   setDailyGoalMin: (value: number) => void;
   setTheme: (value: ThemeId) => void;
-  setCoat: (value: CoatId) => void;
+  setCoat: (value: CoatSetting) => void;
   setAnimatedCat: (value: boolean) => void;
   setLanguage: (value: LanguageSettingId) => void;
   setDailyReminder: (value: boolean) => void;

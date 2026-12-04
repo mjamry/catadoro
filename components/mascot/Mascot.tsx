@@ -6,6 +6,7 @@ import { FaceName, earsPath, facePaths, headPath, mascotViewBox, outlinePath, ta
 import { faceHalo } from './coats';
 import { useMascotLook } from './useMascotLook';
 import { ExtraFaceName, ExtraLayer, extraFacePaths } from './extraFaces';
+import type { CustomCat } from '../../common/customCat';
 
 type MascotProps = {
   width: number;
@@ -15,6 +16,8 @@ type MascotProps = {
   progressColor: string;
   // A coat to show instead of the chosen one (the picker's previews).
   coat?: string;
+  // A custom cat that isn't saved yet, for the import preview (#142).
+  preview?: CustomCat;
 };
 
 // Widths in viewBox units (the head is 100 units wide).
@@ -25,7 +28,7 @@ const Padding = RimWidth / 2 + 1;
 
 // Progress style P3: a cream rim sits outside the ink outline and fills with the accent colour.
 // The rim and progress strokes are drawn under the head fill, so only their outer half shows.
-const Mascot = ({ width, face, progress, progressColor, coat }: MascotProps) => {
+const Mascot = ({ width, face, progress, progressColor, coat, preview }: MascotProps) => {
   const { mascot } = useTheme();
   const contentWidth = mascotViewBox.width + Padding * 2;
   const contentHeight = mascotViewBox.height + Padding * 2;
@@ -39,7 +42,7 @@ const Mascot = ({ width, face, progress, progressColor, coat }: MascotProps) => 
     tabby: Skia.Path.MakeFromSVGString(tabbyPath)!,
   }), []);
 
-  const look = useMascotLook(coat);
+  const look = useMascotLook(coat, preview);
 
   const faceLayers = useMemo(
     () => (face === 'smile' ? (extraFacePaths.smile as ExtraLayer[]) : (facePaths[face] as ExtraLayer[])).map(layer => ({
