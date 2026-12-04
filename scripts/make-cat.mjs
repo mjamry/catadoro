@@ -11,6 +11,7 @@
 // ready to be hosted where the app looks for it (CatFilesBase).
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { randomInt } from 'node:crypto';
+import { Buffer } from 'node:buffer';
 import { join } from 'node:path';
 import { checkCatFile, isCatCode, CatFilesBase, MaxPatterns } from '../common/customCat.ts';
 
