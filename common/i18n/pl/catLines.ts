@@ -28,7 +28,7 @@ export const catLinesPl: Record<LineMood, readonly string[]> = {
     'Nudzi mi się…',
     'Wszystkie kłaczki policzone. Dwa razy.',
     'Ekran jest fajniejszy ode mnie?',
-    'Konkurs gapienia ze ścianą. Ściana wygrała.',
+    'Konkurs gapienia się w ścianę. Wygrała ściana.',
     'Hmm… ten długopis aż prosi o strącenie.',
     'Ile właściwie trwa minuta?',
     'Ta łapa jest już wylizana trzy razy.',
