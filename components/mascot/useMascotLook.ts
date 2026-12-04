@@ -3,7 +3,9 @@ import { Skia, SkPath } from '@shopify/react-native-skia';
 import { useTheme } from '../../theme/useTheme';
 import { useSettingsStore } from '../../state/Settings';
 import { tabbyPath } from './mascotPaths';
-import { coatById, needsFaceHalo } from './coats';
+import { Coat, coatById, needsFaceHalo } from './coats';
+import { CustomCat, codeOfCoat } from '../../common/customCat';
+import { useCustomCatsStore } from '../../state/CustomCats';
 
 // Face lines and pupils on a catalogue coat: always dark, whatever the theme (the fur is light or has a halo).
 const CoatInk = '#2A2321';
@@ -26,13 +28,19 @@ const getClassicTabby = (): SkPath => (classicTabby ??= Skia.Path.MakeFromSVGStr
 
 // What the cat is made of right now: its coat (chosen or given) in the colours of the theme.
 // The classic cat follows the theme (dark fur at night); catalogue coats keep their colours in every theme.
-export const useMascotLook = (coat?: string): Look => {
+// A custom cat (#142) is drawn like a catalogue coat, with its own eye colour; `preview` shows one before it is saved.
+const customCoat = (cat: CustomCat): Coat & { eyes?: string } => ({ id: 'custom', label: cat.name, base: cat.fur, ears: cat.ears, patterns: cat.patterns, eyes: cat.eyes });
+
+export const useMascotLook = (coat?: string, preview?: CustomCat): Look => {
   const { mascot } = useTheme();
   const chosen = useSettingsStore(s => s.coat);
   const coatId = coat ?? chosen;
+  const code = codeOfCoat(coatId);
+  const saved = useCustomCatsStore(s => (code ? s.cats.find(c => c.code === code)?.cat : undefined));
 
   return useMemo(() => {
-    const entry = coatById(coatId);
+    const custom = preview ?? saved;
+    const entry: (Coat & { eyes?: string }) | undefined = custom ? customCoat(custom) : coatById(coatId);
     if (!entry) {
       return {
         fur: mascot.fur,
@@ -52,8 +60,8 @@ export const useMascotLook = (coat?: string): Look => {
       clipPatterns: true,
       ink: CoatInk,
       pupil: CoatInk,
-      eyes: '#FFFFFF',
+      eyes: entry.eyes ?? '#FFFFFF',
       halo: needsFaceHalo(entry),
     };
-  }, [coatId, mascot]);
+  }, [coatId, mascot, preview, saved]);
 };
