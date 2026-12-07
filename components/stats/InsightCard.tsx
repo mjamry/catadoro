@@ -21,7 +21,8 @@ const InsightCard = ({ insight }: { insight: Insight }) => {
       style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.accentSoft, borderRadius: radius.xl, padding: spacing.l }}
     >
       <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}>
-        <Mascot width={52} face="normal" progress={0} progressColor={mascot.rim} />
+        {/* Smiling, like the coat picker (#148); it wears the coat from Settings. */}
+        <Mascot width={52} face="smile" progress={0} progressColor={mascot.rim} />
       </View>
       <AppText style={{ flex: 1, marginLeft: spacing.l }}>
         <AppText style={{ fontFamily: fonts.bodySemiBold }}>{lead}</AppText>
