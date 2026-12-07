@@ -57,7 +57,8 @@ env.EXPO_PUBLIC_BUILD_TYPE = buildType;
 const run = (command, { capture = false } = {}) => {
   console.log(`\n› ${command}`);
   const result = spawnSync(command, { shell: true, env, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', maxBuffer: 64 * 1024 * 1024 });
-  return { status: result.status, out: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  // `json` is stdout only: eas prints notices ("eas-cli@x is now available") on stderr, after its JSON (#149).
+  return { status: result.status, out: `${result.stdout ?? ''}${result.stderr ?? ''}`, json: result.stdout ?? '' };
 };
 const step = title => console.log(`\n=== ${title}`);
 
@@ -90,8 +91,8 @@ const publish = () => {
   let apkRuntime;
   try {
     // The JSON array starts on its own line; warnings before it can contain "[" too.
-    const start = builds.out.search(/^\[/m);
-    const list = JSON.parse(builds.out.slice(start));
+    const start = builds.json.search(/^\[/m);
+    const list = JSON.parse(builds.json.slice(start, builds.json.lastIndexOf(']') + 1));
     apkRuntime = list[0]?.runtime?.version ?? list[0]?.runtimeVersion;
     console.log(`APK ${list[0]?.appVersion ?? '?'} runtime ${apkRuntime}`);
   } catch {

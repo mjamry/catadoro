@@ -54,10 +54,16 @@ env.EXPO_PUBLIC_BUILD_TYPE = buildType;
 const run = (command, { capture = false, cwd } = {}) => {
   console.log(`\n› ${command}`);
   const result = spawnSync(command, { shell: true, env, cwd, encoding: 'utf8', stdio: capture ? 'pipe' : 'inherit', maxBuffer: 64 * 1024 * 1024 });
-  return { status: result.status, out: `${result.stdout ?? ''}${result.stderr ?? ''}` };
+  // `json` is stdout only: eas prints notices ("eas-cli@x is now available") on stderr, after its JSON (#149).
+  return { status: result.status, out: `${result.stdout ?? ''}${result.stderr ?? ''}`, json: result.stdout ?? '' };
 };
 const step = title => console.log(`\n=== ${title}`);
-const jsonFrom = (text, opener) => JSON.parse(text.slice(text.search(opener === '[' ? /^\[/m : /^\{/m)));
+// The JSON starts on its own line and ends at the last closing bracket; text around it is dropped (#149).
+const jsonFrom = (text, opener) => {
+  const start = text.search(opener === '[' ? /^\[/m : /^\{/m);
+  const end = text.lastIndexOf(opener === '[' ? ']' : '}');
+  return JSON.parse(text.slice(start, end + 1));
+};
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 // 1.7.0 > 1.6.4; anything that isn't x.y.z compares as 0.
@@ -72,7 +78,7 @@ const newer = (a, b) => {
 const localFingerprint = () => {
   const result = run('npx expo-updates runtimeversion:resolve --platform android', { capture: true });
   try {
-    return jsonFrom(result.out, '{');
+    return jsonFrom(result.json, '{');
   } catch {
     return undefined;
   }
@@ -97,7 +103,7 @@ const build = () => {
   const builds = run(`npx eas build:list --channel ${profile} --platform android --status finished --limit 1 --json --non-interactive`, { capture: true });
   let apkVersion;
   try {
-    apkVersion = jsonFrom(builds.out, '[')[0]?.appVersion;
+    apkVersion = jsonFrom(builds.json, '[')[0]?.appVersion;
   } catch {
     return fail('Could not read the newest APK; check `eas whoami` and try again.');
   }
@@ -176,7 +182,7 @@ const build = () => {
   const started = run(`npx eas build --platform android --profile ${profile} --non-interactive --no-wait --json`, { capture: true });
   let id;
   try {
-    id = jsonFrom(started.out, '[')[0]?.id;
+    id = jsonFrom(started.json, '[')[0]?.id;
   } catch {
     id = /builds\/([0-9a-f-]{36})/.exec(started.out)?.[1];
   }
