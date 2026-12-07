@@ -6,7 +6,6 @@ import Icon from '../ui/Icon';
 import Mascot from '../mascot/Mascot';
 import { coats } from '../mascot/coats';
 import { useTheme } from '../../theme/useTheme';
-import { fonts } from '../../theme/fonts';
 import { useSettingsStore } from '../../state/Settings';
 import { CoatSetting } from '../../common/settings';
 import { codeOfCoat, customCoatId } from '../../common/customCat';
@@ -26,6 +25,8 @@ export const coatName = (t: Translate, id: CoatSetting) => {
 };
 
 const Columns = 3;
+// Coat tiles and the "Add" tile share one height (#146): the cat plus its padding.
+const TileHeight = 96;
 
 type CoatSheetProps = {
   visible: boolean;
@@ -75,6 +76,8 @@ const CoatSheet = ({ visible, onClose }: CoatSheetProps) => {
                 <View
                   style={{
                     alignItems: 'center',
+                    justifyContent: 'center',
+                    minHeight: TileHeight,
                     paddingVertical: spacing.s,
                     borderRadius: radius.l,
                     borderWidth: 2,
@@ -82,10 +85,8 @@ const CoatSheet = ({ visible, onClose }: CoatSheetProps) => {
                     backgroundColor: isSelected ? colors.accentSoft : colors.surfaceMuted,
                   }}
                 >
+                  {/* No name under the cat (#146): the picture says enough; the name stays in accessibilityLabel. */}
                   <Mascot width={84} face="smile" progress={0} progressColor={colors.accent} coat={id} />
-                  <AppText variant="label" align="center" numberOfLines={1} style={{ marginTop: spacing.xs, fontFamily: isSelected ? fonts.bodyExtraBold : fonts.bodySemiBold }}>
-                    {label}
-                  </AppText>
                   {codeOfCoat(id) && (
                     <Pressable
                       onPress={() => confirmRemove(codeOfCoat(id)!, label)}
@@ -112,7 +113,7 @@ const CoatSheet = ({ visible, onClose }: CoatSheetProps) => {
             accessibilityLabel={t('settings.coat.add')}
             style={({ pressed }) => ({ width: `${100 / Columns}%`, padding: spacing.xs, opacity: pressed ? 0.85 : 1 })}
           >
-            <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: 120, borderRadius: radius.l, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.line, paddingHorizontal: spacing.xs }}>
+            <View style={{ alignItems: 'center', justifyContent: 'center', minHeight: TileHeight, borderRadius: radius.l, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.line, paddingHorizontal: spacing.xs }}>
               <Icon name="plus" size={22} color={colors.textMuted} />
               <AppText variant="label" align="center" numberOfLines={2} style={{ marginTop: spacing.xs }}>{t('settings.coat.add')}</AppText>
             </View>
