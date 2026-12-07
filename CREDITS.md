@@ -7,7 +7,8 @@ The app shows the required notice in Settings › About › Open-source licences
 |---|---|---|
 | React Native, Expo, React Navigation, Reanimated, Skia, Zustand, Sentry SDK and the other libraries in `package.json` | MIT / BSD / Apache-2.0 | Keep the copyright and licence notice with copies of the software: the notices ship inside each package, and the app names them in the licences sheet. |
 | Icons: Lucide (`lucide-react-native`) | ISC | Keep the copyright and permission notice: shown in the licences sheet. |
-| Fonts: Nunito, Fredoka (`@expo-google-fonts/*`) | SIL Open Font License 1.1 | The licence travels inside the font files, which ship unchanged. Nothing to show in the app. |
+| Font: Nunito (`@expo-google-fonts/nunito`) | SIL Open Font License 1.1 | The licence travels inside the font files, which ship unchanged. Nothing to show in the app. |
+| Font: Fredoka (`assets/fonts`, from google/fonts) | SIL Open Font License 1.1, no Reserved Font Name | Modified: we added ą ć ę ń ś ź ż and capitals from the font's own marks (`scripts/fonts/build-fredoka-pl.py`, #145). A modified font must stay under the OFL and keep its licence: `assets/fonts/Fredoka-OFL.txt`. It may not be sold on its own. |
 
 All artwork (the cat, icons, splash) is our own. The alert sounds are CC0 (below).
 
