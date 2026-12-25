@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Catadoro: a pomodoro timer with a bored cat</title>
-  <meta name="description" content="A free pomodoro timer for Android. Focus while your cat gets bored, then take a break and play with it.">
+  <title>Catadoro: the pomodoro timer with a cat that waits for you</title>
+  <meta name="description" content="A pomodoro timer for Android. The longer you work, the more bored the cat gets. When the time is up, take a break and play with your real one.">
   <meta name="theme-color" content="#FFF4E6">
   <script>
     // Before the first paint: the theme picked on this page, or the device's own.
@@ -16,7 +16,7 @@
   <link rel="canonical" href="https://mjamry.github.io/catadoro/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Catadoro">
-  <meta property="og:description" content="A pomodoro timer with a cat that wants your attention.">
+  <meta property="og:description" content="Your cat thinks you need a break. A pomodoro timer with a cat that waits for you.">
   <meta property="og:url" content="https://mjamry.github.io/catadoro/">
   <meta property="og:image" content="https://mjamry.github.io/catadoro/img/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -29,108 +29,120 @@
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
-  <header class="wrap top">
-    <a class="wordmark" href="./" aria-label="Catadoro">cat<span>a</span>doro</a>
-    <nav aria-label="Page">
-      <a href="#pomodoro">How it works</a>
-      <a href="#get">Get the app</a>
-      <button class="theme" id="theme" type="button" aria-label="Night theme" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
-      </button>
-    </nav>
+  <header class="top">
+    <div class="wrap">
+      <a class="wordmark" href="./" aria-label="Catadoro">cat<span>a</span>doro</a>
+      <nav aria-label="Page">
+        <a class="wide" href="#session">How it works</a>
+        <a class="wide" href="#pomodoro">Why pomodoro</a>
+        <button class="theme" id="theme" type="button" aria-label="Night theme" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+        </button>
+        <a class="button" href="#get">Get the app</a>
+      </nav>
+    </div>
   </header>
 
   <main id="main">
     <section class="wrap hero">
-      <div class="pitch">
-        <h1>Work a while. Then play with your cat.</h1>
-        <p class="lead">Catadoro is a pomodoro timer with a cat in it. The longer you focus, the more bored it gets. Only a break makes it happy again. You decide how long each one is.</p>
-        <a class="button" data-download href="https://github.com/mjamry/catadoro/releases/latest">Download for Android</a>
-        <p class="note">Free, no ads, no account.</p>
+      <div>
+        <h1>Your cat thinks you need a break.</h1>
+        <p class="lead">Catadoro is a pomodoro timer for Android with a cat that waits for you. The longer you work, the more bored it gets. When the time is up, you stop and play with your real one.</p>
       </div>
-
-      <div class="demo" id="demo" role="group" aria-label="Demo of one pomodoro">
+      <div class="pet">
         <button class="stage" id="cat" type="button" aria-label="Pet the cat"><img src="img/icon.png" alt="" width="180" height="180"></button>
-        <p class="clock"><span id="phase">Focus</span> <span id="time">25:00</span></p>
-        <p class="line" id="line">“I'm fine. Do your thing.”</p>
-        <div class="scrub">
-          <button class="play" id="play" type="button" aria-label="Play the demo">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8 5.5v13l10.5-6.5z"/><path class="i-pause" d="M8 5.5v13M16 5.5v13"/></svg>
-          </button>
-          <input id="minute" type="range" min="0" max="1" step="0.001" value="0" aria-label="Position in the pomodoro">
-        </div>
-        <p class="hint">Drag to skip through a pomodoro. Tap the cat to pet it.</p>
+        <p class="line" id="line" aria-live="polite">“Is the screen more fun than me?”</p>
+        <p class="hint">Go on, pet it.</p>
       </div>
     </section>
 
-    <section class="technique" id="pomodoro">
+    <section class="band" id="session">
       <div class="wrap">
-        <h2>The pomodoro technique</h2>
-        <p class="lead">In the late 1980s a student named Francesco Cirillo couldn't concentrate, so he set a tomato-shaped kitchen timer and worked until it rang. <i lang="it">Pomodoro</i> is Italian for tomato. The method hasn't needed much changing since.</p>
-
-        <ol class="steps">
-          <li><h3>Pick one thing</h3><p>One task, not the whole list. Start the timer.</p></li>
-          <li><h3>Work until it rings</h3><p>Something else comes to mind? Write it down and carry on.</p></li>
-          <li><h3>Take a short break</h3><p>Really stop. Stand up, look away from the screen, find the cat.</p></li>
-          <li><h3>Repeat, then rest</h3><p>After a few rounds, take a longer break.</p></li>
+        <h2>An alert is easy to ignore. A bored cat isn't.</h2>
+        <p class="lead">You know how it goes: the timer rings, you swipe it away and work for another hour. In Catadoro the cat's face shows how long it has been waiting, and the line around its head shows how much of the session has passed. One look is enough.</p>
+        <ol class="stages">
+          <li><div class="face" data-mood="content" data-progress="0.05"></div><h3>You start</h3><p>“Go, focus. I'll guard the sofa.”</p></li>
+          <li><div class="face" data-mood="bored" data-progress="0.5"></div><h3>Halfway</h3><p>“All the dust bunnies counted. Twice.”</p></li>
+          <li><div class="face" data-mood="sad" data-progress="0.9"></div><h3>Almost done</h3><p>“Please… play with me?”</p></li>
+          <li class="resting"><div class="face" data-mood="happy" data-progress="0.25"></div><h3>Break</h3><p>“Put the phone down, play with me!”</p></li>
         </ol>
+      </div>
+    </section>
 
-        <div class="rhythm">
-          <h3>Find your own rhythm</h3>
-          <p>The classic is 25 minutes of work and 5 of rest. Some people need shorter rounds, some only get going after half an hour. Try a rhythm here and the cat at the top follows it. The app has the same settings.</p>
-          <div class="steppers">
-            <div class="stepper" role="group" aria-label="Focus">
-              <span>Focus</span>
-              <button type="button" data-length="focus" data-by="-1" aria-label="Shorter focus">−</button>
-              <output id="focus">25 min</output>
-              <button type="button" data-length="focus" data-by="1" aria-label="Longer focus">+</button>
-            </div>
-            <div class="stepper" role="group" aria-label="Short break">
-              <span>Short break</span>
-              <button type="button" data-length="short" data-by="-1" aria-label="Shorter short break">−</button>
-              <output id="short">5 min</output>
-              <button type="button" data-length="short" data-by="1" aria-label="Longer short break">+</button>
-            </div>
-            <div class="stepper" role="group" aria-label="Long break">
-              <span>Long break</span>
-              <button type="button" data-length="long" data-by="-1" aria-label="Shorter long break">−</button>
-              <output id="long">15 min</output>
-              <button type="button" data-length="long" data-by="1" aria-label="Longer long break">+</button>
-            </div>
+    <section class="wrap part" id="pomodoro">
+      <h2>Why the pomodoro technique helps</h2>
+      <p class="lead">A big task is hard to start. And once you're in it, hours can pass before you look up. The pomodoro technique splits the work into short sessions with a break after each one, so the next step is always small and the next rest is never far away.</p>
+
+      <ol class="steps">
+        <li><h3>Pick one task</h3><p>Only one. It's easier to begin when all you promise is to work until the timer rings.</p></li>
+        <li><h3>Focus until it rings</h3><p>A message or a new idea can wait. Write it down and look at it in the break.</p></li>
+        <li><h3>Take a short break</h3><p>Get up and play with the cat. No cat at home? Stretch, drink some water, look out of the window.</p></li>
+        <li><h3>Do it again</h3><p>After a few sessions, take a longer break, so you still have some energy left in the evening.</p></li>
+      </ol>
+      <p class="note">The name comes from a kitchen timer shaped like a tomato, <i lang="it">pomodoro</i> in Italian. Francesco Cirillo used one to get himself to study in the late 1980s.</p>
+
+      <div class="rhythm">
+        <h3>Choose lengths that suit you</h3>
+        <p>Many people start with 25 minutes of work and 5 minutes of rest. If your mind wanders sooner, make the sessions shorter. If that's when you finally get going, make them longer. Try it here. The app has the same settings.</p>
+        <div class="steppers">
+          <div class="stepper" role="group" aria-label="Focus">
+            <span>Focus</span>
+            <button type="button" data-length="focus" data-by="-1" aria-label="Shorter focus">−</button>
+            <output id="focus">25 min</output>
+            <button type="button" data-length="focus" data-by="1" aria-label="Longer focus">+</button>
           </div>
-          <div class="bar" id="bar" role="img"></div>
-          <p class="note" id="total">Four rounds take 2 h 10 min.</p>
+          <div class="stepper" role="group" aria-label="Short break">
+            <span>Short break</span>
+            <button type="button" data-length="short" data-by="-1" aria-label="Shorter short break">−</button>
+            <output id="short">5 min</output>
+            <button type="button" data-length="short" data-by="1" aria-label="Longer short break">+</button>
+          </div>
+          <div class="stepper" role="group" aria-label="Long break">
+            <span>Long break</span>
+            <button type="button" data-length="long" data-by="-1" aria-label="Shorter long break">−</button>
+            <output id="long">15 min</output>
+            <button type="button" data-length="long" data-by="1" aria-label="Longer long break">+</button>
+          </div>
         </div>
+        <div class="bar" id="bar" role="img"></div>
+        <p class="note" id="total">Four sessions with breaks take 2 h 10 min.</p>
       </div>
     </section>
 
-    <section class="wrap" id="app">
-      <h2>The cat keeps score</h2>
-      <p class="lead">It isn't angry with you. It's just been watching you type for a while.</p>
-      <ul class="phones">
-        <li><img class="day" src="img/focus-light.webp" width="600" height="1245" loading="lazy" alt="Timer near the end of a focus session. The calico cat frowns and says: Is it play time yet? No? Okay."><img class="night" src="img/focus-night.webp" width="600" height="1245" loading="lazy" alt="Timer near the end of a focus session. The calico cat frowns and says: I'm sad, but I'll survive. Barely."><h3>Late in a focus</h3><p>The line around its head is the timer. The face tells you the rest.</p></li>
-        <li><img class="day" src="img/break-light.webp" width="600" height="1245" loading="lazy" alt="Timer during a break. The cat smiles, with hearts around it."><img class="night" src="img/break-night.webp" width="600" height="1245" loading="lazy" alt="Timer during a break. The cat smiles, with hearts around it."><h3>On a break</h3><p>All is forgiven. Now put the phone down and find your real cat.</p></li>
-        <li><img class="day" src="img/coats-light.webp" width="600" height="1245" loading="lazy" alt="Coat picker with cats in many colours and patterns, calico selected."><img class="night" src="img/coats-night.webp" width="600" height="1245" loading="lazy" alt="Coat picker with cats in many colours and patterns, calico selected."><h3>Make it your cat</h3><p>Pick a coat that looks like yours, and give it a name.</p></li>
-        <li><img class="day" src="img/stats-light.webp" width="600" height="1245" loading="lazy" alt="Weekly statistics with sample data: focus time, streak, sessions and breaks taken."><img class="night" src="img/stats-night.webp" width="600" height="1245" loading="lazy" alt="Weekly statistics with sample data: focus time, streak, sessions and breaks taken."><h3>See your week</h3><p>Focus time, streaks, and whether you took your breaks.</p></li>
-      </ul>
-      <p class="extras">It also has a dark theme, a daily goal, a morning reminder, English and Polish, and seven cat sounds for when time is up. <button class="link" id="meow" type="button">Play one</button></p>
-    </section>
-
-    <section class="get" id="get">
+    <section class="band" id="app">
       <div class="wrap">
-        <div>
-          <h2>Get Catadoro</h2>
-          <p class="lead">It isn't on Google Play yet, so you install it from GitHub. It takes about a minute, and later updates arrive in the app.</p>
-          <a class="button" data-download href="https://github.com/mjamry/catadoro/releases/latest">Download for Android</a>
-          <p class="note"><span id="version"></span> Needs a 64-bit phone with Android 7 or newer.</p>
-        </div>
-        <ol class="install">
-          <li>Download the APK file on your phone and open it.</li>
-          <li>Android asks if your browser may install apps. Allow it.</li>
-          <li>Tap Install, open Catadoro and pick your cat.</li>
-        </ol>
-        <p class="fine">This is a test version, so a rough edge or two is possible. It sends crash reports so they can be fixed, and anonymous usage stats only if you say yes. Your timer history stays on your phone.</p>
+        <h2>What's in the app</h2>
+        <ul class="phones">
+          <li><img class="day" src="img/focus-light.webp" width="600" height="1245" loading="lazy" alt="Timer near the end of a focus session. The calico cat frowns and says: Is it play time yet? No? Okay."><img class="night" src="img/focus-night.webp" width="600" height="1245" loading="lazy" alt="Timer near the end of a focus session. The calico cat frowns and says: I'm sad, but I'll survive. Barely."><h3>Timer</h3><p>The time left, the session you're on and the cat's opinion. Need a little longer? Add 5 minutes.</p></li>
+          <li><img class="day" src="img/break-light.webp" width="600" height="1245" loading="lazy" alt="Timer during a break. The cat smiles, with hearts around it."><img class="night" src="img/break-night.webp" width="600" height="1245" loading="lazy" alt="Timer during a break. The cat smiles, with hearts around it."><h3>Break</h3><p>The screen turns green, so you can tell from across the room that it's time to rest.</p></li>
+          <li><img class="day" src="img/coats-light.webp" width="600" height="1245" loading="lazy" alt="Coat picker with cats in many colours and patterns, calico selected."><img class="night" src="img/coats-night.webp" width="600" height="1245" loading="lazy" alt="Coat picker with cats in many colours and patterns, calico selected."><h3>Your cat</h3><p>Pick one of 16 coats, from ginger to Siamese, and give it your own cat's name.</p></li>
+          <li><img class="day" src="img/stats-light.webp" width="600" height="1245" loading="lazy" alt="Weekly statistics with sample data: focus time, streak, sessions and breaks taken."><img class="night" src="img/stats-night.webp" width="600" height="1245" loading="lazy" alt="Weekly statistics with sample data: focus time, streak, sessions and breaks taken."><h3>Statistics</h3><p>Your focus time by week, month and year, your streaks, the hours when you focus best, and how many breaks you really took.</p></li>
+        </ul>
+        <h3 class="also">And the small things</h3>
+        <ul class="extras">
+          <li>The alert rings on time, even when the screen is off</li>
+          <li>Seven cat sounds, or any sound from your phone. <button class="link" id="meow" type="button">Play one</button></li>
+          <li>A daily goal, and a reminder on days when you haven't started yet</li>
+          <li>Sessions and breaks can follow each other without a tap</li>
+          <li>Light and Night theme</li>
+          <li>English and Polish</li>
+        </ul>
       </div>
+    </section>
+
+    <section class="wrap part get" id="get">
+      <div>
+        <h2>Get Catadoro</h2>
+        <p class="lead">Catadoro is still being tested and isn't on Google Play yet, so you install it from here. It takes about a minute. After that, the app tells you when there's a new version.</p>
+        <a class="button" data-download href="https://github.com/mjamry/catadoro/releases/latest">Download for Android</a>
+        <p class="note"><span id="version"></span> For 64-bit phones with Android 7 or newer.</p>
+      </div>
+      <ol class="install">
+        <li>Open this page on your phone, download the app and open the file.</li>
+        <li>Android asks if your browser may install apps. It asks this for every app from outside Google Play. Allow it.</li>
+        <li>Tap Install, open Catadoro and choose your cat.</li>
+      </ol>
+      <p class="note">The app sends crash reports, so problems can be fixed, and anonymous usage stats only if you agree. Your timer history stays on your phone.</p>
     </section>
   </main>
 
