@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Make a custom cat file from a traced SVG (#142, FT-21.7).
-//   node --experimental-strip-types scripts/make-cat.mjs --svg traced.svg --name "Miso" [--code MISO-7K3QX2] [--out cats]
+//   node --experimental-strip-types scripts/make-cat.mjs --svg traced.svg --name "Miso" [--code MISO-7K3QX2] [--out site/cats]
 //
 // The SVG is drawn in the head's 100-wide coordinates (the same as the catalogue coats):
 //   - a shape with id="fur"  gives the fur colour (its fill),
@@ -27,8 +27,8 @@ const fail = text => {
 
 const svgPath = option('svg');
 const name = option('name');
-const out = option('out') ?? 'cats';
-if (!svgPath || !name) fail('Usage: --svg traced.svg --name "Miso" [--code MISO-7K3QX2] [--out cats]');
+const out = option('out') ?? 'site/cats';
+if (!svgPath || !name) fail('Usage: --svg traced.svg --name "Miso" [--code MISO-7K3QX2] [--out site/cats]');
 
 const svg = readFileSync(svgPath, 'utf8');
 const attr = (tag, key) => new RegExp(`\\s${key}\\s*=\\s*"([^"]*)"`, 'i').exec(tag)?.[1];
