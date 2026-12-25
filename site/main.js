@@ -3,19 +3,24 @@ import { createCat } from './cat.js';
 // ---------------------------------------------------------------- the pomodoro you can drag through
 // Same rules as the app (common/mood.ts): fine at first, bored after a third, sad after two thirds, happy on a break.
 
-const FocusMinutes = 25;
-const BreakMinutes = 5;
-const TotalMinutes = FocusMinutes + BreakMinutes;
-// One minute of the pomodoro takes this long when it plays by itself.
-const MsPerMinute = 900;
+// The app's defaults and limits (common/settings.ts). Change them on the page and the demo follows.
+const lengths = { focus: 25, short: 5, long: 15 };
+const Limits = {
+  focus: { min: 5, max: 90, step: 5 },
+  short: { min: 1, max: 15, step: 1 },
+  long: { min: 5, max: 45, step: 5 },
+};
+const RoundsPerCycle = 4;
+// A focus and its break take this long when the demo plays by itself.
+const DemoMs = 27000;
 
-// The cat's own lines from the app (common/i18n/en/catLines.ts), two per mood.
+// The cat's own lines from the app (common/i18n/en/catLines.ts), two per mood. `from` is a part of the focus.
 const stages = [
   { from: 0, mood: 'content', lines: ["I'm fine. Do your thing.", "Go, focus. I'll guard the sofa."] },
-  { from: 25 / 3, mood: 'bored', lines: ["I'm bored…", 'Is the screen more fun than me?'] },
-  { from: 50 / 3, mood: 'sad', lines: ['Please… play with me?', 'I could sit on your keyboard. Just saying.'] },
-  { from: FocusMinutes, mood: 'happy', lines: ['Put the phone down, play with me!', "This break belongs to me. It's the law."] },
+  { from: 1 / 3, mood: 'bored', lines: ["I'm bored…", 'Is the screen more fun than me?'] },
+  { from: 2 / 3, mood: 'sad', lines: ['Please… play with me?', 'I could sit on your keyboard. Just saying.'] },
 ];
+const breakStage = { mood: 'happy', lines: ['Put the phone down, play with me!', "This break belongs to me. It's the law."] };
 
 const byId = id => document.getElementById(id);
 const demo = byId('demo');
@@ -23,32 +28,35 @@ const slider = byId('minute');
 const playButton = byId('play');
 const cat = createCat(byId('cat'));
 
-let minute = 0;
+// 0..1 through the focus and its break.
+let position = 0;
 let playing = false;
 let last;
 
 const render = () => {
-  const onBreak = minute >= FocusMinutes;
-  const index = stages.findLastIndex(stage => minute >= stage.from);
-  const stage = stages[index];
-  const end = stages[index + 1]?.from ?? TotalMinutes;
-  const line = stage.lines[minute < (stage.from + end) / 2 ? 0 : 1];
-  const secondsLeft = Math.ceil(((onBreak ? TotalMinutes : FocusMinutes) - minute) * 60);
+  const total = lengths.focus + lengths.short;
+  const minute = position * total;
+  const onBreak = minute >= lengths.focus;
+  const progress = onBreak ? (minute - lengths.focus) / lengths.short : minute / lengths.focus;
+  const stage = onBreak ? breakStage : stages.findLast(({ from }) => progress >= from);
+  const through = onBreak ? progress : (progress - stage.from) * 3;
+  const secondsLeft = Math.ceil(((onBreak ? total : lengths.focus) - minute) * 60);
   const time = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
 
   document.documentElement.classList.toggle('on-break', onBreak);
   cat.setMood(stage.mood);
-  cat.setProgress(onBreak ? (minute - FocusMinutes) / BreakMinutes : minute / FocusMinutes);
+  cat.setProgress(progress);
   byId('phase').textContent = onBreak ? 'Break' : 'Focus';
   byId('time').textContent = time;
-  byId('line').textContent = `“${line}”`;
-  slider.value = minute;
+  byId('line').textContent = `“${stage.lines[through < 0.5 ? 0 : 1]}”`;
+  slider.value = position;
+  slider.style.setProperty('--split', `${(lengths.focus / total) * 100}%`);
   slider.setAttribute('aria-valuetext', `${onBreak ? 'Break' : 'Focus'}, ${time} left. The cat is ${stage.mood}.`);
 };
 
 const tick = now => {
   if (!playing) return;
-  minute = (minute + Math.min(now - last, 100) / MsPerMinute) % TotalMinutes;
+  position = (position + Math.min(Math.max(now - last, 0), 100) / DemoMs) % 1;
   last = now;
   render();
   requestAnimationFrame(tick);
@@ -67,7 +75,7 @@ const setPlaying = value => {
 
 slider.addEventListener('input', () => {
   setPlaying(false);
-  minute = Math.min(Number(slider.value), TotalMinutes - 0.01);
+  position = Math.min(Number(slider.value), 0.9999);
   render();
 });
 playButton.addEventListener('click', () => setPlaying(!playing));
@@ -82,6 +90,61 @@ addEventListener('pointermove', event => {
 render();
 demo.classList.add('ready');
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+
+// ---------------------------------------------------------------- your own rhythm
+
+const duration = minutes => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
+
+const renderRhythm = () => {
+  for (const button of document.querySelectorAll('[data-length]')) {
+    const { length, by } = button.dataset;
+    button.disabled = lengths[length] === (by > 0 ? Limits[length].max : Limits[length].min);
+    byId(length).textContent = `${lengths[length]} min`;
+  }
+  const parts = Array.from({ length: RoundsPerCycle }, (_, i) => [
+    ['focus', lengths.focus],
+    ['rest', i < RoundsPerCycle - 1 ? lengths.short : lengths.long],
+  ]).flat();
+  byId('bar').innerHTML = parts.map(([kind, minutes]) => `<span class="${kind}" style="flex-grow:${minutes}">${minutes}</span>`).join('');
+  byId('bar').setAttribute('aria-label', `Four rounds: ${parts.map(([kind, minutes]) => `${kind} ${minutes}`).join(', ')} minutes.`);
+  byId('total').textContent = `Four rounds take ${duration(parts.reduce((sum, [, minutes]) => sum + minutes, 0))}.`;
+  render();
+};
+
+document.querySelector('.steppers').addEventListener('click', event => {
+  const { length, by } = event.target.dataset;
+  if (!length) return;
+  const { min, max, step } = Limits[length];
+  lengths[length] = Math.min(max, Math.max(min, lengths[length] + step * Number(by)));
+  renderRhythm();
+});
+renderRhythm();
+
+// ---------------------------------------------------------------- theme
+// The device's theme until the visitor picks one. The app screens change with it (style.css).
+
+const root = document.documentElement;
+const applyTheme = theme => {
+  root.dataset.theme = theme;
+  byId('theme').setAttribute('aria-pressed', theme === 'night');
+  document.querySelector('meta[name=theme-color]').content = theme === 'night' ? '#1E1714' : '#FFF4E6';
+};
+const savedTheme = () => {
+  try { return localStorage.getItem('theme'); } catch { return null; }
+};
+applyTheme(root.dataset.theme);
+byId('theme').addEventListener('click', () => {
+  const theme = root.dataset.theme === 'night' ? 'light' : 'night';
+  // At once: the slow fade between focus and break would leave unreadable tones in between.
+  root.classList.add('no-fade');
+  applyTheme(theme);
+  void root.offsetWidth;
+  root.classList.remove('no-fade');
+  try { localStorage.setItem('theme', theme); } catch { /* private mode: it lasts until the page closes */ }
+});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  if (!savedTheme()) applyTheme(event.matches ? 'night' : 'light');
+});
 
 // ---------------------------------------------------------------- the alert sound
 
