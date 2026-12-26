@@ -125,6 +125,21 @@ h2 { max-width: 20em; }
 @keyframes pet { 30% { transform: scale(1.06, .92); } 60% { transform: scale(.98, 1.04); } }
 @keyframes heart { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
 
+/* ---------- other language, only when the browser prefers it ---------- */
+.other-language { display: inline-block; margin-bottom: 1.25rem; padding-block: .5rem; font-weight: 800; }
+.other-language[hidden] { display: none; }
+
+/* ---------- privacy policy ---------- */
+.policy { padding-block: clamp(2.5rem, 7vw, 4.5rem); }
+.policy > * { max-width: 42rem; }
+.policy h2 { margin-top: 3rem; font-size: 1.6rem; }
+.policy h3 { margin-top: 1.5rem; }
+.policy p, .policy ul { margin-top: .75rem; }
+.policy .lead { margin-top: 1.25rem; }
+.policy ul { padding-left: 1.25rem; list-style: disc; }
+.policy li + li { margin-top: .4rem; }
+.policy li::marker { color: var(--tomato); }
+
 /* ---------- technique ---------- */
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem; margin-block: 3rem 2rem; counter-reset: step; }
 .steps li { counter-increment: step; }

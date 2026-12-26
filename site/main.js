@@ -1,19 +1,50 @@
 import { createCat } from './cat.js';
+import './theme.js';
 
 const byId = id => document.getElementById(id);
 
-// ---------------------------------------------------------------- the cat at the top
-// It waits, bored. Pet it and it is happy for a moment. The lines are the app's own (common/i18n/en/catLines.ts).
+// ---------------------------------------------------------------- texts
+// The page's own texts are in its HTML; these are the ones that change. The cat's lines are the app's
+// (common/i18n/en|pl/catLines.ts).
 
-const WaitingLines = ['Is the screen more fun than me?', 'Is it play time yet? No? Okay.', 'Hmm… that pen looks pushable.'];
-const PettedLines = ['Best part of the day, right here.', 'Purr level: maximum.', "Belly rub? It's not a trap. Probably."];
+const texts = {
+  en: {
+    waiting: ['Is the screen more fun than me?', 'Is it play time yet? No? Okay.', 'Hmm… that pen looks pushable.'],
+    petted: ['Best part of the day, right here.', 'Purr level: maximum.', "Belly rub? It's not a trap. Probably."],
+    quote: line => `“${line}”`,
+    focus: 'focus',
+    rest: 'rest',
+    bar: parts => `Four sessions: ${parts} minutes.`,
+    total: time => `Four sessions with breaks take ${time}.`,
+    version: (number, size) => `Version ${number}, ${size} MB.`,
+  },
+  pl: {
+    waiting: ['Ekran jest fajniejszy ode mnie?', 'Już zabawa? Nie? No dobra.', 'Hmm… ten długopis aż prosi o strącenie.'],
+    petted: ['Najlepsza część dnia. Właśnie teraz.', 'Poziom mruczenia: maksymalny.', 'Brzuszek? To nie pułapka. Chyba.'],
+    quote: line => `„${line}”`,
+    focus: 'skupienie',
+    rest: 'przerwa',
+    bar: parts => `Cztery sesje, w minutach: ${parts}.`,
+    total: time => `Cztery sesje z przerwami trwają ${time}.`,
+    version: (number, size) => `Wersja ${number}, ${size} MB.`,
+  },
+};
+const text = texts[document.documentElement.lang];
+
+// "Also in Polish" (or English) at the top, only for visitors whose browser prefers the other language.
+const preferred = navigator.languages.map(tag => tag.slice(0, 2)).find(language => texts[language]);
+if (preferred && preferred !== document.documentElement.lang) byId('other-language').hidden = false;
+
+// ---------------------------------------------------------------- the cat at the top
+// It waits, bored. Pet it and it is happy for a moment.
+
 const HappyMs = 3000;
 
 const cat = createCat(byId('cat'));
 let pets = 0;
 let calmDown;
 
-const say = line => { byId('line').textContent = `“${line}”`; };
+const say = line => { byId('line').textContent = text.quote(line); };
 
 cat.setMood('bored');
 cat.setProgress(0);
@@ -21,11 +52,11 @@ byId('cat').addEventListener('click', () => {
   clearTimeout(calmDown);
   cat.pet();
   cat.setMood('happy');
-  say(PettedLines[pets % PettedLines.length]);
+  say(text.petted[pets % text.petted.length]);
   pets += 1;
   calmDown = setTimeout(() => {
     cat.setMood('bored');
-    say(WaitingLines[pets % WaitingLines.length]);
+    say(text.waiting[pets % text.waiting.length]);
   }, HappyMs);
 });
 
@@ -69,8 +100,8 @@ const renderRhythm = () => {
     ['rest', i < SessionsPerCycle - 1 ? lengths.short : lengths.long],
   ]).flat();
   byId('bar').innerHTML = parts.map(([kind, minutes]) => `<span class="${kind}" style="flex-grow:${minutes}">${minutes}</span>`).join('');
-  byId('bar').setAttribute('aria-label', `Four sessions: ${parts.map(([kind, minutes]) => `${kind} ${minutes}`).join(', ')} minutes.`);
-  byId('total').textContent = `Four sessions with breaks take ${duration(parts.reduce((sum, [, minutes]) => sum + minutes, 0))}.`;
+  byId('bar').setAttribute('aria-label', text.bar(parts.map(([kind, minutes]) => `${text[kind]} ${minutes}`).join(', ')));
+  byId('total').textContent = text.total(duration(parts.reduce((sum, [, minutes]) => sum + minutes, 0)));
 };
 
 document.querySelector('.steppers').addEventListener('click', event => {
@@ -82,33 +113,11 @@ document.querySelector('.steppers').addEventListener('click', event => {
 });
 renderRhythm();
 
-// ---------------------------------------------------------------- theme
-// The device's theme until the visitor picks one. The app screens change with it (style.css).
-
-const root = document.documentElement;
-const applyTheme = theme => {
-  root.dataset.theme = theme;
-  byId('theme').setAttribute('aria-pressed', theme === 'night');
-  document.querySelector('meta[name=theme-color]').content = theme === 'night' ? '#1E1714' : '#FFF4E6';
-};
-const savedTheme = () => {
-  try { return localStorage.getItem('theme'); } catch { return null; }
-};
-applyTheme(root.dataset.theme);
-byId('theme').addEventListener('click', () => {
-  const theme = root.dataset.theme === 'night' ? 'light' : 'night';
-  applyTheme(theme);
-  try { localStorage.setItem('theme', theme); } catch { /* private mode: it lasts until the page closes */ }
-});
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-  if (!savedTheme()) applyTheme(event.matches ? 'night' : 'light');
-});
-
 // ---------------------------------------------------------------- the alert sound
 
 let meow;
 byId('meow').addEventListener('click', () => {
-  meow ??= new Audio('sounds/meow.wav');
+  meow ??= new Audio(new URL('sounds/meow.wav', import.meta.url));
   meow.currentTime = 0;
   meow.play();
 });
@@ -123,6 +132,6 @@ const loadRelease = async () => {
   const apk = release.assets.find(asset => asset.name.endsWith('.apk'));
   if (!apk) return;
   document.querySelectorAll('[data-download]').forEach(link => { link.href = apk.browser_download_url; });
-  byId('version').textContent = `Version ${release.tag_name.replace(/^v/, '')}, ${Math.round(apk.size / 1e6)} MB.`;
+  byId('version').textContent = text.version(release.tag_name.replace(/^v/, ''), Math.round(apk.size / 1e6));
 };
 loadRelease().catch(() => {});
