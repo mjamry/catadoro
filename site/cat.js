@@ -28,14 +28,14 @@ const markup = id => `<svg class="cat" viewBox="0 0 124 112" aria-hidden="true" 
       <path class="shape fur" d="${HEAD}"/>
       <g clip-path="url(#${id}-head)">
         <path class="stripes" d="${STRIPES}"/>
-        <g class="when happy blush"><ellipse cx="19" cy="51.5" rx="4.6" ry="2.4"/><ellipse cx="81" cy="51.5" rx="4.6" ry="2.4"/></g>
+        <g class="when friendly happy blush"><ellipse cx="19" cy="51.5" rx="4.6" ry="2.4"/><ellipse cx="81" cy="51.5" rx="4.6" ry="2.4"/></g>
       </g>
       <path class="ears" d="${EARS}"/>
       <path class="shape line" d="${HEAD}" stroke-width="1.9"/>
       <path class="line" d="M13,53.2L25,54.9M15,62.6L25,58.6M87,53.2L75,54.9M85,62.6L75,58.6" stroke-width="1"/>
-      <g class="when content bored sad">${eye(id, 'l', 29.8)}${eye(id, 'r', 70.2)}</g>
+      <g class="when friendly content bored sad">${eye(id, 'l', 29.8)}${eye(id, 'r', 70.2)}</g>
       <path class="when happy line" d="M24.5,37.6L36,43L24.5,48M75.5,37.6L64,43L75.5,48" stroke-width="2.3"/>
-      <path class="when content happy line" d="M50,55.6V57.8M44.2,57.6Q47.1,62 50,57.8Q52.9,62 55.8,57.6" stroke-width="1.45"/>
+      <path class="when friendly content happy line" d="M50,55.6V57.8M44.2,57.6Q47.1,62 50,57.8Q52.9,62 55.8,57.6" stroke-width="1.45"/>
       <path class="when bored line" d="M50,55.6V59.6M45,60.2L55,60.2" stroke-width="1.45"/>
       <path class="when sad line" d="M50,55.6V58.6M44.6,62.8Q50,56.8 55.4,62.8" stroke-width="1.45"/>
       <path class="nose" d="M45,49.7C44.2,48.5 46,48.4 50,48.4C54,48.4 55.8,48.5 55,49.8C54.1,51.8 52,54.6 50,55.7C48,54.6 45.9,51.8 45,49.7Z"/>
@@ -77,7 +77,9 @@ const HEAD_TEMPLATE = template(HEAD);
 const EARS_TEMPLATE = template(EARS);
 const posed = (parts, pose) => parts.map((part, i) => (i % 2 ? movePoint(part, pose).map(v => v.toFixed(2)).join() : part)).join('');
 
+// The app's moods, and "friendly" for this page only: open eyes and a smile.
 const EAR_POSES = {
+  friendly: { angle: -5, stretch: 1.05 },
   content: { angle: -5, stretch: 1.05 },
   bored: { angle: 10, stretch: 0.96 },
   sad: { angle: 24, stretch: 0.9 },

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Catadoro: the pomodoro timer with a cat that waits for you</title>
-  <meta name="description" content="A pomodoro timer for Android. While you work, the cat on the screen gets more and more bored. When you take a break, it cheers up.">
+  <title>Catadoro: a pomodoro timer with a cat</title>
+  <meta name="description" content="A pomodoro timer for Android with a cat on the screen. It helps you focus on your work, and remember the pet that waits for you.">
   <meta name="theme-color" content="#FFF4E6">
   <script>
     // Before the first paint: the theme picked on this page, or the device's own.
@@ -19,7 +19,7 @@
   <link rel="alternate" hreflang="x-default" href="https://mjamry.github.io/catadoro/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Catadoro">
-  <meta property="og:description" content="Your cat thinks you need a break. A pomodoro timer with a cat that waits for you.">
+  <meta property="og:description" content="Focus on your work. Then take a break with your cat.">
   <meta property="og:url" content="https://mjamry.github.io/catadoro/">
   <meta property="og:image" content="https://mjamry.github.io/catadoro/img/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -36,9 +36,16 @@
     <div class="wrap">
       <a class="wordmark" href="./" aria-label="Catadoro">cat<span>a</span>doro</a>
       <nav aria-label="Page">
-        <a class="wide" href="#session">How it works</a>
-        <a class="wide" href="#pomodoro">Why pomodoro</a>
-        <a class="wide" href="pl/" hreflang="pl" lang="pl">Polski</a>
+        <a class="wide" href="#pomodoro">Pomodoro</a>
+        <a class="wide" href="#cat-time">Why a cat</a>
+        <a class="wide" href="#app">The app</a>
+        <details class="language" id="language">
+          <summary aria-label="Language: English"><img src="img/flags/en.svg" alt="" width="24" height="16"><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5 6 6l4.5-4.5"/></svg></summary>
+          <ul>
+            <li><a href="./" hreflang="en" lang="en" aria-current="page"><img src="img/flags/en.svg" alt="" width="24" height="16">English</a></li>
+            <li><a href="pl/" hreflang="pl" lang="pl"><img src="img/flags/pl.svg" alt="" width="24" height="16">Polski</a></li>
+          </ul>
+        </details>
         <button class="theme" id="theme" type="button" aria-label="Night theme" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/><path class="sun" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
         </button>
@@ -50,68 +57,49 @@
   <main id="main">
     <section class="wrap hero">
       <div>
-        <a class="other-language" id="other-language" href="pl/" hreflang="pl" lang="pl" hidden>Ta strona jest też po polsku</a>
         <h1>Your cat thinks you need a break.</h1>
-        <p class="lead">Catadoro is a pomodoro timer for Android. While you work, the cat on the screen gets more and more bored. When you take a break, it cheers up.</p>
+        <p class="lead">Catadoro is a pomodoro timer for Android with a cat on the screen. It helps you focus on your work, and remember the pet that waits for you.</p>
       </div>
       <div class="pet">
         <button class="stage" id="cat" type="button" aria-label="Pet the cat"><img src="img/icon.png" alt="" width="180" height="180"></button>
-        <p class="line" id="line" aria-live="polite">“Is the screen more fun than me?”</p>
+        <p class="line" id="line" aria-live="polite">“I believe in you. And in snacks.”</p>
         <p class="hint">Go on, pet it.</p>
       </div>
     </section>
 
-    <section class="band" id="session">
+    <section class="band" id="pomodoro">
       <div class="wrap">
-        <h2>An alert is easy to ignore. A bored cat isn't.</h2>
-        <p class="lead">A timer rings once and you swipe it away. The cat stays. Its face shows how long it has been waiting, and the line around its head shows how much of the session has passed.</p>
-        <ol class="stages">
+        <h2>What is the pomodoro technique?</h2>
+        <p class="lead">A simple way to work: you focus on one task for a set time, then you rest for a few minutes. A short session is easier to start, and regular breaks leave you with some energy for the evening.</p>
+        <ol class="steps">
+          <li><h3>Pick one task</h3><p>Only one. The rest of the list can wait.</p></li>
+          <li><h3>Focus until the timer rings</h3><p>If a message or a new idea comes up, write it down and look at it later.</p></li>
+          <li><h3>Take a short break</h3><p>Get up, move a little and rest your eyes. Don't swap one screen for another.</p></li>
+          <li><h3>Do it again</h3><p>After four sessions, take a longer break.</p></li>
+        </ol>
+        <div class="bar" role="img" aria-label="Four sessions, in minutes: focus 25, break 5, focus 25, break 5, focus 25, break 5, focus 25, long break 15."><span class="focus" style="flex-grow:25">25</span><span class="rest" style="flex-grow:5">5</span><span class="focus" style="flex-grow:25">25</span><span class="rest" style="flex-grow:5">5</span><span class="focus" style="flex-grow:25">25</span><span class="rest" style="flex-grow:5">5</span><span class="focus" style="flex-grow:25">25</span><span class="rest" style="flex-grow:15">15</span></div>
+        <p class="note">One full round in minutes: focus in red, breaks in green. These are the most common lengths. In the app you can set your own.</p>
+        <p class="note">The name comes from a kitchen timer shaped like a tomato, <i lang="it">pomodoro</i> in Italian. Francesco Cirillo used one to get himself to study in the late 1980s.</p>
+      </div>
+    </section>
+
+    <section class="wrap part" id="cat-time">
+      <h2>Your break is your cat's time too</h2>
+      <p class="lead">When you focus, hours go by quickly. For a pet waiting next to your desk, they don't. That's the real reason for Catadoro: it keeps your sessions going, and it reminds you that someone nearby needs you too.</p>
+      <p class="lead">The cat in the app stands in for yours. The longer you work, the more it misses you. When the break comes and you play, it's happy again.</p>
+      <ol class="stages">
           <li><div class="face" data-mood="content" data-progress="0.05"></div><h3>You start</h3><p>“Go, focus. I'll guard the sofa.”</p></li>
           <li><div class="face" data-mood="bored" data-progress="0.5"></div><h3>Halfway</h3><p>“All the dust bunnies counted. Twice.”</p></li>
           <li><div class="face" data-mood="sad" data-progress="0.9"></div><h3>Almost done</h3><p>“Please… play with me?”</p></li>
           <li class="resting"><div class="face" data-mood="happy" data-progress="0.25"></div><h3>Break</h3><p>“Put the phone down, play with me!”</p></li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="wrap part" id="pomodoro">
-      <h2>Why the pomodoro technique helps</h2>
-      <p class="lead">Starting is hard. Stopping in time is hard too. Short sessions with a break after each one make both easier.</p>
-
-      <ol class="steps">
-        <li><h3>Pick one task</h3><p>Only one. It's easier to begin when all you promise is to work until the timer rings.</p></li>
-        <li><h3>Focus until it rings</h3><p>A message or a new idea can wait. Write it down and look at it in the break.</p></li>
-        <li><h3>Take a short break</h3><p>Get up and play with the cat. No cat at home? Stretch, drink some water, look out of the window.</p></li>
-        <li><h3>Do it again</h3><p>After a few sessions, take a longer break, so you still have some energy left in the evening.</p></li>
       </ol>
-      <p class="note">The name comes from a kitchen timer shaped like a tomato, <i lang="it">pomodoro</i> in Italian. Francesco Cirillo used one to get himself to study in the late 1980s.</p>
-
-      <div class="rhythm">
-        <h3>Choose lengths that suit you</h3>
-        <p>Many people start with 25 minutes of work and 5 minutes of rest. If your mind wanders sooner, make the sessions shorter. If that's when you finally get going, make them longer. Try it here. The app has the same settings.</p>
-        <div class="steppers">
-          <div class="stepper" role="group" aria-label="Focus">
-            <span>Focus</span>
-            <button type="button" data-length="focus" data-by="-1" aria-label="Shorter focus">−</button>
-            <output id="focus">25 min</output>
-            <button type="button" data-length="focus" data-by="1" aria-label="Longer focus">+</button>
-          </div>
-          <div class="stepper" role="group" aria-label="Short break">
-            <span>Short break</span>
-            <button type="button" data-length="short" data-by="-1" aria-label="Shorter short break">−</button>
-            <output id="short">5 min</output>
-            <button type="button" data-length="short" data-by="1" aria-label="Longer short break">+</button>
-          </div>
-          <div class="stepper" role="group" aria-label="Long break">
-            <span>Long break</span>
-            <button type="button" data-length="long" data-by="-1" aria-label="Shorter long break">−</button>
-            <output id="long">15 min</output>
-            <button type="button" data-length="long" data-by="1" aria-label="Longer long break">+</button>
-          </div>
-        </div>
-        <div class="bar" id="bar" role="img"></div>
-        <p class="note" id="total">Four sessions with breaks take 2 h 10 min.</p>
-      </div>
+      <h3 class="also">What a few minutes can do</h3>
+      <ul class="needs">
+        <li><h4>Play</h4><p>Throw a toy or pull a string across the floor. You both get to move.</p></li>
+        <li><h4>Check the bowls</h4><p>Fresh water, some food, a clean litter box. Easy to forget on a busy day.</p></li>
+        <li><h4>Be there</h4><p>Scratch it behind the ear, or just sit down next to it.</p></li>
+      </ul>
+      <p class="note">You have a dog or a rabbit? It's waiting too. No pet at all? The break still does you good.</p>
     </section>
 
     <section class="band" id="app">
@@ -158,7 +146,6 @@
       <a href="https://github.com/mjamry/catadoro/releases">All versions</a>
       <a href="https://github.com/mjamry/catadoro/issues">Report a problem</a>
       <a href="privacy/">Privacy policy</a>
-      <a href="pl/" hreflang="pl" lang="pl">Polski</a>
     </nav>
   </footer>
 </body>

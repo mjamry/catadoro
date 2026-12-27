@@ -1,5 +1,5 @@
 import { createCat } from './cat.js';
-import './theme.js';
+import './header.js';
 
 const byId = id => document.getElementById(id);
 
@@ -9,34 +9,22 @@ const byId = id => document.getElementById(id);
 
 const texts = {
   en: {
-    waiting: ['Is the screen more fun than me?', 'Is it play time yet? No? Okay.', 'Hmm… that pen looks pushable.'],
+    waiting: ['I believe in you. And in snacks.', 'You work, I purr. Fair deal.', "I'll just be here. Being adorable."],
     petted: ['Best part of the day, right here.', 'Purr level: maximum.', "Belly rub? It's not a trap. Probably."],
     quote: line => `“${line}”`,
-    focus: 'focus',
-    rest: 'rest',
-    bar: parts => `Four sessions: ${parts} minutes.`,
-    total: time => `Four sessions with breaks take ${time}.`,
     version: (number, size) => `Version ${number}, ${size} MB.`,
   },
   pl: {
-    waiting: ['Ekran jest fajniejszy ode mnie?', 'Już zabawa? Nie? No dobra.', 'Hmm… ten długopis aż prosi o strącenie.'],
+    waiting: ['Wierzę w ciebie. I w przekąski.', 'Ty pracujesz, ja mruczę. Uczciwie.', 'Siedzę tu i wyglądam uroczo.'],
     petted: ['Najlepsza część dnia. Właśnie teraz.', 'Poziom mruczenia: maksymalny.', 'Brzuszek? To nie pułapka. Chyba.'],
     quote: line => `„${line}”`,
-    focus: 'skupienie',
-    rest: 'przerwa',
-    bar: parts => `Cztery sesje, w minutach: ${parts}.`,
-    total: time => `Cztery sesje z przerwami trwają ${time}.`,
     version: (number, size) => `Wersja ${number}, ${size} MB.`,
   },
 };
 const text = texts[document.documentElement.lang];
 
-// "Also in Polish" (or English) at the top, only for visitors whose browser prefers the other language.
-const preferred = navigator.languages.map(tag => tag.slice(0, 2)).find(language => texts[language]);
-if (preferred && preferred !== document.documentElement.lang) byId('other-language').hidden = false;
-
 // ---------------------------------------------------------------- the cat at the top
-// It waits, bored. Pet it and it is happy for a moment.
+// It smiles at you. Pet it and it purrs for a moment.
 
 const HappyMs = 3000;
 
@@ -46,7 +34,7 @@ let calmDown;
 
 const say = line => { byId('line').textContent = text.quote(line); };
 
-cat.setMood('bored');
+cat.setMood('friendly');
 cat.setProgress(0);
 byId('cat').addEventListener('click', () => {
   clearTimeout(calmDown);
@@ -55,7 +43,7 @@ byId('cat').addEventListener('click', () => {
   say(text.petted[pets % text.petted.length]);
   pets += 1;
   calmDown = setTimeout(() => {
-    cat.setMood('bored');
+    cat.setMood('friendly');
     say(text.waiting[pets % text.waiting.length]);
   }, HappyMs);
 });
@@ -75,43 +63,6 @@ for (const face of document.querySelectorAll('.face')) {
   still.setMood(mood);
   still.setProgress(Number(progress));
 }
-
-// ---------------------------------------------------------------- your own lengths
-// The app's defaults and limits (common/settings.ts).
-
-const lengths = { focus: 25, short: 5, long: 15 };
-const Limits = {
-  focus: { min: 5, max: 90, step: 5 },
-  short: { min: 1, max: 15, step: 1 },
-  long: { min: 5, max: 45, step: 5 },
-};
-const SessionsPerCycle = 4;
-
-const duration = minutes => [Math.floor(minutes / 60) && `${Math.floor(minutes / 60)} h`, minutes % 60 && `${minutes % 60} min`].filter(Boolean).join(' ');
-
-const renderRhythm = () => {
-  for (const button of document.querySelectorAll('[data-length]')) {
-    const { length, by } = button.dataset;
-    button.disabled = lengths[length] === (by > 0 ? Limits[length].max : Limits[length].min);
-    byId(length).textContent = `${lengths[length]} min`;
-  }
-  const parts = Array.from({ length: SessionsPerCycle }, (_, i) => [
-    ['focus', lengths.focus],
-    ['rest', i < SessionsPerCycle - 1 ? lengths.short : lengths.long],
-  ]).flat();
-  byId('bar').innerHTML = parts.map(([kind, minutes]) => `<span class="${kind}" style="flex-grow:${minutes}">${minutes}</span>`).join('');
-  byId('bar').setAttribute('aria-label', text.bar(parts.map(([kind, minutes]) => `${text[kind]} ${minutes}`).join(', ')));
-  byId('total').textContent = text.total(duration(parts.reduce((sum, [, minutes]) => sum + minutes, 0)));
-};
-
-document.querySelector('.steppers').addEventListener('click', event => {
-  const { length, by } = event.target.dataset;
-  if (!length) return;
-  const { min, max, step } = Limits[length];
-  lengths[length] = Math.min(max, Math.max(min, lengths[length] + step * Number(by)));
-  renderRhythm();
-});
-renderRhythm();
 
 // ---------------------------------------------------------------- the alert sound
 
