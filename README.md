@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="site/img/icon.png" width="120" alt="Catadoro icon: a smiling cat">
+<img src="site/img/icon-transparent.png" width="120" alt="Catadoro icon: a smiling cat">
 
 # Catadoro
 
